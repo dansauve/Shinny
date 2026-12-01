@@ -7,6 +7,21 @@ General rules for every source:
 - Parse status from **CSS classes**, not words. Dorval prints "Fermée" on its English page.
 - City pages rarely include a year. Infer it from the run date and handle the Dec to Jan rollover.
 
+## How pages map to the feed (M1)
+
+`feed.json` `sources` are logical sources built from one or more fetched pages (`shinnyfeed/sources/status.py`):
+
+| Feed source | Pages (registry ids) | Facilities |
+|---|---|---|
+| `dorval-conditions` | `dorval-conditions` | 6 ice cards, keyed by `aria-controls` |
+| `ddo-outdoor-status` | `ddo-outdoor-en` | 14 parks |
+| `pointe-claire-outdoor-status` | `pointe-claire-outdoor` | 10 parks (`unknown` until the city publishes a table) |
+| `montreal-pfdrox-status` | 6 `montreal-lieu-*` pages | 6 Pierrefonds-Roxboro parks |
+
+DDO and Montreal parks are **one facility per park**, not per rink. `state` is the best state among the park's ice rows (good > open > fair > poor > closed > unknown) and `rawLabel` keeps the detail, e.g. `Hockey rink: Closed · Public skating: Good`. `cityUpdatedAt` is the latest stamp among those rows. DDO skiing and toboggan rows are ignored.
+
+A source is accepted only if every catalogued facility for it gets exactly one status. A page that loses a rink fails validation and the source goes stale instead of publishing a partial list. New rinks the catalogue doesn't know produce a warning in `build-log.json`; add them to `feed/config/facilities.yaml`.
+
 ## Access from datacenter IPs (M0)
 
 Fetched from a cloud container (not a home connection) with `User-Agent: ShinnyFeed/1.0 (+https://github.com/dansauve/Shinny)`, robots.txt checked:

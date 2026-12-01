@@ -15,18 +15,17 @@ import json
 import os
 import re
 import sys
-import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
-from urllib.robotparser import RobotFileParser
 from zoneinfo import ZoneInfo
 
 import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from shinnyfeed import TIMEZONE, USER_AGENT
+from shinnyfeed.http import Fetcher, make_client, write_atomic
 from shinnyfeed.sources.registry import SOURCES, Source
 
 FEED_DIR = Path(__file__).resolve().parent.parent
@@ -59,54 +58,10 @@ def find_pdf_links(source: Source, html: str, base_url: str) -> list[FoundLink]:
     return list(seen.values())
 
 
-class Fetcher:
-    def __init__(self, client: httpx.Client):
-        self.client = client
-        self._robots: dict[str, RobotFileParser | None] = {}
-
-    def allowed(self, url: str) -> bool:
-        parts = urlsplit(url)
-        origin = f"{parts.scheme}://{parts.netloc}"
-        if origin not in self._robots:
-            parser: RobotFileParser | None = RobotFileParser()
-            try:
-                resp = self.client.get(f"{origin}/robots.txt")
-                if resp.status_code == 200:
-                    parser.parse(resp.text.splitlines())
-                else:
-                    parser = None  # no robots.txt (or blocked): treat as allowed
-            except httpx.HTTPError:
-                parser = None
-            self._robots[origin] = parser
-        parser = self._robots[origin]
-        return parser is None or parser.can_fetch(USER_AGENT, url)
-
-    def get(self, url: str) -> httpx.Response:
-        last_exc: Exception | None = None
-        for attempt in range(2):
-            try:
-                resp = self.client.get(url)
-                if resp.status_code < 500:
-                    return resp
-            except httpx.HTTPError as exc:
-                last_exc = exc
-            time.sleep(2 * (attempt + 1))
-        if last_exc:
-            raise last_exc
-        return resp
-
-
 def safe_name(url: str, default: str) -> str:
     name = unquote(Path(urlsplit(url).path).name) or default
     name = re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("_")
     return name or default
-
-
-def write_atomic(path: Path, data: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_bytes(data)
-    os.replace(tmp, path)
 
 
 def record(
@@ -223,8 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     sources = [s for s in SOURCES if not args.only or s.id in args.only]
 
     entries: list[dict] = []
-    headers = {"User-Agent": USER_AGENT, "Accept-Language": "en-CA,en;q=0.9,fr-CA;q=0.8"}
-    with httpx.Client(headers=headers, timeout=30, follow_redirects=True) as client:
+    with make_client() as client:
         fetcher = Fetcher(client)
         for source in sources:
             entries.extend(snapshot_source(fetcher, source, root))

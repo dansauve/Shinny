@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "sources": {
+    "dorval-conditions": {
+      "lastSuccessAt": "2026-12-01T22:13:12Z",
+      "fingerprint": "4443957be7e020f3",
+      "validators": {
+        "dorval-conditions": {
+          "etag": null,
+          "lastModified": null
+        }
+      },
+      "status": [
+        {
+          "facilityId": "dorval-covered-rink",
+          "state": "open",
+          "rawLabel": "Open",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "dorval-conditions",
+          "stale": false
+        },
+        {
+          "facilityId": "dorval-surrey-rink",
+          "state": "closed",
+          "rawLabel": "Closed",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "dorval-conditions",
+          "stale": false
+        },
+        {
+          "facilityId": "dorval-courtland-park-rink",
+          "state": "closed",
+          "rawLabel": "Closed",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "dorval-conditions",
+          "stale": false
+        },
+        {
+          "facilityId": "dorval-saint-charles-park-rink",
+          "state": "closed",
+          "rawLabel": "Closed",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "dorval-conditions",
+          "stale": false
+        },
+        {
+          "facilityId": "dorval-pine-beach-ice",
+          "state": "closed",
+          "rawLabel": "Fermée",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "dorval-conditions",
+          "stale": false
+        },
+        {
+          "facilityId": "dorval-arboretum-ice",
+          "state": "closed",
+          "rawLabel": "Closed",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "dorval-conditions",
+          "stale": false
+        }
+      ]
+    },
+    "ddo-outdoor-status": {
+      "lastSuccessAt": "2026-12-01T22:13:12Z",
+      "fingerprint": "1776865667113dd7",
+      "validators": {
+        "ddo-outdoor-en": {
+          "etag": null,
+          "lastModified": null
+        }
+      },
+      "status": [
+        {
+          "facilityId": "ddo-coolbrooke-park",
+          "state": "closed",
+          "rawLabel": "Hockey rink: Closed · Public skating: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-edward-janiszewski-park",
+          "state": "closed",
+          "rawLabel": "Hockey rink: Closed · Public skating: Closed",
+          "cityUpdatedAt": "2026-03-26T07:41:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-elm-park",
+          "state": "closed",
+          "rawLabel": "Hockey rink: Closed · Public skating: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-fairview-park",
+          "state": "closed",
+          "rawLabel": "Hockey rink: Closed · Public skating: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-frederick-wilson-park",
+          "state": "closed",
+          "rawLabel": "Hockey rink: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-lake-road-park",
+          "state": "closed",
+          "rawLabel": "Hockey rink: Closed · Public skating: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-spring-garden-park",
+          "state": "closed",
+          "rawLabel": "Hockey rink: Closed · Public skating: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-sunnybrooke-park",
+          "state": "closed",
+          "rawLabel": "Hockey rink: Closed · Skating rink: Closed",
+          "cityUpdatedAt": "2026-03-26T07:41:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-terry-fox-park",
+          "state": "closed",
+          "rawLabel": "Hockey rink: Closed · Public skating: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-westminster-park",
+          "state": "closed",
+          "rawLabel": "Hockey rink: Closed · Public skating: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-westwood-park",
+          "state": "closed",
+          "rawLabel": "Hockey rink: Closed · Public skating: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-pinecrest-park",
+          "state": "closed",
+          "rawLabel": "Public skating: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-thornhill-park",
+          "state": "closed",
+          "rawLabel": "Public skating: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "ddo-centenaire-park",
+          "state": "closed",
+          "rawLabel": "Skating rink: Closed",
+          "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "ddo-outdoor-status",
+          "stale": false
+        }
+      ]
+    },
+    "pointe-claire-outdoor-status": {
+      "lastSuccessAt": "2026-12-01T22:13:12Z",
+      "fingerprint": "4e7030ed0b90f8d8",
+      "validators": {
+        "pointe-claire-outdoor": {
+          "etag": null,
+          "lastModified": "Mon, 30 Nov 2026 16:29:59 GMT"
+        }
+      },
+      "status": [
+        {
+          "facilityId": "pointe-claire-village-oval",
+          "state": "unknown",
+          "rawLabel": "Not yet published",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "pointe-claire-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pointe-claire-valois-park",
+          "state": "unknown",
+          "rawLabel": "Not yet published",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "pointe-claire-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pointe-claire-northview-park",
+          "state": "unknown",
+          "rawLabel": "Not yet published",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "pointe-claire-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pointe-claire-ovide-park",
+          "state": "unknown",
+          "rawLabel": "Not yet published",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "pointe-claire-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pointe-claire-hermitage-park",
+          "state": "unknown",
+          "rawLabel": "Not yet published",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "pointe-claire-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pointe-claire-du-voyageur-park",
+          "state": "unknown",
+          "rawLabel": "Not yet published",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "pointe-claire-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pointe-claire-clearpoint-park",
+          "state": "unknown",
+          "rawLabel": "Not yet published",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "pointe-claire-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pointe-claire-cedar-park-heights",
+          "state": "unknown",
+          "rawLabel": "Not yet published",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "pointe-claire-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pointe-claire-arthur-e-seguin-park",
+          "state": "unknown",
+          "rawLabel": "Not yet published",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "pointe-claire-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pointe-claire-alexandre-bourgeau-park",
+          "state": "unknown",
+          "rawLabel": "Not yet published",
+          "cityUpdatedAt": null,
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "pointe-claire-outdoor-status",
+          "stale": false
+        }
+      ]
+    },
+    "montreal-pfdrox-status": {
+      "lastSuccessAt": "2026-12-01T22:13:12Z",
+      "fingerprint": "46ecb9f66018717c",
+      "validators": {
+        "montreal-lieu-parc-grier": {
+          "etag": null,
+          "lastModified": null
+        },
+        "montreal-lieu-parc-brook": {
+          "etag": null,
+          "lastModified": null
+        },
+        "montreal-lieu-parc-alexander": {
+          "etag": null,
+          "lastModified": null
+        },
+        "montreal-lieu-parc-de-roxboro": {
+          "etag": null,
+          "lastModified": null
+        },
+        "montreal-lieu-parc-de-la-rive-boisee": {
+          "etag": null,
+          "lastModified": null
+        },
+        "montreal-lieu-parc-da-ma-baie": {
+          "etag": null,
+          "lastModified": null
+        }
+      },
+      "status": [
+        {
+          "facilityId": "pierrefonds-grier-park",
+          "state": "closed",
+          "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
+          "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "montreal-pfdrox-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pierrefonds-brook-park",
+          "state": "closed",
+          "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé · Patinoire de patin libre: Fermé",
+          "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "montreal-pfdrox-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pierrefonds-alexander-park",
+          "state": "closed",
+          "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
+          "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "montreal-pfdrox-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pierrefonds-roxboro-park",
+          "state": "closed",
+          "rawLabel": "Patinoire avec bandes: Fermé · Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
+          "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "montreal-pfdrox-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pierrefonds-rive-boisee-park",
+          "state": "closed",
+          "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
+          "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "montreal-pfdrox-status",
+          "stale": false
+        },
+        {
+          "facilityId": "pierrefonds-a-ma-baie-park",
+          "state": "closed",
+          "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
+          "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
+          "observedAt": "2026-12-01T22:13:12Z",
+          "sourceId": "montreal-pfdrox-status",
+          "stale": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,168 @@
+# Hand-maintained facility catalogue. Published as `facilities` in feed.json (minus `match` and `coords`).
+#
+# coords: verified = checked on a map; approx = best guess, fix by dropping a pin in Apple Maps and
+#         copying the coordinates. Every approx entry should be checked before the map milestone (M5).
+# match:  how status parsers find this facility on its source page. Not published.
+#         dorval: the card header's aria-controls; ddo: the English park name on the Soluqual page;
+#         pointe-claire: park name in the status table (normalized); montreal: the /lieux/ slug.
+
+defaults:
+  links: {rules: []}
+
+facilities:
+  # ---------- Dorval ----------
+  - id: dorval-covered-rink
+    name: Dorval Covered Rink
+    city: dorval
+    kind: covered
+    address: 1440 Dawson Avenue, Dorval
+    lat: 45.4497
+    lng: -73.7553
+    coords: approx
+    match: {dorval: accordion-content-refrigerated-covered-rink}
+    links:
+      cityPage: https://www.ville.dorval.qc.ca/en/leisure-and-culture/sport-and-leisure-activities/winter-facilities-conditions
+      rules:
+        - https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/rules__general.pdf
+        - https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/rules_family-hockey.pdf
+        - https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/rules_hockey-libre.pdf
+        - https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/rules_stick-ring.pdf
+        - https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/rules__patinage_libre.pdf
+        - https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/rules_ringuette_libre.pdf
+  - id: dorval-surrey-rink
+    name: Surrey Outdoor Rink
+    city: dorval
+    kind: outdoor
+    address: 1945 Parkfield Avenue, Dorval
+    lat: 45.4592
+    lng: -73.7686
+    coords: approx
+    match: {dorval: accordion-content-outdoor-ice-rink-parkfield-avenue}
+    links: &dorval-outdoor
+      cityPage: https://www.ville.dorval.qc.ca/en/leisure-and-culture/sport-and-leisure-activities/winter-facilities-conditions
+      rules: []
+  - id: dorval-courtland-park-rink
+    name: Courtland Park Outdoor Rink
+    city: dorval
+    kind: outdoor
+    address: 291 Stream Avenue, Dorval
+    lat: 45.4419
+    lng: -73.7481
+    coords: approx
+    match: {dorval: accordion-content-outdoor-ice-rink-stream-avenue}
+    links: *dorval-outdoor
+  - id: dorval-saint-charles-park-rink
+    name: Saint-Charles Park Outdoor Rink
+    city: dorval
+    kind: outdoor
+    address: 88 Saint-Charles Avenue, Dorval
+    lat: 45.4371
+    lng: -73.7362
+    coords: approx
+    match: {dorval: accordion-content-outdoor-ice-rink-st-charles-avenue}
+    links: *dorval-outdoor
+  - id: dorval-pine-beach-ice
+    name: Pine Beach Park Ice Surface
+    city: dorval
+    kind: outdoor
+    address: null
+    lat: 45.4428
+    lng: -73.7377
+    coords: approx
+    match: {dorval: accordion-content-ice-surface}
+    links: *dorval-outdoor
+  - id: dorval-arboretum-ice
+    name: Arboretum Trail Ice Surface
+    city: dorval
+    kind: outdoor
+    address: null
+    lat: 45.4389
+    lng: -73.7482
+    coords: approx
+    match: {dorval: accordion-content-ice-surface-arboretum}
+    links: *dorval-outdoor
+
+  # ---------- Beaconsfield ----------
+  - id: beaconsfield-arena
+    name: Beaconsfield Arena
+    city: beaconsfield
+    kind: arena
+    address: 1974 City Lane, Beaconsfield
+    lat: 45.4291
+    lng: -73.8652
+    coords: approx
+    links:
+      cityPage: https://www.beaconsfield.ca/en/culture-and-leisure/leisure-and-community-life/public-activities-schedule
+      rules: []
+
+  # ---------- Kirkland ----------
+  - id: kirkland-arena
+    name: Kirkland Arena
+    city: kirkland
+    kind: arena
+    address: null
+    lat: 45.4563
+    lng: -73.8607
+    coords: approx
+    links:
+      cityPage: https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena
+      rules: []
+
+  # ---------- Pointe-Claire ----------
+  - id: bob-birnie-arena
+    name: Bob-Birnie Arena
+    city: pointe-claire
+    kind: arena
+    address: 58 Maywood Avenue, Pointe-Claire
+    lat: 45.4492
+    lng: -73.8142
+    coords: approx
+    links:
+      cityPage: https://www.pointe-claire.ca/en/culture-sports-and-recreation/sports-and-leisure/bob-birnie-arena-services-and-activities
+      rules: []
+  - {id: pointe-claire-village-oval, name: Pointe-Claire Village Oval, city: pointe-claire, kind: outdoor, address: null, lat: 45.4318, lng: -73.8160, coords: approx, match: {pointe-claire: pointe-claire village}, links: &pc-outdoor {cityPage: "https://www.pointe-claire.ca/en/culture-sports-and-recreation/parks-and-outdoor-facilities/outdoor-rinks", rules: []}}
+  - {id: pointe-claire-valois-park, name: Valois Park Refrigerated Rink, city: pointe-claire, kind: outdoor, address: null, lat: 45.4440, lng: -73.7990, coords: approx, match: {pointe-claire: valois}, links: *pc-outdoor}
+  - {id: pointe-claire-northview-park, name: Northview Park, city: pointe-claire, kind: outdoor, address: null, lat: 45.4630, lng: -73.8090, coords: approx, match: {pointe-claire: northview}, links: *pc-outdoor}
+  - {id: pointe-claire-ovide-park, name: Ovide Park, city: pointe-claire, kind: outdoor, address: null, lat: 45.4520, lng: -73.8260, coords: approx, match: {pointe-claire: ovide}, links: *pc-outdoor}
+  - {id: pointe-claire-hermitage-park, name: Hermitage Park, city: pointe-claire, kind: outdoor, address: null, lat: 45.4480, lng: -73.8170, coords: approx, match: {pointe-claire: hermitage}, links: *pc-outdoor}
+  - {id: pointe-claire-du-voyageur-park, name: Du Voyageur Park, city: pointe-claire, kind: outdoor, address: null, lat: 45.4680, lng: -73.8300, coords: approx, match: {pointe-claire: du voyageur}, links: *pc-outdoor}
+  - {id: pointe-claire-clearpoint-park, name: Clearpoint Park, city: pointe-claire, kind: outdoor, address: null, lat: 45.4470, lng: -73.7950, coords: approx, match: {pointe-claire: clearpoint}, links: *pc-outdoor}
+  - {id: pointe-claire-cedar-park-heights, name: Cedar Park Heights Park, city: pointe-claire, kind: outdoor, address: null, lat: 45.4540, lng: -73.8000, coords: approx, match: {pointe-claire: cedar park heights}, links: *pc-outdoor}
+  - {id: pointe-claire-arthur-e-seguin-park, name: Arthur-E.-Séguin Park, city: pointe-claire, kind: outdoor, address: null, lat: 45.4660, lng: -73.8220, coords: approx, match: {pointe-claire: arthur-e.-seguin}, links: *pc-outdoor}
+  - {id: pointe-claire-alexandre-bourgeau-park, name: Alexandre-Bourgeau Park, city: pointe-claire, kind: outdoor, address: null, lat: 45.4610, lng: -73.8380, coords: approx, match: {pointe-claire: alexandre-bourgeau}, links: *pc-outdoor}
+
+  # ---------- Dollard-des-Ormeaux ----------
+  - id: ddo-civic-centre-arenas
+    name: DDO Civic Centre Arenas
+    city: ddo
+    kind: arena
+    address: 12001 De Salaberry Boulevard, Dollard-des-Ormeaux
+    lat: 45.4899
+    lng: -73.8182
+    coords: approx
+    links:
+      cityPage: https://ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/
+      rules:
+        - http://collab.ddo.qc.ca/slc/admin/0676_Associations_SLC/Association%20du%20hockey%20Dollard/Reglements_patinage%20public_ANG.pdf
+  - {id: ddo-centenaire-park, name: Centennial Park (William-Cosgrove), city: ddo, kind: outdoor, address: null, lat: 45.4850, lng: -73.8400, coords: approx, match: {ddo: Park Centenaire William-Cosgrove}, links: &ddo-outdoor {cityPage: "https://parcs.ddo.qc.ca/en/EtatInstallations/Sports/winter", rules: ["http://ville.ddo.qc.ca/wp-content/uploads/2025/11/outdoor-skating-rink-regulations.pdf"]}}
+  - {id: ddo-coolbrooke-park, name: Coolbrooke Park, city: ddo, kind: outdoor, address: null, lat: 45.4930, lng: -73.8360, coords: approx, match: {ddo: Coolbrooke Park}, links: *ddo-outdoor}
+  - {id: ddo-edward-janiszewski-park, name: Edward Janiszewski Park, city: ddo, kind: outdoor, address: null, lat: 45.4810, lng: -73.8230, coords: approx, match: {ddo: Edward Janiszewski Park}, links: *ddo-outdoor}
+  - {id: ddo-elm-park, name: Elm Park, city: ddo, kind: outdoor, address: null, lat: 45.4860, lng: -73.8060, coords: approx, match: {ddo: Elm Park}, links: *ddo-outdoor}
+  - {id: ddo-fairview-park, name: Fairview Park, city: ddo, kind: outdoor, address: null, lat: 45.4970, lng: -73.8230, coords: approx, match: {ddo: Fairview Park}, links: *ddo-outdoor}
+  - {id: ddo-frederick-wilson-park, name: Frederick-Wilson Park, city: ddo, kind: outdoor, address: null, lat: 45.4900, lng: -73.7950, coords: approx, match: {ddo: Frederick-Wilson Park}, links: *ddo-outdoor}
+  - {id: ddo-lake-road-park, name: Lake Road Park, city: ddo, kind: outdoor, address: null, lat: 45.4840, lng: -73.8120, coords: approx, match: {ddo: Lake Road Park}, links: *ddo-outdoor}
+  - {id: ddo-pinecrest-park, name: Pinecrest Park, city: ddo, kind: outdoor, address: null, lat: 45.4950, lng: -73.8120, coords: approx, match: {ddo: Pinecrest Park}, links: *ddo-outdoor}
+  - {id: ddo-spring-garden-park, name: Spring Garden Park, city: ddo, kind: outdoor, address: null, lat: 45.4890, lng: -73.8280, coords: approx, match: {ddo: Spring Garden Park}, links: *ddo-outdoor}
+  - {id: ddo-sunnybrooke-park, name: Sunnybrooke Park, city: ddo, kind: outdoor, address: null, lat: 45.4930, lng: -73.7990, coords: approx, match: {ddo: Sunnybrooke Park}, links: *ddo-outdoor}
+  - {id: ddo-terry-fox-park, name: Terry-Fox Park, city: ddo, kind: outdoor, address: null, lat: 45.5010, lng: -73.8060, coords: approx, match: {ddo: Terry-Fox Park}, links: *ddo-outdoor}
+  - {id: ddo-thornhill-park, name: Thornhill Park, city: ddo, kind: outdoor, address: null, lat: 45.4780, lng: -73.8170, coords: approx, match: {ddo: Thornhill Park}, links: *ddo-outdoor}
+  - {id: ddo-westminster-park, name: Westminster Park, city: ddo, kind: outdoor, address: null, lat: 45.4970, lng: -73.7950, coords: approx, match: {ddo: Westminster Park}, links: *ddo-outdoor}
+  - {id: ddo-westwood-park, name: Westwood Park, city: ddo, kind: outdoor, address: null, lat: 45.4800, lng: -73.8300, coords: approx, match: {ddo: Westwood Park}, links: *ddo-outdoor}
+
+  # ---------- Montreal: Pierrefonds-Roxboro ----------
+  - {id: pierrefonds-grier-park, name: Grier Park, city: pierrefonds-roxboro, kind: outdoor, address: null, lat: 45.4960, lng: -73.8700, coords: approx, match: {montreal: parc-grier}, links: {cityPage: "https://montreal.ca/lieux/parc-grier", rules: []}}
+  - {id: pierrefonds-brook-park, name: Brook Park, city: pierrefonds-roxboro, kind: outdoor, address: null, lat: 45.5060, lng: -73.8580, coords: approx, match: {montreal: parc-brook}, links: {cityPage: "https://montreal.ca/lieux/parc-brook", rules: []}}
+  - {id: pierrefonds-alexander-park, name: Alexander Park, city: pierrefonds-roxboro, kind: outdoor, address: null, lat: 45.4910, lng: -73.8510, coords: approx, match: {montreal: parc-alexander}, links: {cityPage: "https://montreal.ca/lieux/parc-alexander", rules: []}}
+  - {id: pierrefonds-roxboro-park, name: Roxboro Park, city: pierrefonds-roxboro, kind: outdoor, address: null, lat: 45.5080, lng: -73.8080, coords: approx, match: {montreal: parc-de-roxboro}, links: {cityPage: "https://montreal.ca/lieux/parc-de-roxboro", rules: []}}
+  - {id: pierrefonds-rive-boisee-park, name: Rive-Boisée Park, city: pierrefonds-roxboro, kind: outdoor, address: null, lat: 45.4970, lng: -73.8930, coords: approx, match: {montreal: parc-de-la-rive-boisee}, links: {cityPage: "https://montreal.ca/lieux/parc-de-la-rive-boisee", rules: []}}
+  - {id: pierrefonds-a-ma-baie-park, name: À-Ma-Baie Park, city: pierrefonds-roxboro, kind: outdoor, address: null, lat: 45.5020, lng: -73.8800, coords: approx, match: {montreal: parc-da-ma-baie}, links: {cityPage: "https://montreal.ca/lieux/parc-da-ma-baie", rules: []}}

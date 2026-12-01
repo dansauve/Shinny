@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dansauve.github.io/Shinny/v1/feed.schema.json",
+  "title": "Shinny feed v1",
+  "description": "Contract between feed/ and app/. Extra properties are allowed everywhere so new fields never break the app. Cross-references (facilityId, sourceId) are checked by shinnyfeed.validate.",
+  "type": "object",
+  "required": ["version", "generatedAt", "timezone", "sources", "facilities", "status", "sessions", "notices", "family"],
+  "properties": {
+    "version": {"const": 1},
+    "generatedAt": {"$ref": "#/$defs/dateTime"},
+    "timezone": {"const": "America/Toronto"},
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "facilities": {"type": "array", "items": {"$ref": "#/$defs/facility"}},
+    "status": {"type": "array", "items": {"$ref": "#/$defs/status"}},
+    "sessions": {"type": "array", "items": {"$ref": "#/$defs/session"}},
+    "notices": {"type": "array", "items": {"$ref": "#/$defs/notice"}},
+    "family": {
+      "type": "object",
+      "required": ["favourites"],
+      "properties": {"favourites": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true}}
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "dateTime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "url": {"type": "string", "pattern": "^https?://"},
+    "source": {
+      "type": "object",
+      "required": ["id", "url", "kind", "ok", "fetchedAt", "lastSuccessAt", "error"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "url": {"$ref": "#/$defs/url"},
+        "kind": {"enum": ["html-status", "html-schedule", "pdf-schedule", "rule"]},
+        "ok": {"type": "boolean"},
+        "fetchedAt": {"anyOf": [{"$ref": "#/$defs/dateTime"}, {"type": "null"}]},
+        "lastSuccessAt": {"anyOf": [{"$ref": "#/$defs/dateTime"}, {"type": "null"}]},
+        "error": {"type": ["string", "null"]},
+        "validFrom": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+        "validTo": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+        "sha256": {"type": "string"}
+      }
+    },
+    "facility": {
+      "type": "object",
+      "required": ["id", "name", "city", "kind", "lat", "lng", "address", "links"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1},
+        "city": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["arena", "covered", "outdoor"]},
+        "lat": {"type": ["number", "null"], "minimum": -90, "maximum": 90},
+        "lng": {"type": ["number", "null"], "minimum": -180, "maximum": 180},
+        "address": {"type": ["string", "null"]},
+        "links": {
+          "type": "object",
+          "required": ["cityPage", "rules"],
+          "properties": {
+            "cityPage": {"anyOf": [{"$ref": "#/$defs/url"}, {"type": "null"}]},
+            "rules": {"type": "array", "items": {"$ref": "#/$defs/url"}}
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": ["facilityId", "state", "rawLabel", "cityUpdatedAt", "observedAt", "sourceId", "stale"],
+      "properties": {
+        "facilityId": {"$ref": "#/$defs/id"},
+        "state": {"enum": ["open", "closed", "good", "fair", "poor", "unknown"]},
+        "rawLabel": {"type": ["string", "null"]},
+        "cityUpdatedAt": {"anyOf": [{"$ref": "#/$defs/dateTime"}, {"type": "null"}]},
+        "observedAt": {"$ref": "#/$defs/dateTime"},
+        "sourceId": {"$ref": "#/$defs/id"},
+        "stale": {"type": "boolean"}
+      }
+    },
+    "session": {
+      "type": "object",
+      "required": ["id", "facilityId", "activity", "title", "rawLabel", "ageMin", "ageMax", "start", "end", "sourceId", "method"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "facilityId": {"$ref": "#/$defs/id"},
+        "activity": {"enum": ["public_skate", "family_hockey", "shinny", "stick_puck", "other"]},
+        "title": {"type": "string", "minLength": 1},
+        "rawLabel": {"type": "string"},
+        "ageMin": {"type": ["integer", "null"], "minimum": 0},
+        "ageMax": {"type": ["integer", "null"], "minimum": 0},
+        "start": {"$ref": "#/$defs/dateTime"},
+        "end": {"$ref": "#/$defs/dateTime"},
+        "sourceId": {"$ref": "#/$defs/id"},
+        "method": {"enum": ["html", "pdf", "llm", "rule", "manual"]},
+        "stale": {"type": "boolean"},
+        "registration": {"type": "boolean"}
+      }
+    },
+    "notice": {
+      "type": "object",
+      "required": ["facilityId", "text", "from", "to", "url"],
+      "properties": {
+        "facilityId": {"$ref": "#/$defs/id"},
+        "text": {"type": "string", "minLength": 1},
+        "from": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+        "to": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+        "url": {"anyOf": [{"$ref": "#/$defs/url"}, {"type": "null"}]}
+      }
+    }
+  }
+}

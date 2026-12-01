@@ -1,16 +1,18 @@
 name: feed
 
-# Builds feed.json and deploys it to GitHub Pages.
-# M0: manual trigger only, and the build step is a placeholder.
-# M1 enables the cron (every 20 minutes, 6:00 to 23:00 America/Toronto) and the real build.
+# Builds feed.json and deploys it to GitHub Pages:
+#   https://dansauve.github.io/Shinny/v1/feed.json
+# Every 20 minutes from 6:00 to 23:00 Toronto time. GitHub cron is UTC, so the schedule
+# covers both EST and EDT and build.py skips the runs outside Toronto hours.
+# Cron and Pages only run from the default branch.
 
 on:
+  schedule:
+    - cron: "*/20 10-23,0-4 * * *"
   workflow_dispatch:
-  # schedule:
-  #   - cron: "*/20 10-23,0-4 * * *"   # UTC window covering 6:00-23:00 Toronto in EST and EDT; build.py exits early outside hours
 
 permissions:
-  contents: write   # commit state/last_good.json
+  contents: write # commit state/last_good.json
   pages: write
   id-token: write
 
@@ -21,6 +23,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.build.outputs.skip }}
     defaults:
       run:
         working-directory: feed
@@ -31,22 +35,39 @@ jobs:
           python-version: "3.12"
       - run: uv sync --frozen
       - name: Build feed
+        id: build
+        run: uv run python -m shinnyfeed.build --out public/v1/feed.json --hours 6-23
+      - name: Commit last good state (only when it changed)
+        if: steps.build.outputs.skip != 'true'
         run: |
-          echo "::error::shinnyfeed.build is not implemented until M1"
-          exit 1
-          # uv run python -m shinnyfeed.build --out public/v1/feed.json
-      - name: Commit last good state
-        run: |
+          git add state/last_good.json
+          if git diff --cached --quiet; then
+            echo "state unchanged"
+            exit 0
+          fi
           git config user.name "shinny-feed-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/last_good.json
-          git diff --cached --quiet || (git commit -m "feed: update last good state" && git push)
+          git commit -m "feed: update last good state [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase --quiet && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "::warning::could not push state; the next run will retry"
+      - name: Pages index
+        if: steps.build.outputs.skip != 'true'
+        run: |
+          cat > public/index.html <<'HTML'
+          <!doctype html><meta charset="utf-8"><title>Shinny feed</title>
+          <p>Shinny feed: <a href="v1/feed.json">v1/feed.json</a> · <a href="v1/build-log.json">build log</a></p>
+          HTML
       - uses: actions/upload-pages-artifact@v3
+        if: steps.build.outputs.skip != 'true'
         with:
           path: feed/public
 
   deploy:
     needs: build
+    if: needs.build.outputs.skip != 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
