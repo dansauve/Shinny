@@ -1,0 +1,259 @@
+"""Schedule sources inside the build: stale handling, PDF reuse, cadence, overrides, LLM."""
+
+import json
+import shutil
+from datetime import UTC, date, datetime, timedelta
+from types import SimpleNamespace
+
+import pytest
+from conftest import DEC1
+
+from shinnyfeed import build as b
+from shinnyfeed.pdf import llm
+from shinnyfeed.sessions import Slot
+from shinnyfeed.sources import schedules
+from shinnyfeed.sources.base import Context
+from shinnyfeed.validate import check_feed
+
+NOW = datetime(2026, 12, 1, 17, 0, tzinfo=UTC)
+
+
+def run(catalogue, folder=DEC1, state=None, now=NOW, today=date(2026, 12, 1), force=True):
+    state = state or {"version": 1, "sources": {}}
+    return b.build(catalogue, b.OfflinePages(folder), now, today, state, force_schedules=force)
+
+
+def source(feed, sid):
+    return next(s for s in feed["sources"] if s["id"] == sid)
+
+
+def sessions(feed, sid):
+    return [s for s in feed["sessions"] if s["sourceId"] == sid]
+
+
+def warnings(runs, sid):
+    return next(r.warnings for r in runs if r.entry.id == sid)
+
+
+@pytest.fixture(scope="module")
+def first(catalogue):
+    return run(catalogue)
+
+
+def test_schedule_sources_published(first):
+    feed, state, _ = first
+    check_feed(feed)
+    season = source(feed, "dorval-covered-season-pdf")
+    assert season["url"].endswith("horaire_covered_rink_winter_2026-2027-web.pdf")
+    assert len(season["sha256"]) == 64
+    holiday = source(feed, "dorval-covered-holiday-pdf")
+    assert (holiday["validFrom"], holiday["validTo"]) == ("2026-12-21", "2027-01-03")
+    assert source(feed, "beaconsfield-next-week-pdf")["validFrom"] == "2026-12-07"
+    # every session is inside today .. today + 14 days
+    assert min(s["start"] for s in feed["sessions"]) >= "2026-12-01"
+    assert max(s["start"] for s in feed["sessions"]) < "2026-12-16"
+    assert {s["method"] for s in feed["sessions"]} == {"html", "pdf", "rule"}
+    elves = [s for s in feed["sessions"] if "Elves" in s["title"]]
+    assert (
+        elves[0]["start"] == "2026-12-13T14:00:00-05:00" and elves[0]["activity"] == "public_skate"
+    )
+
+
+def test_dorval_holiday_overrides_season(catalogue):
+    feed, _, runs = run(catalogue, today=date(2026, 12, 22), now=NOW + timedelta(days=21))
+    season_days = {s["start"][:10] for s in sessions(feed, "dorval-covered-season-pdf")}
+    assert season_days == {"2027-01-04", "2027-01-05"}  # holiday covers Dec 22 .. Jan 3
+    holiday = sessions(feed, "dorval-covered-holiday-pdf")
+    xmas_eve = [
+        (s["start"][11:16], s["end"][11:16], s["title"])
+        for s in holiday
+        if s["start"].startswith("2026-12-24")
+    ]
+    assert xmas_eve == [("09:00", "10:30", "Public Skate"), ("10:45", "12:00", "Stick & Puck")]
+    assert not [s for s in holiday if s["start"].startswith("2026-12-25")]
+    sat = [
+        (s["start"][11:16], s["end"][11:16]) for s in holiday if s["start"].startswith("2026-12-26")
+    ]
+    assert sat == [("12:00", "17:00")]
+    assert any("replaced" in w for w in warnings(runs, "dorval-covered-holiday-pdf"))
+    assert any(n["text"] == "Holiday schedule Dec 21 to Jan 3" for n in feed["notices"])
+
+
+def test_bob_birnie_typo_fixed_and_holiday_sessions(catalogue):
+    feed, _, runs = run(catalogue, today=date(2026, 12, 22), now=NOW + timedelta(days=21))
+    dec30 = [
+        s
+        for s in sessions(feed, "bob-birnie-holiday-pdf")
+        if s["start"].startswith("2026-12-30T09:30")
+    ]
+    assert (
+        dec30[0]["end"] == "2026-12-30T10:50:00-05:00" and dec30[0]["activity"] == "family_hockey"
+    )
+    assert any("meridiem" in w for w in warnings(runs, "bob-birnie-holiday-pdf"))
+    same_time = [
+        s["title"]
+        for s in sessions(feed, "bob-birnie-holiday-pdf")
+        if s["start"] == "2026-12-22T13:00:00-05:00"
+    ]
+    assert sorted(same_time) == ["Figure Skating", "Ringette"]
+
+
+def test_broken_pdf_keeps_last_good(catalogue, first, tmp_path):
+    _, good_state, _ = first
+    broken = tmp_path / "fx"
+    shutil.copytree(DEC1, broken)
+    (
+        broken / "dorval-conditions" / "season__horaire_covered_rink_winter_2026-2027-web.pdf"
+    ).write_bytes(b"%PDF-1.4 garbage")
+    feed, new_state, _ = run(catalogue, broken, good_state, now=NOW + timedelta(hours=12))
+    season = source(feed, "dorval-covered-season-pdf")
+    assert season["ok"] is False and season["lastSuccessAt"] == "2026-12-01T17:00:00Z"
+    stale = sessions(feed, "dorval-covered-season-pdf")
+    assert len(stale) == 95 and all(s["stale"] for s in stale)
+    assert (
+        new_state["sources"]["dorval-covered-season-pdf"]["doc"]
+        == good_state["sources"]["dorval-covered-season-pdf"]["doc"]
+    )
+    assert source(feed, "beaconsfield-next-week-pdf")["ok"] is True
+    check_feed(feed)
+
+
+def test_unchanged_pdf_is_not_reparsed(catalogue, first, monkeypatch):
+    _, good_state, _ = first
+
+    def boom(*a, **k):
+        raise AssertionError("re-parsed an unchanged PDF")
+
+    monkeypatch.setattr(schedules.grid, "read_grid", boom)
+    feed, _, runs = run(catalogue, state=good_state, now=NOW + timedelta(hours=12))
+    assert source(feed, "dorval-covered-season-pdf")["ok"] is True
+    assert "PDF unchanged: reused last parse" in warnings(runs, "dorval-covered-season-pdf")
+
+
+def test_schedules_run_twice_a_day(catalogue, first):
+    _, good_state, _ = first
+
+    class NoNetwork:
+        def page(self, *a):
+            raise AssertionError("fetched a schedule page before it was due")
+
+        pdf = load = page
+
+    later = NOW + timedelta(hours=3)
+    ctx = Context(date(2026, 12, 1), "x", catalogue)
+    runs, st = b.run_schedules(
+        NoNetwork(), ctx, good_state, later, "2026-12-01T20:00:00Z", force=False
+    )
+    assert all(r.entry.ok for r in runs)
+    assert all("not due" in r.warnings[0] for r in runs)
+    assert sum(len(r.result.sessions) for r in runs) == 150
+    # 11 hours later they are due again: the loader is called (and here, fails)
+    runs, _ = b.run_schedules(
+        NoNetwork(), ctx, good_state, NOW + timedelta(hours=11), "z", force=False
+    )
+    assert all(not r.entry.ok and "before it was due" in r.entry.error for r in runs)
+
+
+def test_dorval_outdoor_hours_only_when_open(catalogue):
+    src = next(s for s in schedules.SCHEDULE_SOURCES if s.id == "dorval-outdoor-rule")
+    doc = {"watch": "96f92014d4421dc8", "expected": "96f92014d4421dc8"}
+    closed = Context(date(2026, 12, 7), "x", catalogue, states={"dorval-surrey-rink": "closed"})
+    assert src.expand(doc, closed).sessions == []
+    opened = Context(date(2026, 12, 7), "x", catalogue, states={"dorval-surrey-rink": "open"})
+    got = src.expand(doc, opened).sessions
+    assert {s.facility_id for s in got} == {"dorval-surrey-rink"}
+    mon = [s for s in got if s.start.startswith("2026-12-07")]
+    sat = [s for s in got if s.start.startswith("2026-12-12")]
+    assert (mon[0].start[11:16], mon[0].end[11:16]) == ("17:00", "21:00")
+    assert (sat[0].start[11:16], sat[0].end[11:16]) == ("09:00", "21:00")
+    assert len(got) == 15 and all(s.method == "rule" for s in got)
+
+
+def test_rule_watcher_flags_changed_text(catalogue, tmp_path):
+    fx = tmp_path / "fx"
+    shutil.copytree(DEC1, fx)
+    page = fx / "ddo-arenas" / "page.html"
+    page.write_text(
+        page.read_text(encoding="utf-8").replace(
+            "6:30 p.m. to 8:00 p.m.", "7:00 p.m. to 8:30 p.m."
+        ),
+        encoding="utf-8",
+    )
+    feed, _, runs = run(catalogue, fx)
+    assert source(feed, "ddo-arenas-rule")["ok"] is True  # rules still publish
+    assert any("changed" in w and "rules.yaml" in w for w in warnings(runs, "ddo-arenas-rule"))
+
+
+def test_ddo_rules_across_dst(catalogue):
+    src = next(s for s in schedules.SCHEDULE_SOURCES if s.id == "ddo-arenas-rule")
+    ctx = Context(date(2027, 3, 8), "x", catalogue)
+    got = {
+        s.start[:10]: s.start for s in src.expand({"watch": "a", "expected": None}, ctx).sessions
+    }
+    assert got["2027-03-13"] == "2027-03-13T18:30:00-05:00"  # Saturday before DST
+    assert got["2027-03-14"] == "2027-03-14T13:30:00-04:00"  # Sunday DST starts
+    ctx = Context(date(2027, 5, 10), "x", catalogue)
+    days = sorted({s.start[:10] for s in src.expand({}, ctx).sessions})
+    assert days[-1] == "2027-05-15"  # season end (Sat May 15)
+
+
+# ---------- LLM fallback ----------
+
+
+class FakeMessages:
+    def __init__(self, payload):
+        self.payload = payload
+        self.calls = []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        return SimpleNamespace(
+            stop_reason="end_turn",
+            content=[SimpleNamespace(type="text", text=json.dumps(self.payload))],
+            usage=SimpleNamespace(input_tokens=1234, output_tokens=56),
+        )
+
+
+def test_llm_extract_request_and_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm, "CACHE_DIR", tmp_path)
+    monkeypatch.setenv("SHINNY_LLM_MODEL", "claude-test-model")
+    payload = {"sessions": [
+        {"date": "2026-12-07", "weekday": -1, "start": "10:00", "end": "10:50", "rawLabel": "PATIN LIBRE | PUBLIC SKATE"},
+        {"date": "", "weekday": 2, "start": "09:00", "end": "10:30", "rawLabel": "Patinage libre"},
+    ]}  # fmt: skip
+    fake = SimpleNamespace(messages=FakeMessages(payload))
+    res = llm.extract(b"%PDF-1.4", "abc123", "Beaconsfield Arena", date(2026, 12, 1), client=fake)
+    call = fake.messages.calls[0]
+    assert call["model"] == "claude-test-model"
+    assert call["output_config"]["format"]["type"] == "json_schema"
+    assert "tool_choice" not in call
+    assert call["messages"][0]["content"][0]["source"]["media_type"] == "application/pdf"
+    assert res.slots[0].label == "PATIN LIBRE | PUBLIC SKATE" and res.template[0][0] == 2
+    assert res.usage["input_tokens"] == 1234 and not res.cached
+    again = llm.extract(b"%PDF-1.4", "abc123", "x", date(2026, 12, 1), client=None)
+    assert again.cached and len(fake.messages.calls) == 1
+
+
+def test_build_uses_llm_when_reader_fails(catalogue, monkeypatch):
+    def broken(*a, **k):
+        raise ValueError("layout changed")
+
+    monkeypatch.setattr(schedules.weekly_list, "read_week", broken)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    feed, _, _ = run(catalogue)
+    assert source(feed, "beaconsfield-next-week-pdf")["ok"] is False  # no key: stale, no LLM
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    fake = llm.LlmResult(
+        slots=[Slot(date(2026, 12, 7), *map(lambda t: datetime.strptime(t, "%H:%M").time(), ("10:00", "10:50")), "PATIN LIBRE | PUBLIC SKATE")],
+        usage={"model": "m", "input_tokens": 10, "output_tokens": 5},
+    )  # fmt: skip
+    monkeypatch.setattr(llm, "extract", lambda *a, **k: fake)
+    feed, _, runs = run(catalogue)
+    assert source(feed, "beaconsfield-next-week-pdf")["ok"] is True
+    got = sessions(feed, "beaconsfield-next-week-pdf")
+    assert [(s["start"], s["method"], s["title"]) for s in got] == [
+        ("2026-12-07T10:00:00-05:00", "llm", "Public Skate")
+    ]
+    r = next(r for r in runs if r.entry.id == "beaconsfield-next-week-pdf")
+    assert r.llm_usage["input_tokens"] == 10 and any("used LLM" in w for w in r.warnings)

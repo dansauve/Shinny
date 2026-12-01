@@ -109,7 +109,7 @@ Full sample: `feed.sample.json`. Shape:
       "sourceId": "dorval-conditions", "stale": false }
   ],
   "sessions": [
-    { "id": "sha1(facility+start+activity)", "facilityId": "beaconsfield-arena",
+    { "id": "sha1(facility+start+activity+title)", "facilityId": "beaconsfield-arena",
       "activity": "shinny",          // public_skate | family_hockey | shinny | stick_puck | other
       "title": "Junior Shinny (8–14)", "rawLabel": "***** JUNIOR SHINNY HOCKEY (8-14)",
       "ageMin": 8, "ageMax": 14,

@@ -73,3 +73,38 @@ def check_feed(feed: dict) -> None:
     errors = schema_errors(feed) + reference_errors(feed)
     if errors:
         raise ValidationError("feed invalid:\n  " + "\n  ".join(errors[:20]))
+
+
+def check_sessions(result, valid_from: str | None = None, valid_to: str | None = None) -> None:
+    """Sanity rules for any schedule method (html, pdf, llm, rule)."""
+    from collections import Counter
+    from datetime import date, datetime, timedelta
+
+    from shinnyfeed.sessions import MAX_PER_DAY
+
+    problems = []
+    per_day: Counter = Counter()
+    seen = set()
+    lo = date.fromisoformat(valid_from) if valid_from else None
+    hi = date.fromisoformat(valid_to) if valid_to else None
+    for s in result.sessions:
+        start, end = datetime.fromisoformat(s.start), datetime.fromisoformat(s.end)
+        dur = end - start
+        if not timedelta(minutes=15) <= dur <= timedelta(hours=13):
+            problems.append(f"{s.facility_id} {s.start}: duration {dur}")
+        if start.hour < 6:
+            problems.append(f"{s.facility_id} {s.start}: starts before 6:00")
+        if end.date() != start.date():
+            problems.append(f"{s.facility_id} {s.start}: ends after midnight")
+        if (lo and start.date() < lo) or (hi and start.date() > hi):
+            problems.append(f"{s.facility_id} {s.start}: outside {valid_from}..{valid_to}")
+        key = (s.facility_id, s.start, s.activity, s.title)
+        if key in seen:
+            problems.append(f"{s.facility_id} {s.start}: duplicate {s.title}")
+        seen.add(key)
+        per_day[(s.facility_id, start.date())] += 1
+    for (fid, day), n in per_day.items():
+        if n > MAX_PER_DAY:
+            problems.append(f"{fid} {day}: {n} sessions in one day")
+    if problems:
+        raise ValidationError("; ".join(problems[:10]))

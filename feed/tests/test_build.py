@@ -16,8 +16,9 @@ NOW = datetime(2026, 12, 1, 17, 0, tzinfo=UTC)
 TODAY = date(2026, 12, 1)
 
 
-def offline_build(catalogue, folder, state, now=NOW):
-    return b.build(catalogue, b.OfflinePages(folder), now, TODAY, state)
+def offline_build(catalogue, folder, state, now=NOW, schedules=False):
+    """Status-only by default; schedule sources have their own tests (test_build_schedules.py)."""
+    return b.build(catalogue, b.OfflinePages(folder), now, TODAY, state, schedules=schedules)
 
 
 def by_source(feed, source_id):
@@ -25,7 +26,9 @@ def by_source(feed, source_id):
 
 
 def test_offline_build_from_fixtures_validates(catalogue):
-    feed, state, runs = offline_build(catalogue, DEC1, b.load_state(DEC1 / "missing.json"))
+    feed, state, runs = offline_build(
+        catalogue, DEC1, b.load_state(DEC1 / "missing.json"), schedules=True
+    )
     check_feed(feed)
     assert all(r.entry.ok for r in runs)
     assert len(feed["facilities"]) == len(catalogue.entries)
@@ -34,7 +37,16 @@ def test_offline_build_from_fixtures_validates(catalogue):
         "ddo-outdoor-status",
         "pointe-claire-outdoor-status",
         "montreal-pfdrox-status",
+        "beaconsfield-weekly-html",
+        "beaconsfield-next-week-pdf",
+        "dorval-covered-season-pdf",
+        "dorval-covered-holiday-pdf",
+        "bob-birnie-monthly-pdf",
+        "bob-birnie-holiday-pdf",
+        "ddo-arenas-rule",
+        "dorval-outdoor-rule",
     ]
+    assert len(feed["sessions"]) == 150 and len(feed["notices"]) == 3
     assert len(feed["status"]) == 6 + 14 + 10 + 6
     assert feed["generatedAt"] == "2026-12-01T17:00:00Z"
     assert feed["family"]["favourites"] == [
@@ -131,7 +143,7 @@ def test_live_loader_sends_validators_and_reuses_on_304(catalogue):
 
     later = NOW + timedelta(minutes=20)
     loader = live_loader(fixture_handler(not_modified=True))
-    feed2, state2, runs = b.build(catalogue, loader, later, TODAY, state1)
+    feed2, state2, runs = b.build(catalogue, loader, later, TODAY, state1, schedules=False)
     dorval_run = next(r for r in runs if r.entry.id == "dorval-conditions")
     assert dorval_run.entry.ok and any("304" in w for w in dorval_run.warnings)
     assert by_source(feed2, "dorval-conditions") == [
@@ -152,7 +164,9 @@ def test_http_error_marks_source_stale(catalogue):
             return httpx.Response(403, headers={"cf-mitigated": "challenge"})
         return fixture_handler()(request)
 
-    feed2, _, _ = b.build(catalogue, live_loader(handler), NOW + timedelta(hours=1), TODAY, state1)
+    feed2, _, _ = b.build(
+        catalogue, live_loader(handler), NOW + timedelta(hours=1), TODAY, state1, schedules=False
+    )
     dorval = next(s for s in feed2["sources"] if s["id"] == "dorval-conditions")
     assert dorval["ok"] is False and "403" in dorval["error"] and "cloudflare" in dorval["error"]
     assert all(s["stale"] for s in by_source(feed2, "dorval-conditions"))
@@ -202,7 +216,7 @@ def test_main_offline_writes_feed_and_log(tmp_path, monkeypatch):
     feed = json.loads(out.read_text())
     check_feed(feed)
     log = json.loads((out.parent / "build-log.json").read_text())
-    assert [s["ok"] for s in log["sources"]] == [True] * 4
+    assert [s["ok"] for s in log["sources"]] == [True] * 12
     assert state.exists()
 
 

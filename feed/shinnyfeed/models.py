@@ -60,3 +60,42 @@ class SourceResult(Model):
 
     status: list[Status] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+
+
+Activity = Literal["public_skate", "family_hockey", "shinny", "stick_puck", "other"]
+Method = Literal["html", "pdf", "llm", "rule", "manual"]
+
+
+class Session(Model):
+    id: str
+    facility_id: str
+    activity: Activity
+    title: str
+    raw_label: str
+    age_min: int | None
+    age_max: int | None
+    start: str
+    end: str
+    source_id: str
+    method: Method
+    stale: bool = False
+    registration: bool = False
+
+
+class Notice(Model):
+    facility_id: str
+    text: str
+    from_: str | None = Field(default=None, alias="from")
+    to: str | None = None
+    url: str | None = None
+
+
+class ScheduleResult(Model):
+    """What a schedule parser returns: sessions plus the document's own date range."""
+
+    sessions: list[Session] = Field(default_factory=list)
+    notices: list[Notice] = Field(default_factory=list)
+    valid_from: str | None = None
+    valid_to: str | None = None
+    warnings: list[str] = Field(default_factory=list)
+    unmatched_labels: list[str] = Field(default_factory=list)

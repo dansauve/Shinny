@@ -104,3 +104,30 @@ def parse_stamp(text: str, today: date) -> datetime | None:
         hour = _hour(int(m["h"]), groups.get("ap"))
         return local(d, hour, int(m["m"] or 0))
     return None
+
+
+def nearest_date(month: int, day: int, today: date) -> date:
+    """The date with this month/day closest to today (schedules can be past or upcoming)."""
+    candidates = []
+    for year in (today.year - 1, today.year, today.year + 1):
+        try:
+            candidates.append(date(year, month, day))
+        except ValueError:
+            pass
+    return min(candidates, key=lambda d: abs((d - today).days))
+
+
+_RANGE_EN = re.compile(r"(?:from\s+)?([a-z]+)\s+(\d{1,2})\s+to\s+(?:([a-z]+)\s+)?(\d{1,2})")
+
+
+def parse_date_range(text: str, today: date) -> tuple[date, date] | None:
+    """'from November 30 to December 6' -> dates; the year follows today, Dec to Jan safe."""
+    m = _RANGE_EN.search(fold(text))
+    if not m or m[1] not in MONTHS:
+        return None
+    start = nearest_date(MONTHS[m[1]], int(m[2]), today)
+    end_month = MONTHS.get(m[3] or m[1])
+    if end_month is None:
+        return None
+    end = date(start.year + (1 if end_month < start.month else 0), end_month, int(m[4]))
+    return start, end

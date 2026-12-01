@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -28,7 +29,9 @@ from shinnyfeed.catalogue import Catalogue, load
 from shinnyfeed.dates import iso_utc
 from shinnyfeed.http import Fetcher, make_client, write_atomic
 from shinnyfeed.models import SourceEntry
+from shinnyfeed.schedule_run import PdfFetch, entry_dump, run_schedules, today_notices
 from shinnyfeed.sources.base import Context, LogicalSource
+from shinnyfeed.sources.links import find_pdf_links
 from shinnyfeed.sources.registry import by_id
 from shinnyfeed.sources.status import STATUS_SOURCES
 from shinnyfeed.validate import ValidationError, check_feed, check_status_result
@@ -55,6 +58,29 @@ class OfflinePages:
             for e in manifest["entries"]
             if e.get("file") and e["file"].endswith("page.html")
         }
+        self.pdfs = {
+            (e["source_id"], e["pdf_rule"]): (folder / e["file"], e["url"])
+            for e in manifest["entries"]
+            if e.get("file") and e.get("pdf_rule")
+        }
+
+    def page(self, page_id: str) -> tuple[str, str]:
+        path = self.files.get(page_id)
+        if path is None or not path.exists():
+            raise FileNotFoundError(f"no fixture for {page_id}")
+        return path.read_text(encoding="utf-8"), by_id(page_id).url
+
+    def pdf(self, page_id, rule, html, page_url, validators) -> PdfFetch:
+        """Discover the link on the saved page, then read the saved PDF for it."""
+        links = [x for x in find_pdf_links(by_id(page_id), html, page_url) if x.rule_id == rule]
+        if not links:
+            raise LookupError(f"no {rule!r} PDF link on {page_id}")
+        saved = self.pdfs.get((page_id, rule))
+        if saved is None or not saved[0].exists():
+            raise FileNotFoundError(f"no fixture PDF for {page_id}/{rule}")
+        path, url = saved
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        return PdfFetch(path, links[0].url, sha)
 
     def load(self, source: LogicalSource, validators: dict) -> tuple[dict[str, str], dict]:
         pages = {}
@@ -67,8 +93,39 @@ class OfflinePages:
 
 
 class LivePages:
-    def __init__(self, fetcher: Fetcher):
+    def __init__(self, fetcher: Fetcher, tmp: Path | None = None):
         self.fetcher = fetcher
+        self.cache: dict[str, tuple[str, str]] = {}
+        self.tmp = tmp or Path(tempfile.mkdtemp(prefix="shinnyfeed-"))
+
+    def page(self, page_id: str) -> tuple[str, str]:
+        """One request per page per run, shared by status and schedule sources."""
+        if page_id not in self.cache:
+            url = by_id(page_id).url
+            if not self.fetcher.allowed(url):
+                raise PermissionError(f"robots.txt disallows {url}")
+            resp = self.fetcher.get(url)
+            _raise_for(resp, url)
+            self.cache[page_id] = (resp.text, str(resp.url))
+        return self.cache[page_id]
+
+    def pdf(self, page_id, rule, html, page_url, validators) -> PdfFetch:
+        links = [x for x in find_pdf_links(by_id(page_id), html, page_url) if x.rule_id == rule]
+        if not links:
+            raise LookupError(f"no {rule!r} PDF link on {page_id}")
+        url = links[0].url
+        if not self.fetcher.allowed(url):
+            raise PermissionError(f"robots.txt disallows {url}")
+        v = (validators or {}).get(url, {})
+        resp = self.fetcher.get(url, v.get("etag"), v.get("lastModified"))
+        if resp.status_code == 304:
+            return PdfFetch(None, url, None, validators or {})
+        _raise_for(resp, url)
+        path = self.tmp / f"{page_id}-{rule}.pdf"
+        path.write_bytes(resp.content)
+        new_v = {url: {"etag": resp.headers.get("etag"),
+                       "lastModified": resp.headers.get("last-modified")}}  # fmt: skip
+        return PdfFetch(path, url, hashlib.sha256(resp.content).hexdigest(), new_v)
 
     def load(self, source: LogicalSource, validators: dict) -> tuple[dict[str, str], dict]:
         pages, new_validators = {}, {}
@@ -81,17 +138,22 @@ class LivePages:
             resp = self.fetcher.get(url, v.get("etag"), v.get("lastModified"))
             if resp.status_code == 304 and single:
                 raise NotModified(page_id)
-            if resp.status_code != 200:
-                note = " (cloudflare challenge)" if resp.headers.get("cf-mitigated") else ""
-                raise httpx.HTTPStatusError(
-                    f"HTTP {resp.status_code}{note} for {url}", request=resp.request, response=resp
-                )
+            _raise_for(resp, url)
             pages[page_id] = resp.text
+            self.cache[page_id] = (resp.text, str(resp.url))
             new_validators[page_id] = {
                 "etag": resp.headers.get("etag"),
                 "lastModified": resp.headers.get("last-modified"),
             }
         return pages, new_validators
+
+
+def _raise_for(resp: httpx.Response, url: str) -> None:
+    if resp.status_code != 200:
+        note = " (cloudflare challenge)" if resp.headers.get("cf-mitigated") else ""
+        raise httpx.HTTPStatusError(
+            f"HTTP {resp.status_code}{note} for {url}", request=resp.request, response=resp
+        )
 
 
 # ---------- state ----------
@@ -164,16 +226,22 @@ def run_source(
     return SourceRun(entry, status, result.warnings, len(status)), new_state
 
 
-def assemble(catalogue: Catalogue, runs: list[SourceRun], now_iso: str) -> dict:
+def assemble(
+    catalogue: Catalogue, runs: list[SourceRun], schedule_runs: list, now_iso: str, today: date
+) -> dict:
+    sessions = sorted(
+        (s.dump() for r in schedule_runs for s in r.result.sessions),
+        key=lambda s: (s["start"], s["facilityId"]),
+    )
     return {
         "version": 1,
         "generatedAt": now_iso,
         "timezone": TIMEZONE,
-        "sources": [r.entry.dump() for r in runs],
+        "sources": [r.entry.dump() for r in runs] + [entry_dump(r) for r in schedule_runs],
         "facilities": [f.dump() for f in catalogue.facilities],
         "status": [s for r in runs for s in r.status],
-        "sessions": [],
-        "notices": [],
+        "sessions": sessions,
+        "notices": today_notices(schedule_runs, today),
         "family": {"favourites": list(catalogue.favourites)},
     }
 
@@ -185,6 +253,8 @@ def state_changed(old: dict, new: dict, now: datetime) -> bool:
             return True
         if src.get("validators") != before.get("validators"):
             return True
+        if src.get("lastAttemptAt") != before.get("lastAttemptAt"):
+            return True  # schedule sources: twice a day, keeps the cadence across runs
         last = before.get("lastSuccessAt")
         if src.get("lastSuccessAt") and (
             last is None
@@ -201,7 +271,10 @@ def build(
     today: date,
     state: dict,
     sources: tuple[LogicalSource, ...] = STATUS_SOURCES,
-) -> tuple[dict, dict, list[SourceRun]]:
+    schedules: bool = True,
+    force_schedules: bool = False,
+) -> tuple[dict, dict, list]:
+    """Returns (feed, new state, runs): status runs first, then schedule runs."""
     now_iso = iso_utc(now)
     ctx = Context(today=today, observed_at=now_iso, catalogue=catalogue)
     runs, new_state = [], {"version": 1, "sources": {}}
@@ -210,9 +283,19 @@ def build(
         runs.append(run)
         if src_state:
             new_state["sources"][source.id] = src_state
-    feed = assemble(catalogue, runs, now_iso)
+
+    schedule_runs = []
+    if schedules:
+        states = {s["facilityId"]: s["state"] for r in runs for s in r.status if not s["stale"]}
+        sctx = Context(today=today, observed_at=now_iso, catalogue=catalogue, states=states)
+        schedule_runs, sched_state = run_schedules(
+            loader, sctx, state, now, now_iso, force=force_schedules
+        )
+        new_state["sources"].update(sched_state)
+
+    feed = assemble(catalogue, runs, schedule_runs, now_iso, today)
     check_feed(feed)
-    return feed, new_state, runs
+    return feed, new_state, runs + schedule_runs
 
 
 def in_hours(now: datetime, spec: str) -> bool:
@@ -236,6 +319,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--now", type=datetime.fromisoformat, help="freeze the clock (ISO, with offset)")
     p.add_argument("--state", type=Path, default=FEED_DIR / "state" / "last_good.json")
     p.add_argument("--hours", help="only run between these Toronto hours, e.g. 6-23")
+    p.add_argument(
+        "--force-schedules", action="store_true", help="read schedules now, ignore the cadence"
+    )
     args = p.parse_args(argv)
 
     now = args.now or datetime.now(UTC)
@@ -252,10 +338,14 @@ def main(argv: list[str] | None = None) -> int:
     catalogue = load()
     state = load_state(args.state)
     if args.offline:
-        feed, new_state, runs = build(catalogue, OfflinePages(args.offline), now, today, state)
+        loader = OfflinePages(args.offline)
+        feed, new_state, runs = build(catalogue, loader, now, today, state, force_schedules=True)
     else:
-        with make_client() as client:
-            feed, new_state, runs = build(catalogue, LivePages(Fetcher(client)), now, today, state)
+        with make_client() as client, tempfile.TemporaryDirectory() as tmp:
+            loader = LivePages(Fetcher(client), Path(tmp))
+            feed, new_state, runs = build(
+                catalogue, loader, now, today, state, force_schedules=args.force_schedules
+            )
 
     data = (json.dumps(feed, indent=2, ensure_ascii=False) + "\n").encode()
     write_atomic(args.out, data)
@@ -269,6 +359,7 @@ def main(argv: list[str] | None = None) -> int:
                 "stale": not r.entry.ok,
                 "error": r.entry.error,
                 "warnings": r.warnings,
+                **({"llmUsage": r.llm_usage} if getattr(r, "llm_usage", None) else {}),
             }
             for r in runs
         ],
@@ -286,7 +377,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{flag} {r.entry.id:<32} {r.count:>3} records  {r.entry.error or ''}")
         for w in r.warnings:
             print(f"      warning: {w}")
-    print(f"wrote {args.out} ({len(feed['facilities'])} facilities, {len(feed['status'])} status)")
+    print(
+        f"wrote {args.out} ({len(feed['facilities'])} facilities, {len(feed['status'])} status, "
+        f"{len(feed['sessions'])} sessions, {len(feed['notices'])} notices)"
+    )
     return 0
 
 

@@ -1,0 +1,173 @@
+{
+ "source": "dorval-conditions/holiday__horaire_covered_rink_holiday2026-2027-web.pdf",
+ "cells": [
+  {
+   "weekday": 0,
+   "start": "09:00",
+   "end": "12:15",
+   "label": "Entretien Maintenance"
+  },
+  {
+   "weekday": 0,
+   "start": "12:30",
+   "end": "14:00",
+   "label": "Bâton et rondelle/anneau Stick and Puck/ Ring"
+  },
+  {
+   "weekday": 0,
+   "start": "14:15",
+   "end": "15:45",
+   "label": "Patinage libre Recreational skating"
+  },
+  {
+   "weekday": 0,
+   "start": "16:15",
+   "end": "17:30",
+   "label": "Hockey familial Family hockey"
+  },
+  {
+   "weekday": 0,
+   "start": "17:45",
+   "end": "19:15",
+   "label": "Bâton et rondelle/anneau Stick and Puck/ Ring"
+  },
+  {
+   "weekday": 0,
+   "start": "19:30",
+   "end": "21:00",
+   "label": "Patinage libre Recreational skating"
+  },
+  {
+   "weekday": 1,
+   "start": "09:00",
+   "end": "10:30",
+   "label": "Patinage libre Recreational skating"
+  },
+  {
+   "weekday": 1,
+   "start": "10:45",
+   "end": "12:15",
+   "label": "Bâton et rondelle/anneau Stick and Puck/ Ring"
+  },
+  {
+   "weekday": 1,
+   "start": "12:30",
+   "end": "14:00",
+   "label": "Patinage libre Recreational skating"
+  },
+  {
+   "weekday": 1,
+   "start": "14:15",
+   "end": "15:45",
+   "label": "Bâton et rondelle/anneau Stick and Puck/ Ring"
+  },
+  {
+   "weekday": 1,
+   "start": "16:15",
+   "end": "17:30",
+   "label": "Patinage libre Recreational skating"
+  },
+  {
+   "weekday": 1,
+   "start": "17:45",
+   "end": "19:15",
+   "label": "Hockey familial Family hockey"
+  },
+  {
+   "weekday": 1,
+   "start": "19:30",
+   "end": "21:00",
+   "label": "Hockey libre Shinny hockey"
+  },
+  {
+   "weekday": 2,
+   "start": "09:00",
+   "end": "10:30",
+   "label": "Patinage libre Recreational skating"
+  },
+  {
+   "weekday": 2,
+   "start": "10:45",
+   "end": "12:15",
+   "label": "Bâton et rondelle/anneau Stick and Puck/ Ring"
+  },
+  {
+   "weekday": 2,
+   "start": "12:30",
+   "end": "14:00",
+   "label": "Entretien Maintenance"
+  },
+  {
+   "weekday": 2,
+   "start": "14:15",
+   "end": "15:45",
+   "label": "Patinage libre Recreational skating"
+  },
+  {
+   "weekday": 2,
+   "start": "16:15",
+   "end": "17:30",
+   "label": "Hockey familial Family hockey"
+  },
+  {
+   "weekday": 2,
+   "start": "17:45",
+   "end": "19:15",
+   "label": "Patinage libre Recreational skating"
+  },
+  {
+   "weekday": 2,
+   "start": "19:30",
+   "end": "21:00",
+   "label": "Hockey libre Shinny hockey"
+  },
+  {
+   "weekday": 3,
+   "start": "09:00",
+   "end": "10:30",
+   "label": "Patinage libre Recreational skating"
+  },
+  {
+   "weekday": 3,
+   "start": "10:45",
+   "end": "12:00",
+   "label": "Bâton et rondelle/anneau Stick and Puck/ Ring"
+  },
+  {
+   "weekday": 3,
+   "start": "12:30",
+   "end": "21:00",
+   "label": "FERMÉ CLOSED"
+  },
+  {
+   "weekday": 4,
+   "start": "09:00",
+   "end": "21:00",
+   "label": "FERMÉ CLOSED"
+  },
+  {
+   "weekday": 5,
+   "start": "09:00",
+   "end": "12:15",
+   "label": "FERMÉ CLOSED"
+  },
+  {
+   "weekday": 5,
+   "start": "12:00",
+   "end": "17:00",
+   "label": "Patinage libre Recreational skating"
+  },
+  {
+   "weekday": 5,
+   "start": "16:15",
+   "end": "21:00",
+   "label": "FERMÉ CLOSED"
+  },
+  {
+   "weekday": 6,
+   "start": "09:00",
+   "end": "21:00",
+   "label": "Patinage libre Recreational skating"
+  }
+ ]
+}

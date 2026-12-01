@@ -14,6 +14,7 @@ shinnyfeed/
   pdf/              grid readers (weekly template, month calendar, weekly list), LLM fallback, validation
   taxonomy.py       label -> activity, ages, registration flag
   build.py          run sources, merge, holiday overrides, keep last good, write feed.json
+  schedule_run.py   schedule cadence, PDF hash reuse, LLM fallback, stale handling
 config/
   facilities.yaml   ids, names, kind, lat/lng, links (hand-maintained)
   rules.yaml        recurring slots (DDO arenas, Dorval outdoor hours)
@@ -32,6 +33,8 @@ public/v1/feed.json   build output (not committed; deployed to Pages)
 - `uv run python -m shinnyfeed.build --offline fixtures/<date> --today 2026-12-01` builds from fixtures (no network, frozen date).
 - `uv run pytest` runs all tests. `uv run ruff check . && uv run ruff format .` before committing.
 - `uv run python scripts/snapshot.py` saves fresh fixtures (network).
+- `uv run python scripts/show_sessions.py public/v1/feed.json` prints a built feed as a per-day table.
+- `--force-schedules` on the build reads schedule pages and PDFs now instead of waiting for the twice-a-day cadence (offline builds always do).
 
 ## Rules
 - **Tests never touch the network.** Parse saved fixtures only. When a site changes, add a new fixture folder and keep the old one.

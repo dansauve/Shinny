@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 from selectolax.lexbor import LexborHTMLParser
@@ -21,6 +21,7 @@ class Context:
     today: date
     observed_at: str  # ISO UTC, the same for every record in a run
     catalogue: Catalogue
+    states: dict[str, str] = field(default_factory=dict)  # facility id -> current status state
 
 
 Parser = Callable[[dict[str, str], Context], SourceResult]

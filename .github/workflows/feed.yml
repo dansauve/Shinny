@@ -2,6 +2,7 @@ name: feed
 
 # Builds feed.json and deploys it to GitHub Pages:
 #   https://dansauve.github.io/Shinny/v1/feed.json
+# Status pages every run; schedule pages and PDFs when their last read is 11+ hours old.
 # Every 20 minutes from 6:00 to 23:00 Toronto time. GitHub cron is UTC, so the schedule
 # covers both EST and EDT and build.py skips the runs outside Toronto hours.
 # Cron and Pages only run from the default branch.
@@ -33,14 +34,18 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-      - run: uv sync --frozen
+      - run: uv sync --frozen --extra llm
       - name: Build feed
         id: build
+        env:
+          # Optional. Only used when a PDF changed and its coordinate reader failed validation.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SHINNY_LLM_MODEL: ${{ vars.SHINNY_LLM_MODEL }}
         run: uv run python -m shinnyfeed.build --out public/v1/feed.json --hours 6-23
       - name: Commit last good state (only when it changed)
         if: steps.build.outputs.skip != 'true'
         run: |
-          git add state/last_good.json
+          git add state/
           if git diff --cached --quiet; then
             echo "state unchanged"
             exit 0

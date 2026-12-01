@@ -22,6 +22,21 @@ DDO and Montreal parks are **one facility per park**, not per rink. `state` is t
 
 A source is accepted only if every catalogued facility for it gets exactly one status. A page that loses a rink fails validation and the source goes stale instead of publishing a partial list. New rinks the catalogue doesn't know produce a warning in `build-log.json`; add them to `feed/config/facilities.yaml`.
 
+## Schedule sources (M2)
+
+| Feed source | Reads | Reader | Facility |
+|---|---|---|---|
+| `beaconsfield-weekly-html` | Arena table on the public activities page | `sources/beaconsfield.py` | beaconsfield-arena |
+| `beaconsfield-next-week-pdf` | "upcoming complete public activity schedule" PDF | `pdf/weekly_list.py` | beaconsfield-arena |
+| `dorval-covered-season-pdf` | "Detailed schedule" PDF (weekly template) | `pdf/grid.py` | dorval-covered-rink |
+| `dorval-covered-holiday-pdf` | "Holiday Schedule" PDF; replaces the season for its dates | `pdf/grid.py` | dorval-covered-rink |
+| `bob-birnie-monthly-pdf` | "Public Skating Schedule - <Month>" PDF | `pdf/month.py` | bob-birnie-arena |
+| `bob-birnie-holiday-pdf` | "holiday public activities schedule" PDF (added to the monthly skating) | `pdf/month.py` | bob-birnie-arena |
+| `ddo-arenas-rule` | `config/rules.yaml`, watching the arenas page text | `sources/rules.py` | ddo-civic-centre-arenas |
+| `dorval-outdoor-rule` | `config/rules.yaml`, watching the hours text; only for rinks whose status isn't closed | `sources/rules.py` | the 5 Dorval outdoor surfaces |
+
+Every reader's output is checked against hand-made tables (`feed/tests/test_schedule_readers.py`) and frozen in `feed/tests/golden/`. The extracted tables to confirm once against the PDFs are in `docs/PDF_CHECK.md`. Schedule sources are read when their last read is 11 or more hours old (so twice a day); an unchanged PDF (same sha256) is never re-parsed. Session ids are `sha1(facility|start|activity|title)[:12]`: the title is part of it because Bob-Birnie runs ringette and figure skating at the same time on Dec 22 and 29.
+
 ## Access from datacenter IPs (M0)
 
 Fetched from a cloud container (not a home connection) with `User-Agent: ShinnyFeed/1.0 (+https://github.com/dansauve/Shinny)`, robots.txt checked:
