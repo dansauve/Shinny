@@ -1,20 +1,31 @@
 # Shinny sources: what each city page actually contains
 
-Checked live on **Dec 1, 2026** (DOM inspected in a real browser). Selectors below are real. Anything marked **Confirm** still needs a look from your Mac in Milestone 0.
+First checked live on **Dec 1, 2026** (DOM inspected in a real browser). Every item below was then confirmed against the M0 fixtures in `feed/fixtures/2026-12-01/` (index in `manifest.json`: URL, status, sha256, content type). Re-capture with `uv run python scripts/snapshot.py` from `feed/`.
 
 General rules for every source:
-- Discover PDF links from the parent page on every run (match link text). File names change weekly or monthly.
+- Discover PDF links from the parent page on every run (match link text). File names change weekly or monthly. The link rules live in `feed/shinnyfeed/sources/registry.py`.
 - Parse status from **CSS classes**, not words. Dorval prints "Fermée" on its English page.
 - City pages rarely include a year. Infer it from the run date and handle the Dec to Jan rollover.
+
+## Access from datacenter IPs (M0)
+
+Fetched from a cloud container (not a home connection) with `User-Agent: ShinnyFeed/1.0 (+https://github.com/dansauve/Shinny)`, robots.txt checked:
+
+| Source | Result |
+|---|---|
+| Dorval, Beaconsfield, Pointe-Claire, DDO (city + Soluqual), montreal.ca | 200 |
+| Kirkland (`ville.kirkland.qc.ca`) | **403 Cloudflare challenge** (`cf-mitigated: challenge`). Expect the same on GitHub runners. |
+
+GitHub runners themselves are checked with `snapshot.yml` (see the end of this file).
 
 ---
 
 ## 1. Dorval: conditions page (status)
 
-`https://www.ville.dorval.qc.ca/en/leisure-and-culture/sport-and-leisure-activities/winter-facilities-conditions`
+`https://www.ville.dorval.qc.ca/en/leisure-and-culture/sport-and-leisure-activities/winter-facilities-conditions` · fixture `dorval-conditions/page.html`
 
 Structure
-- Sections: `.c-section-header__title` = "Outdoor Rinks and Ice surfaces", "Snow Hills", "Winter Trails". Only take cards that come after the first heading and before "Snow Hills".
+- Sections: `.c-section-header__title` = "Outdoor Rinks and Ice surfaces", "Snow Hills", "Winter Trails". Only take cards that come after the first heading and before "Snow Hills" (the page has 13 cards in total; the first 6 are ice).
 - One facility per `.c-rubric-card`.
 - Name: `h2.c-rubric-card__title`. Address (optional): `span.c-rubric-card__surtitle`.
 - Status: `.c-rubric-card__header .c-state` has modifier class `c-state--open` or `c-state--closed`. Label text in `.c-state__title`.
@@ -29,6 +40,8 @@ Structure
 | `accordion-content-outdoor-ice-rink-st-charles-avenue` | Saint-Charles Parc Outdoor Ice Rink (88 Saint-Charles Avenue) | Closed |
 | `accordion-content-ice-surface` | Pine Beach Park Ice surface | Closed ("Fermée") |
 | `accordion-content-ice-surface-arboretum` | Arboretum Trail Ice surface | Closed |
+
+Confirmed against the fixture: identical to the table above.
 
 Real card markup (attributes trimmed):
 ```html
@@ -45,35 +58,66 @@ Real card markup (attributes trimmed):
 </div>
 ```
 
-Outdoor rink hours (page text, use as a rule): Mon to Fri 5 to 9 PM, Sat and Sun 9 AM to 9 PM.
+Outdoor rink hours: printed inside each of the 5 outdoor cards (the 3 rinks plus Pine Beach and Arboretum) as "Monday to Friday: 5 p.m. to 9 p.m. / Saturday and Sunday: 9 a.m. to 9 p.m." Use as a rule; hash that text per card to catch edits.
 
 PDF links on this page (match by link text):
 - "Detailed schedule - 2026-2027 Season" → `/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/horaire_covered_rink_winter_2026-2027-web.pdf`
 - "Holiday Schedule (December 21 to January 3)" → `.../horaire_covered_rink_holiday2026-2027-web.pdf`
-- "Rules - Family hockey", "Rules - Shinny hockey", "Rules - Stick and Puck/Ring", "Rules - Recreational ringette", "Rules - Recreational skating", "General rules" (repeated per card; dedupe by URL).
+- "Rules - Family hockey", "Rules - Shinny hockey", "Rules - Stick and Puck/Ring", "Rules - Recreational ringette", "Rules - Recreational skating", "General rules" (repeated per card; dedupe by URL). **Three of the repeated rules links are broken on the city's side (404):** `rules_family__hockey.pdf`, `rules__hockey_libre.pdf`, `rules_stick_ring.pdf`. Working twins exist with slightly different names (`rules_family-hockey.pdf`, `rules_hockey-libre.pdf`, `rules_stick-ring.pdf`). Link only the URLs that answer 200. Rules PDFs are recorded as links, not downloaded.
 
 ## 2. Dorval: covered rink season PDF (sessions)
 
-From a text extraction (column alignment partly lost, so **Confirm** visually):
-- Weekly **template grid**, header "Horaire hiver 2026-2027", no explicit start/end dates. Columns Monday to Sunday (bilingual: Lundi / Monday ...).
-- Fixed time rows: 9:00–10:30, 10:45–12:15, 12:30–14:00, 14:15–15:45, 16:15–17:30, 17:45–19:15, 19:30–21:00.
-- Labels are bilingual: `Patinage libre / Recreational skating`, `Hockey familial / Family hockey`, `Hockey libre / Shinny hockey`, `Bâton et rondelle/anneau / Stick and Puck/Ring`, `Ringuette libre / Recreational ringette`, `Entretien / Maintenance`, `FERMÉ / CLOSED`.
-- Legend ages: Family hockey = 11 and under with an adult. Stick and Puck/Ring = 12+. Shinny = 12+. Skating and ringette = all.
+Fixture `dorval-conditions/season__horaire_covered_rink_winter_2026-2027-web.pdf`. 1 page, 1728 x 2592 pt, text-based.
+
+Confirmed by rendering page 1:
+- Weekly **template grid**, "Horaire hiver 2026-2027 / 2026-2027 Winter Schedule". No start/end dates printed: treat the season as running until the PDF changes, and let holiday PDFs override.
+- Every cell is a **filled vector rectangle** (`page.rects`), 197 pt wide. Merged cells are one taller rectangle (e.g. 288 pt = 2 rows). The fill colour matches the legend: family hockey (0.96, 0.56, 0.51), stick and puck (0.51, 0.74, 0.79), skating (0.98, 0.86, 0.64), maintenance and closed are dark grey. **Reader design:** take the cell rectangles, assign words to the rectangle that contains them, map the rectangle's x to a weekday (header words `MONDAY`... at x 351, 546, 722, 931, 1147, 1326, 1536) and its top/bottom to the time-row bands (the black row-header rectangles at x=53, each 144 pt tall starting at y=775).
+- Time rows: 9:00–10:30, 10:45–12:15, 12:30–14:00, 14:15–15:45, 16:15–17:30, 17:45–19:15, 19:30–21:00.
+- Ages (legend): family hockey = 11 and under with an adult; stick and puck/ring = 12+; shinny = 12+; skating and ringette = all.
 - Footnote: ice maintenance between every slot.
-- Plain text extraction could not place the Fri/Sat/Sun cells of the 10:45 row. **Use word coordinates (pdfplumber) or vision**, never flattened text.
-- It's a season template: parse once per PDF hash, then expand to dates. Holiday PDF overrides it Dec 21 to Jan 3.
+
+Golden template (read off the render; encode as the M2 golden test). FH = family hockey, SK = recreational skating, SP = stick and puck/ring, SH = shinny, RG = recreational ringette, MT = maintenance:
+
+| | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
+|---|---|---|---|---|---|---|---|
+| 9:00–10:30 | MT (merged 2 rows) | SK | SK | MT (merged 2 rows) | SK | FH | SK |
+| 10:45–12:15 | MT | SP | SP | MT | SP | SP | FH |
+| 12:30–14:00 | SP | SK | MT | SK | SP | SK | SP |
+| 14:15–15:45 | SK | SP | SK | SP | SK | SH | SH |
+| 16:15–17:30 | FH | SK | FH | FH | RG | FH | SK |
+| 17:45–19:15 | SP | FH | SK | SP | FH | SK | FH |
+| 19:30–21:00 | SH | SH | SH | SK | SH | SP | SK |
 
 ## 3. Dorval: holiday PDF
 
-Same grid style, "Horaire du temps des Fêtes 2026-2027", **Dec 21 to Jan 3**. Extra quirks: a merged "Noon to 5 PM" skating block spanning cells, "(jusqu'à midi) / (until noon)" notes, and `FERMÉ / CLOSED` days. **Confirm** whether the columns are weekdays repeated for two weeks or actual dates.
+Fixture `dorval-conditions/holiday__horaire_covered_rink_holiday2026-2027-web.pdf`. Same page size and cell-rectangle structure. "Horaire du temps des Fêtes 2026-2027 (21 décembre au 3 janvier)".
+
+Confirmed by rendering page 1:
+- Columns are **weekdays, not dates**. One template applies to both weeks: Mon Dec 21 to Sun Dec 27 and Mon Dec 28 to Sun Jan 3. So Thursday = Dec 24 and Dec 31, Friday = Dec 25 and Jan 1.
+- Row bands are **not uniform** here (144 to 178 pt). Read them from the row-header rectangles, never assume a fixed height.
+- Merged cells: Mon 9:00–12:15 maintenance; Thu 12:30–21:00 closed; Fri all day closed; Sat 9:00–12:15 and 17:45–21:00 closed; Sun one skating block 9:00–21:00.
+- In-cell time overrides beat the row times: Sat "Midi à 17 h / Noon to 5 p.m." skating; Thu "(jusqu'à midi) / (until noon)" stick and puck, so 10:45–12:00.
+- `FERMÉ / CLOSED` cells produce no sessions.
+
+Golden template:
+
+| | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
+|---|---|---|---|---|---|---|---|
+| 9:00–10:30 | MT (merged) | SK | SK | SK | CLOSED (all day) | CLOSED (merged) | SK 9:00–21:00 (merged all day) |
+| 10:45–12:15 | MT | SP | SP | SP until 12:00 | | CLOSED | |
+| 12:30–14:00 | SP | SK | MT | CLOSED (merged to 21:00) | | SK 12:00–17:00 (merged) | |
+| 14:15–15:45 | SK | SP | SK | | | | |
+| 16:15–17:30 | FH | SK | FH | | | | |
+| 17:45–19:15 | SP | FH | SK | | | CLOSED (merged) | |
+| 19:30–21:00 | SK | SH | SH | | | | |
 
 ---
 
 ## 4. Beaconsfield: public activities page (sessions, current week)
 
-`https://www.beaconsfield.ca/en/culture-and-leisure/leisure-and-community-life/public-activities-schedule`
+`https://www.beaconsfield.ca/en/culture-and-leisure/leisure-and-community-life/public-activities-schedule` · fixture `beaconsfield-schedule/page.html`
 
-- Each facility is a `.c-rubric-card`. Arena card title: `h2.c-rubric-card__title` = "Arena schedule from November 30 to December 6" (no year).
+- Each facility is a `.c-rubric-card`. Arena card title: `h2.c-rubric-card__title` = "Arena schedule from November 30 to December 6" (no year). A first card, "Complete public activity schedules from November 30 to December 13", holds the PDF links.
 - The card holds one `table` (inside `div.table-wrapper`):
   - `td.table-header` (colspan 2): "Arena schedule"
   - `td.table-secondary-header` (colspan 2): weekday name ("Monday" ...)
@@ -82,7 +126,7 @@ Same grid style, "Horaire du temps des Fêtes 2026-2027", **Dec 21 to Jan 3**. E
 - Leading `*` means online registration required (Amilia). Keep it as `registration: true`.
 - Ignore the Pool and Gymnasium cards.
 
-Real Arena table, Nov 30 to Dec 6, 2026 (good golden test):
+Real Arena table, Nov 30 to Dec 6, 2026 (golden test; the fixture matches it row for row):
 
 | Day | Label | Time |
 |---|---|---|
@@ -108,29 +152,58 @@ PDF links (match by link text):
 
 ## 5. Beaconsfield: weekly PDF (next week)
 
-- Text list, three sections: Piscine/Pool, Gymnase/Gym, **Aréna/Arena**. Days as `LUNDI | MONDAY`.
-- Labels French first: `PATIN LIBRE | PUBLIC SKATE`, `* HOCKEY SHINNY ADULTE (15+)`, `* HOCKEY SHINNY 35+`, `* HOCKEY SHINNY JUNIOR (8-14)`, `* MINI HOCKEY/RINGUETTE (4-7)`, `PATIN ARTISTIQUE | FIGURE SKATE`.
-- Times sit in a separate column: pair label and time by y-position, not by order in the text.
-- No-activity marker has lost spaces: `PASD’ACTIVITÉ LIBRE` / `NOPUBLICACTIVITY`. Normalize by removing spaces before matching.
+Fixtures `beaconsfield-schedule/next-week__44-_7DE-13DE.pdf` and `this-week__43-_30NO-6DE.pdf`. 2 pages, 792 x 612 pt (landscape letter); page 2 is fees and directives (ignore).
+
+Confirmed by rendering page 1 and dumping word coordinates:
+- Three columns: Piscine/Pool (left), **Aréna/Arena (middle)**, Gymnase/Gym (right). Arena words: labels right-aligned in x ≈ 285–430, times at x ≈ 437. The Gym column starts at x ≈ 540, so clip the arena to x < 535 and y < 360 (the notes box sits below).
+- Day headings `LUNDI | MONDAY` at x ≈ 288. Labels French first: `PATIN LIBRE | PUBLIC SKATE`, `* HOCKEY SHINNY ADULTE (15+)`, `* HOCKEY SHINNY 35+`, `* HOCKEY SHINNY JUNIOR (8-14)`, `* MINI HOCKEY/RINGUETTE (4-7)`, `PATIN ARTISTIQUE | FIGURE SKATE`.
+- Times sit in their own column and their baseline is up to 1 pt off the label's: pair label and time by y within ±2 pt, never by text order.
+- No activity: `PAS D’ACTIVITÉ LIBRE` + `NO PUBLIC ACTIVITY`. With `extract_words` the spaces survive in both Dec fixtures. Still normalize by removing spaces before matching (older PDFs lost them).
+- Times may lack a leading zero (`6:30 - 7:50` in week 43, `06:30 - 07:50` in week 44).
 - Header "07 DE - 13 DE" (French month abbreviation), version stamp `(Version : 2026/11/30)`.
-- Can include a holiday flyer page, e.g. `LES LUTINS AVENTURIERS | THE ADVENTURING ELVES` Sun Dec 13 14:00–15:50 (a themed public skate). Map unknown labels to `other` and log them.
+- Holiday flyer box on page 1 (x ≈ 560–760, y ≈ 440–560): `LES LUTINS AVENTURIERS | THE ADVENTURING ELVES`, Sun Dec 13 14:00–15:50, a themed public skate. The flyer title uses an overprinted fake-bold font, so `extract_words` returns `LLLLEEEESSSS`. Collapse runs of 4 repeated characters before matching, or read the same session from the arena column (it's listed there too, normal text). Map to `other` (or `public_skate` once taxonomy says so) and log it.
+
+Golden arena week Dec 7 to 13 (from the fixture):
+
+| Day | Label | Time |
+|---|---|---|
+| Mon | PATIN LIBRE \| PUBLIC SKATE | 10:00 - 10:50 |
+| Mon | * HOCKEY SHINNY ADULTE (15+) | 11:30 - 12:50 |
+| Mon | PATIN ARTISTIQUE \| FIGURE SKATE | 13:00 - 14:20 |
+| Tue | NO PUBLIC ACTIVITY | |
+| Wed | PATIN ARTISTIQUE \| FIGURE SKATE | 06:30 - 07:50 |
+| Wed | * HOCKEY SHINNY ADULTE (15+) | 11:30 - 12:50 |
+| Wed | PATIN LIBRE \| PUBLIC SKATE | 13:00 - 14:20 |
+| Thu | NO PUBLIC ACTIVITY | |
+| Fri | PATIN ARTISTIQUE \| FIGURE SKATE | 07:30 - 08:50 |
+| Fri | PATIN LIBRE \| PUBLIC SKATE | 10:00 - 10:50 |
+| Fri | * HOCKEY SHINNY 35+ | 11:30 - 12:50 |
+| Fri | * MINI HOCKEY/RINGUETTE (4-7) | 17:00 - 17:50 |
+| Fri | * HOCKEY SHINNY JUNIOR (8-14) | 18:00 - 18:50 |
+| Fri | PATIN LIBRE \| PUBLIC SKATE | 19:00 - 20:20 |
+| Fri | * HOCKEY SHINNY ADULTE (15+) | 20:30 - 21:20 |
+| Sat | NO PUBLIC ACTIVITY | |
+| Sun | PATIN ARTISTIQUE \| FIGURE SKATE | 11:00 - 11:50 |
+| Sun | LES LUTINS AVENTURIERS \| THE ADVENTURING ELVES | 14:00 - 15:50 |
 
 ## 6. Beaconsfield: outdoor rinks
 
-`https://www.beaconsfield.ca/en/outdoor-rinks-and-ski-trails` lists no rinks and no status. App shows "No live status, check in person".
+`https://www.beaconsfield.ca/en/outdoor-rinks-and-ski-trails` · fixture `beaconsfield-outdoor/page.html`. Lists no rinks and no status. App shows "No live status, check in person".
 
 ---
 
 ## 7. DDO: outdoor conditions (status)
 
-`https://parcs.ddo.qc.ca/en/EtatInstallations/Sports/winter` (Soluqual platform; French at `/fr/...`)
+`https://parcs.ddo.qc.ca/en/EtatInstallations/Sports/winter` (Soluqual platform; French at `/fr/...`) · fixtures `ddo-outdoor-en/page.html`, `ddo-outdoor-fr/page.html`
 
-- 6 `table.etat-table`, one per activity group. Group name in `th.group-name` (e.g. "Cross-country skiing", "Hockey rink", "Public skating", "Skating rink", "Toboggan hills").
+- The first `table.etat-table` is the **legend** and has no `th.group-name`: skip it. It is also how the state classes were confirmed. Its rows are `etat-Good` "Good"/"Bonne", `etat-Passable` "Fair"/"Passable", `etat-Close` "Closed"/"Fermée". **Exact class names: `etat-Good`, `etat-Passable`, `etat-Close`.** Map to `good`, `fair`, `closed`; anything else → `unknown` and log.
+- Then one `table.etat-table` per activity group, name in `th.group-name`: "Cross-country skiing", "Hockey rink", "Public skating", "Skating rink", "Toboggan hills" (French: "Ski de fond", "Patinoire hockey", "Patinage libre", "Anneau de glace", "Glissades"). Groups are sorted alphabetically per language, so key groups by the English page.
 - Each `tbody tr` is one facility:
-  - **Status = row class** `etat-<State>`. Seen: `etat-Close`. Expect `etat-Good` and `etat-Passable` (**Confirm** exact spellings once rinks open).
-  - Park name: the row's `th` text.
-  - Per-row inspection time: `th[title]` = "Inspected: Wednesday March 25, 4:27 PM" (no year).
+  - **Status = row class** `etat-<State>` (alongside `row-hover`).
+  - Park name: the row's `th` text (trailing space; strip).
+  - Per-row inspection time: `th[title]` = "Inspected: Wednesday March 25, 4:27 PM" (no year). French: "Inspection: mercredi 25 mars, 4 h 27  PM" (double space).
   - The three `span.etat-pastille-good|passable|closed` cells are the legend, present on every row. Ignore them.
+- Page-level stamp: `.etat-lastupdate` = "Last update: Thursday March 26, 7:41 AM". On Dec 1 every row still carries last March's inspection: the season hasn't started. Infer the year as the latest date not after today (so "March 26" on Dec 1, 2026 = March 26, 2026, i.e. stale and greyed out by the app).
 
 ```html
 <tr class="etat-Close row-hover">
@@ -140,34 +213,99 @@ PDF links (match by link text):
 </tr>
 ```
 
-Parks listed: Coolbrooke, Edward Janiszewski, Elm, Fairview, Frederick-Wilson, Lake Road, Pinecrest, Spring Garden, Sunnybrooke, Terry-Fox, Thornhill, Westminster, Westwood, Centenaire William-Cosgrove. Key facilities by `(group, park)`.
+Rows on Dec 1: Hockey rink (11 parks: Coolbrooke, Edward Janiszewski, Elm, Fairview, Frederick-Wilson, Lake Road, Spring Garden, Sunnybrooke, Terry-Fox, Westminster, Westwood), Public skating (11: Coolbrooke, Edward Janiszewski, Elm, Fairview, Lake Road, Pinecrest, Spring Garden, Terry-Fox, Thornhill, Westminster, Westwood), Skating rink (Centenaire William-Cosgrove, Sunnybrooke), plus skiing and toboggan rows we ignore. Key facilities by `(group, park)`.
 
 ## 8. DDO: arenas (sessions by rule)
 
-`https://ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/`
+`https://ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/` · fixture `ddo-arenas/page.html`
 
-Text only: Public skating for all on Wednesdays, Saturdays and Sundays, Sep 9, 2026 to May 15, 2027. Adult public skating Tue and Thu 10 to 11 AM, Sep 8 to May 13. **Confirm** the Wed/Sat/Sun times (likely in an accordion). Store as `config/rules.yaml` and hash the paragraph to detect edits.
+Confirmed (plain page text, not in an accordion), under "Public skating for DDO residents":
+- **Public skating for all, Sep 9, 2026 to May 15, 2027:** Saturdays 6:30 to 8:00 p.m.; Sundays 1:30 to 3:00 p.m.; Wednesdays 6:30 to 8 p.m.
+- **Public skating for adults, Sep 8, 2026 to May 13, 2027:** Tuesday and Thursday 10 to 11 a.m.
+- **Residents only** ("proof of residency required"). Cash at the door: residents $2 (5+), free under 5; non-residents $3. The app should show "DDO residents" on these sessions (put it in `title` or a notice).
+- Helmets required 12 and under, who must be with a skater 13+.
+- Rules PDF link text "Public Skating Rules" (hosted on `collab.ddo.qc.ca`, plain http).
+
+Store as `config/rules.yaml`. Hash the text block from "Public skating for all" to "Tuesday and Thursday" to detect edits.
 
 ---
 
 ## 9. Pointe-Claire: Bob-Birnie Arena (sessions)
 
-`https://www.pointe-claire.ca/en/culture-sports-and-recreation/sports-and-leisure/bob-birnie-arena-services-and-activities`
+`https://www.pointe-claire.ca/en/culture-sports-and-recreation/sports-and-leisure/bob-birnie-arena-services-and-activities` · fixture `pointe-claire-bob-birnie/page.html`
 
-- Public skating: monthly PDF, link text "Public Skating Schedule - November 2026" → `/assets/images/Documents/1126_Horaire_EN.pdf` (looks like `MMYY_Horaire_EN.pdf`, but discover it).
-- PDF: text-based month calendar, Sunday to Saturday columns, each cell = date number + times like `1PM – 2:20PM`, `11AM – 12:20PM`, `7PM – 8:20PM`, or `NO SKATING`.
-- Family Hockey (12 and under, with an adult 16+), Hockey 12+, Stick and Puck: page says none are offered now and special schedules come "during the Holiday Break". Store the page sentence as a notice and watch for new PDF links.
+Changed since the research pass: the page now links **December** and a **holiday PDF**.
+- Link text "Public Skating Schedule - December 2026" → `/assets/images/Documents/1226_Horaire_EN.pdf` (pattern `MMYY_Horaire_EN.pdf`, but discover it).
+- Link text "holiday public activities schedule" / "View the public activities schedule" (two links, same URL) → `/assets/images/Documents/Holiday_Public-Activities_2627_EN.pdf`.
+- Page notice: "The Arena is offering a holiday public activities schedule from December 21, 2026 to January 2, 2027." Family Hockey, Hockey 12+ and Stick and Puck are listed as holiday-only activities.
+
+**Monthly PDF** (fixture `monthly__1226_Horaire_EN.pdf`, 2 pages, 792 x 612; page 2 is rules, ignore). Confirmed by render:
+- "PUBLIC SKATING / DECEMBER 2026", month calendar Sunday to Saturday, 5 week rows. Each cell: date number top right, then lines like `11AM – 12:20PM`, `7PM – 8:20PM`, `CLOSED`, `NO PUBLIC SKATING`.
+- **Leading and trailing days from other months are printed in light grey** (Nov 29 and 30, Jan 1 and 2). Drop them: their date number is outside the month, or their text colour is grey.
+- Fridays have a highlighted block "9AM – 10:20AM Skating for 55 years and over" (adult, 55+): separate session with `ageMin: 55`.
+- Dec 21 to 23 and 28 to 30 add a second session `2:30PM – 3:50PM`. Dec 24, 25 and 31 are `CLOSED`.
+
+**Holiday PDF** (fixture `holiday__Holiday_Public-Activities_2627_EN.pdf`, 2 pages). Confirmed by render:
+- "BOB-BIRNIE ARENA – PUBLIC ACTIVITIES / HOLIDAYS 2026 - 2027". Calendar with **real dates** in each cell ("DEC. 20" ... "JAN. 2"), Sunday to Saturday, 2 weeks.
+- Each cell is a list of `LABEL` + `h:mm AM – h:mm PM` pairs: `FAMILY HOCKEY`, `HOCKEY 12+`, `OPEN RINGETTE`, `PUBLIC FIGURE SKATING`. Thursday and Friday (Dec 24, 25, 31, Jan 1) are `CLOSED`. Sundays are empty.
+- **Typo in the source:** Dec 30 "FAMILY HOCKEY 9:30 AM – 10:50 PM". Validation must catch an end time 12 hours past a plausible slot. Fix rule: if end − start > 6 h and flipping PM to AM gives a 0.5 to 3 h session, use that, and log it.
+- Public skating during the holidays stays in the monthly PDF.
 
 ## 10. Pointe-Claire: outdoor rinks (status)
 
-`https://pointe-claire.ca/en/external-rinks` still shows 2023-24 content. **Confirm** the current page. Old format: table Location | Facility | Status ("CLOSED"), plus "Last modification: March 25 – 8:54 a.m.". Parks: Pointe-Claire Village (refrigerated oval), Valois (refrigerated), Northview, Ovide, Hermitage, Du Voyageur, Clearpoint, Cedar Park Heights, Arthur-E.-Séguin, Alexandre-Bourgeau.
+The old URL `https://pointe-claire.ca/en/external-rinks` now returns **404**. Current page (found through the sitemap):
+`https://www.pointe-claire.ca/en/culture-sports-and-recreation/parks-and-outdoor-facilities/outdoor-rinks` · fixture `pointe-claire-outdoor/page.html`
+
+Confirmed on Dec 1: **no per-rink status table yet.** The page says "Stay tuned for information regarding the opening dates for the 2026-2027 season!" Useful text:
+- "Our rinks are open daily from 9 a.m. to 10 p.m." Maintenance Mon to Thu 3 to 10 p.m., Fri to Sun noon to 10 p.m. (use as a rule).
+- Valois Park refrigerated rink has a weekend-morning pilot: Family Hockey (12 and under with an adult 16+), Public Skating, Family Stick & Puck/Ring. No times published yet.
+- A "Rink Location and Conditions" section exists but holds no table or rink list today.
+
+Parser plan for M1: look for a table with Location | Facility | Status (the 2023-24 format) and a "Last modification:" stamp. When none is present, emit `unknown` for each PC outdoor facility with `rawLabel: "Not yet published"`, keep `ok: true`, and re-snapshot once the city opens the rinks. Parks from the old page: Pointe-Claire Village (refrigerated oval), Valois (refrigerated), Northview, Ovide, Hermitage, Du Voyageur, Clearpoint, Cedar Park Heights, Arthur-E.-Séguin, Alexandre-Bourgeau.
 
 ## 11. Kirkland: arena
 
 `https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena`
 
-**Unknown.** Couldn't load it from the research sandbox (the site returned a client error). Inspect from the Mac in M0.
+**Blocked from datacenter IPs.** Cloudflare answers 403 with `cf-mitigated: challenge` to a plain HTTP client. We don't try to get past it. The snapshot records the 403 in the manifest and saves nothing.
 
-## 12. Bonus: Montreal open data (Pierrefonds-Roxboro, L'Île-Bizard)
+Next steps (Dan):
+1. Open the page in Safari on the Mac, then File › Save As › Page Source, into `feed/fixtures/<date>/kirkland-arena/page.html`. Also save any schedule PDF it links to next to it. The format gets decided from that file.
+2. A live Kirkland source needs a fetch from a residential IP: the `launchd` fallback in PLAN.md section 8, limited to Kirkland, pushing its fixture or JSON. Or ask the city to allowlist the `ShinnyFeed` User-Agent.
 
-Dataset `https://donnees.montreal.ca/en/dataset/patinoires`. XML feed with `nom`, `arrondissement`, `date_maj`, `ouvert`, `deblaye`, `arrose`, `resurface`, `condition`. Filter to West Island boroughs.
+Until then Kirkland ships in `facilities.yaml` with no sessions and the app shows "No live status, check in person".
+
+## 12. Montreal: Pierrefonds-Roxboro (and L'Île-Bizard)
+
+**The open data XML feed is gone.** Dataset `donnees.montreal.ca/en/dataset/patinoires` now has a single HTML resource pointing to `https://montreal.ca/conditions-des-patinoires-exterieures` ("La ressource HTML est temporaire"). That page lists 232 rinks city-wide, 20 per page. Its borough filter (`?dc_coverage.boroughs.code=PFDROX`) is **disallowed by montreal.ca/robots.txt** (`Disallow: /*?*dc_*`) and returned 500 anyway.
+
+Use the park pages instead: `https://montreal.ca/lieux/<slug>`, which carry the same condition cards. Fixtures `montreal-lieu-<slug>/page.html` for the 6 Pierrefonds-Roxboro parks listed in the Sportplexe article: `parc-grier`, `parc-brook`, `parc-alexander`, `parc-de-roxboro`, `parc-de-la-rive-boisee`, `parc-da-ma-baie`.
+
+Card markup (same on the conditions list and the park pages):
+```html
+<div class="encart border mb-4">
+  <strong class="h4 mb-2">Patinoire avec bandes</strong>          <!-- rink type -->
+  <div class="list-item-content">
+    <div class="list-item-label">État de l'installation</div>
+    Mis à jour le 4&nbsp;mars à 14&nbsp;h&nbsp;49                 <!-- city timestamp, no year -->
+    <div class="mt-1"><span class="badge badge-danger">Fermé</span></div>
+  </div>
+</div>
+```
+Only `badge-danger` (Fermé) appears in Dec 1 fixtures. Expect other badge classes for open states once the season starts; map by class, log unknown classes, and confirm in-season.
+
+That's 6 requests per run (polite enough at the status cadence, but consider every 40 to 60 minutes). L'Île-Bizard (`IBZSGV`) park slugs are not known yet: find them from the L'Île-Bizard borough's skating article in M1, or leave L'Île-Bizard out of v1.
+
+Sportplexe Pierrefonds sessions: `https://montreal.ca/articles/patinage-libre-interieur-et-exterieur-pierrefonds-roxboro-11257` · fixture `montreal-sportplexe-pierrefonds/page.html`. Plain `table` elements with headers `Activité | Dates | Horaire | Tarification` under "Horaire régulier pour la glace 1" and "... glace 4", plus "Événements thématiques animés" (`Événement | Date | Horaire`). Text is French with date ranges like "Du 5 septembre au 27 décembre (sauf 24 et 25 décembre)" and times "Samedi : 19 h 30 à 21 h 15". Rule-like; parse in M2 if wanted.
+
+---
+
+## Checking GitHub's runners
+
+`snapshot.yml` runs the same snapshot on a GitHub runner and uploads the files as an artifact (nothing is committed), with a status table in the run summary. GitHub only offers manual workflows that exist on the default branch, so merge `.github/workflows/snapshot.yml` into `main` first, then:
+
+```
+gh workflow run snapshot.yml --ref main
+gh run watch
+gh run download --name runner-fixtures
+```

@@ -1,0 +1,56 @@
+name: feed
+
+# Builds feed.json and deploys it to GitHub Pages.
+# M0: manual trigger only, and the build step is a placeholder.
+# M1 enables the cron (every 20 minutes, 6:00 to 23:00 America/Toronto) and the real build.
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "*/20 10-23,0-4 * * *"   # UTC window covering 6:00-23:00 Toronto in EST and EDT; build.py exits early outside hours
+
+permissions:
+  contents: write   # commit state/last_good.json
+  pages: write
+  id-token: write
+
+concurrency:
+  group: feed
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: feed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: Build feed
+        run: |
+          echo "::error::shinnyfeed.build is not implemented until M1"
+          exit 1
+          # uv run python -m shinnyfeed.build --out public/v1/feed.json
+      - name: Commit last good state
+        run: |
+          git config user.name "shinny-feed-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/last_good.json
+          git diff --cached --quiet || (git commit -m "feed: update last good state" && git push)
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: feed/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

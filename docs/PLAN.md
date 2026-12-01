@@ -74,10 +74,10 @@ Summary below. **Real selectors, markup samples and golden data are in `docs/SOU
 | Beaconsfield | Outdoor rinks | `beaconsfield.ca/en/outdoor-rinks-and-ski-trails` | No per-rink status published | Nothing. App shows "No live status, check in person" | n/a |
 | Kirkland | Arena | `ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena` | **Unknown** (fetch failed from the research sandbox) | Sessions | Decide in M0 |
 | Pointe-Claire | Bob-Birnie Arena | `pointe-claire.ca/en/culture-sports-and-recreation/sports-and-leisure/bob-birnie-arena-services-and-activities` | Monthly **PDF** "Public Skating Schedule – <Month> 2026" (`/assets/images/Documents/1126_Horaire_EN.pdf`): text-based calendar grid, Sunday to Saturday, entries like `1PM – 2:20PM`, `NO SKATING`. Family Hockey, Hockey 12+ and Stick and Puck run only on special (holiday) schedules; page currently says none are offered until the Holiday Break. | Sessions + notices | PDF pipeline; page text for notices |
-| Pointe-Claire | Outdoor rinks | `pointe-claire.ca/en/external-rinks` (content still shows 2023-24; find the current page in M0) | Table: Location, Facility, Status ("CLOSED"), plus "Last modification: <date> – <time>" | Status + city timestamp | HTML selectors |
+| Pointe-Claire | Outdoor rinks | `pointe-claire.ca/en/culture-sports-and-recreation/parks-and-outdoor-facilities/outdoor-rinks` (old `external-rinks` URL is 404) | No status table yet on Dec 1 (pre-season). 2023-24 format was a table: Location, Facility, Status, plus "Last modification: <date> – <time>" | Status + city timestamp | HTML selectors, `unknown` until published |
 | DDO | Civic Centre arenas (3 rinks) | `ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/` | Text bullets: Public skating Wed, Sat, Sun (Sep 9, 2026 to May 15, 2027); Adult public skating Tue and Thu 10 to 11 AM (Sep 8 to May 13). Exact Wed/Sat/Sun times to confirm. | Sessions | `config/rules.yaml` recurring rules, checked weekly for text changes |
 | DDO | Outdoor rinks in about 14 parks | `parcs.ddo.qc.ca/en/EtatInstallations/Sports/winter` (Soluqual platform) | `table.etat-table` per activity group. Status is the row class (`etat-Close`, expect `etat-Good` / `etat-Passable`); inspection time in the row `th[title]`. | Status + quality + city timestamp | HTML selectors |
-| Bonus | Pierrefonds-Roxboro, L'Île-Bizard outdoor rinks | Montreal open data, dataset `patinoires` (`donnees.montreal.ca/en/dataset/patinoires`) | XML feed: `nom`, `arrondissement`, `date_maj`, `ouvert`, `deblaye`, `arrose`, `resurface`, `condition` | Status | XML, filter to West Island boroughs |
+| Bonus | Pierrefonds-Roxboro, L'Île-Bizard outdoor rinks | montreal.ca park pages (`montreal.ca/lieux/<park>`). The open data XML feed was retired, and the city-wide list's borough filter is disallowed by robots.txt | HTML condition cards: rink type, "Mis à jour le" stamp, status badge | Status + city timestamp | HTML selectors, one page per park |
 | Bonus | Sportplexe Pierrefonds | `montreal.ca/articles/patinage-libre-interieur-et-exterieur-pierrefonds-roxboro-11257` | HTML tables (Activité, Dates, Horaire) | Sessions | HTML table |
 
 **Rule:** never hardcode a PDF URL. Always discover PDF links from the parent page on each run (match by link text such as "schedule" / "horaire" and by date ranges in the text), because file names change weekly or monthly.
@@ -208,7 +208,7 @@ Each milestone is one branch and one PR. Claude Code runs the tests before calli
 
 ### M1. Feed v1: live status
 - Facilities catalogue (`config/facilities.yaml`, with lat/lng set by hand).
-- Status parsers: Dorval, DDO outdoor, Pointe-Claire outdoor (+ Montreal open data if wanted).
+- Status parsers: Dorval, DDO outdoor, Pointe-Claire outdoor (+ Montreal park pages if wanted).
 - JSON Schema, validation, stale handling, publish to Pages, cron workflow.
 - **Done when:** `pytest` passes against fixtures, `feed.json` validates, a deliberately broken source yields `ok: false` with last good data kept.
 
@@ -255,7 +255,7 @@ Home Screen widget (next family skate, favourite rink status) · push alert when
 Defaults Claude Code should use unless you say otherwise:
 1. **Home location:** a Home coordinate set once in Settings (no location permission).
 2. **DDO parks:** show all of them, favourites first.
-3. **Pierrefonds-Roxboro and L'Île-Bizard:** include via Montreal open data (structured, cheap).
+3. **Pierrefonds-Roxboro and L'Île-Bizard:** include via montreal.ca park pages (the open data XML is gone; see SOURCES.md section 12).
 4. **Claude API for PDF fallback:** used only if `ANTHROPIC_API_KEY` is set; otherwise the pdfplumber tier alone runs and failures mark the source stale.
 
 ---

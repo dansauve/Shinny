@@ -1,0 +1,37 @@
+name: snapshot
+
+# Manual fixture capture. Run it to check whether city sites answer GitHub's runner IPs:
+#   gh workflow run snapshot.yml --ref <branch>
+# The fixtures come back as a build artifact; nothing is committed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: feed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: Snapshot every source
+        run: uv run python scripts/snapshot.py --out runner-fixtures
+      - name: Summary
+        run: |
+          echo '| status | source | url | note |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.entries[] | "| \(.status // "-") | \(.source_id) | \(.url) | \(.blocked // .error // .note // "") |"' \
+            runner-fixtures/*/manifest.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runner-fixtures
+          path: feed/runner-fixtures/
+          retention-days: 14
