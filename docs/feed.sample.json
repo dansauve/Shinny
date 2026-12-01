@@ -1,0 +1,238 @@
+{
+  "_sample": "Illustrative feed for tests and app development. Session times are sample data; coordinates are approximate and must be set by hand in config/facilities.yaml.",
+  "version": 1,
+  "generatedAt": "2026-12-12T14:40:00Z",
+  "timezone": "America/Toronto",
+  "sources": [
+    {
+      "id": "dorval-conditions",
+      "url": "https://www.ville.dorval.qc.ca/en/leisure-and-culture/sport-and-leisure-activities/winter-facilities-conditions",
+      "kind": "html-status",
+      "ok": true,
+      "fetchedAt": "2026-12-12T14:34:00Z",
+      "lastSuccessAt": "2026-12-12T14:34:00Z",
+      "error": null
+    },
+    {
+      "id": "dorval-covered-season-pdf",
+      "url": "https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/horaire_covered_rink_winter_2026-2027-web.pdf",
+      "kind": "pdf-schedule",
+      "ok": true,
+      "fetchedAt": "2026-12-12T11:00:00Z",
+      "lastSuccessAt": "2026-12-01T11:00:00Z",
+      "error": null,
+      "validFrom": "2026-09-01",
+      "validTo": "2027-03-31",
+      "sha256": "…"
+    },
+    {
+      "id": "bob-birnie-monthly-pdf",
+      "url": "https://www.pointe-claire.ca/assets/images/Documents/1126_Horaire_EN.pdf",
+      "kind": "pdf-schedule",
+      "ok": true,
+      "fetchedAt": "2026-12-12T11:00:00Z",
+      "lastSuccessAt": "2026-12-01T11:00:00Z",
+      "error": null,
+      "validFrom": "2026-12-01",
+      "validTo": "2026-12-31",
+      "sha256": "…"
+    },
+    {
+      "id": "beaconsfield-weekly-html",
+      "url": "https://www.beaconsfield.ca/en/culture-and-leisure/leisure-and-community-life/public-activities-schedule",
+      "kind": "html-schedule",
+      "ok": true,
+      "fetchedAt": "2026-12-12T11:00:00Z",
+      "lastSuccessAt": "2026-12-12T11:00:00Z",
+      "error": null,
+      "validFrom": "2026-12-07",
+      "validTo": "2026-12-13"
+    },
+    {
+      "id": "ddo-outdoor-status",
+      "url": "https://parcs.ddo.qc.ca/en/EtatInstallations/Sports/winter",
+      "kind": "html-status",
+      "ok": true,
+      "fetchedAt": "2026-12-12T14:34:00Z",
+      "lastSuccessAt": "2026-12-12T14:34:00Z",
+      "error": null
+    },
+    {
+      "id": "kirkland-arena",
+      "url": "https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena",
+      "kind": "html-schedule",
+      "ok": false,
+      "fetchedAt": "2026-12-12T11:00:00Z",
+      "lastSuccessAt": "2026-12-11T23:00:00Z",
+      "error": "HTTP 503"
+    }
+  ],
+  "facilities": [
+    {
+      "id": "dorval-covered-rink",
+      "name": "Dorval Covered Rink",
+      "city": "dorval",
+      "kind": "covered",
+      "lat": 45.4475,
+      "lng": -73.7445,
+      "address": "1440 Dawson Avenue, Dorval",
+      "links": {
+        "cityPage": "https://www.ville.dorval.qc.ca/en/leisure-and-culture/sport-and-leisure-activities/winter-facilities-conditions",
+        "rules": [
+          "https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/rules_family-hockey.pdf"
+        ]
+      }
+    },
+    {
+      "id": "beaconsfield-arena",
+      "name": "Beaconsfield Arena",
+      "city": "beaconsfield",
+      "kind": "arena",
+      "lat": 45.427,
+      "lng": -73.86,
+      "address": null,
+      "links": {
+        "cityPage": "https://www.beaconsfield.ca/en/culture-and-leisure/leisure-and-community-life/public-activities-schedule",
+        "rules": []
+      }
+    },
+    {
+      "id": "kirkland-arena",
+      "name": "Kirkland Arena",
+      "city": "kirkland",
+      "kind": "arena",
+      "lat": 45.45,
+      "lng": -73.87,
+      "address": null,
+      "links": {
+        "cityPage": "https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena",
+        "rules": []
+      }
+    },
+    {
+      "id": "bob-birnie-arena",
+      "name": "Bob-Birnie Arena",
+      "city": "pointe-claire",
+      "kind": "arena",
+      "lat": 45.4492,
+      "lng": -73.8142,
+      "address": null,
+      "links": {
+        "cityPage": "https://www.pointe-claire.ca/en/culture-sports-and-recreation/sports-and-leisure/bob-birnie-arena-services-and-activities",
+        "rules": []
+      }
+    },
+    {
+      "id": "ddo-terry-fox-park",
+      "name": "Terry-Fox Park",
+      "city": "ddo",
+      "kind": "outdoor",
+      "lat": 45.49,
+      "lng": -73.8,
+      "address": null,
+      "links": {
+        "cityPage": "https://parcs.ddo.qc.ca/en/EtatInstallations/Sports/winter",
+        "rules": []
+      }
+    }
+  ],
+  "status": [
+    {
+      "facilityId": "dorval-covered-rink",
+      "state": "open",
+      "rawLabel": "Open",
+      "cityUpdatedAt": null,
+      "observedAt": "2026-12-12T14:34:00Z",
+      "sourceId": "dorval-conditions",
+      "stale": false
+    },
+    {
+      "facilityId": "ddo-terry-fox-park",
+      "state": "good",
+      "rawLabel": "Good",
+      "cityUpdatedAt": "2026-12-12T12:41:00Z",
+      "observedAt": "2026-12-12T14:34:00Z",
+      "sourceId": "ddo-outdoor-status",
+      "stale": false
+    }
+  ],
+  "sessions": [
+    {
+      "id": "3f1c9a",
+      "facilityId": "dorval-covered-rink",
+      "activity": "public_skate",
+      "title": "Public Skate",
+      "rawLabel": "Patinage libre / Recreational skating",
+      "ageMin": null,
+      "ageMax": null,
+      "start": "2026-12-12T09:00:00-05:00",
+      "end": "2026-12-12T11:00:00-05:00",
+      "sourceId": "dorval-covered-season-pdf",
+      "method": "pdf"
+    },
+    {
+      "id": "a77e02",
+      "facilityId": "kirkland-arena",
+      "activity": "family_hockey",
+      "title": "Family Hockey",
+      "rawLabel": "Hockey familial",
+      "ageMin": null,
+      "ageMax": 12,
+      "start": "2026-12-12T10:30:00-05:00",
+      "end": "2026-12-12T11:50:00-05:00",
+      "sourceId": "kirkland-arena",
+      "method": "html",
+      "stale": true
+    },
+    {
+      "id": "b9d410",
+      "facilityId": "beaconsfield-arena",
+      "activity": "shinny",
+      "title": "Junior Shinny (8–14)",
+      "rawLabel": "***** JUNIOR SHINNY HOCKEY (8-14)",
+      "ageMin": 8,
+      "ageMax": 14,
+      "start": "2026-12-12T11:30:00-05:00",
+      "end": "2026-12-12T12:50:00-05:00",
+      "sourceId": "beaconsfield-weekly-html",
+      "method": "html",
+      "registration": true
+    },
+    {
+      "id": "c0e5b7",
+      "facilityId": "bob-birnie-arena",
+      "activity": "public_skate",
+      "title": "Public Skate",
+      "rawLabel": "1PM – 2:20PM",
+      "ageMin": null,
+      "ageMax": null,
+      "start": "2026-12-12T13:00:00-05:00",
+      "end": "2026-12-12T14:20:00-05:00",
+      "sourceId": "bob-birnie-monthly-pdf",
+      "method": "pdf"
+    }
+  ],
+  "notices": [
+    {
+      "facilityId": "dorval-covered-rink",
+      "text": "Holiday schedule Dec 21 to Jan 3",
+      "from": "2026-12-21",
+      "to": "2027-01-03",
+      "url": "https://www.ville.dorval.qc.ca/en/leisure-and-culture/sport-and-leisure-activities/winter-facilities-conditions"
+    },
+    {
+      "facilityId": "bob-birnie-arena",
+      "text": "Family Hockey, Hockey 12+ and Stick and Puck run on a special Holiday Break schedule",
+      "from": null,
+      "to": null,
+      "url": "https://www.pointe-claire.ca/en/culture-sports-and-recreation/sports-and-leisure/bob-birnie-arena-services-and-activities"
+    }
+  ],
+  "family": {
+    "favourites": [
+      "dorval-covered-rink",
+      "beaconsfield-arena",
+      "kirkland-arena"
+    ]
+  }
+}
