@@ -93,3 +93,11 @@ def test_publishes_without_the_page(catalogue):
     assert any("could not be fetched" in w for w in result.warnings)
     doc = src.read(schedules.Input(html=html(), page_url="u"), ctx)
     assert src.expand(doc, ctx).warnings == []  # page read and unchanged
+
+
+def test_holiday_skate_event():
+    got = rules.expand(SET, date(2026, 12, 20), 0).sessions
+    assert [(s.start, s.end, s.title, s.activity) for s in got] == [
+        ("2026-12-20T14:00:00-05:00", "2026-12-20T15:45:00-05:00", "Holiday Skate", "public_skate")
+    ]
+    assert "non-perishable" in got[0].raw_label

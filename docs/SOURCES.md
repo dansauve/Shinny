@@ -312,7 +312,7 @@ School holidays: Sep 25, Nov 13 and Feb 5 (ringette 6 to 17 at 10:00, shinny 8 t
 
 Feed: `kirkland-arena-rule` in `config/rules.yaml` (weekly slots with `except` dates, one-off `dates`). Its watcher hashes the text from "Special Schedule for School Holidays" to the winter shinny exceptions (`sha` in rules.yaml, checked against the fixture by `tests/test_kirkland.py`). The watch is `optional`: when the page can't be fetched (always, from GitHub) the rules still publish and the build log says they weren't checked. To re-check: save the page again from a browser into a new fixture folder and run the test.
 
-Not covered yet: the separate "Holiday Skating" page (`/culture-and-recreation/events/holiday-skating`, linked from this one) and the "Winter Skate Party" event. Kirkland shows no regular sessions from Dec 20 to Jan 4 until the holiday page is saved and added.
+Holiday Skating (`/culture-and-recreation/events/holiday-skating`) is a single event this season: Sunday Dec 20, 14:00 to 15:45, Sports Complex Arena, admission a non-perishable food item, no registration. It is a one-off entry in `rules.yaml` (not watched; add next season's by hand). Kirkland has no other sessions from Dec 20 to Jan 4. The "Winter Skate Party" event is not covered.
 
 ## 12. Montreal: Pierrefonds-Roxboro (and L'Île-Bizard)
 
