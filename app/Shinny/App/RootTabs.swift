@@ -16,6 +16,9 @@ struct RootTabs: View {
             Tab("Schedule", systemImage: "calendar") {
                 NavigationStack { ScheduleView().withRoutes() }
             }
+            Tab("Map", systemImage: "map") {
+                NavigationStack { MapScreen().withRoutes() }
+            }
             Tab("Rinks", systemImage: "sportscourt") {
                 NavigationStack { RinksView().withRoutes() }
             }

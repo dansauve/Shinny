@@ -13,6 +13,8 @@ public final class FeedStore {
     public private(set) var lastError: String?
     public private(set) var favourites: Favourites
     public private(set) var rules: [ReminderRule]
+    /// Home, for "Closest to home". Set in Settings.
+    public private(set) var home: Coordinate?
 
     /// Now's single activity filter; nil is All.
     public var nowFilter: Activity?
@@ -38,6 +40,27 @@ public final class FeedStore {
         self.now = now
         self.favourites = Favourites.load(from: store)
         self.rules = ReminderStore(store: localStore ?? store).rules()
+        self.homeStore = HomeStore(store: localStore ?? store)
+        self.home = HomeStore(store: localStore ?? store).load()
+    }
+
+    @ObservationIgnored let homeStore: HomeStore
+
+    public func setHome(_ coordinate: Coordinate?) {
+        home = coordinate
+        homeStore.save(coordinate)
+    }
+
+    // MARK: Map
+
+    public func mapFacilities(_ layer: MapLayer) -> [Facility] {
+        MapLogic.facilities(layer, facilities: facilities, status: { self.status(for: $0) },
+                            sessions: feed?.sessions ?? [], now: now())
+    }
+
+    public func closestToHome(limit: Int = 8) -> [(facility: Facility, metres: Double)] {
+        guard let home else { return [] }
+        return MapLogic.closest(to: home, facilities: facilities, limit: limit)
     }
 
     // MARK: Loading

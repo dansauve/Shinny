@@ -23,6 +23,15 @@ struct SettingsView: View {
                     Button("Check now") { Task { await store.refresh() } }
                         .disabled(store.isRefreshing)
                 }
+                Section("Home") {
+                    NavigationLink {
+                        HomePicker()
+                    } label: {
+                        LabeledContent("Home", value: store.home == nil ? "Not set" : "Set")
+                    }
+                    Text("For Closest to home on the map. Kept on this phone; Shinny never asks for your location.")
+                        .font(.horizon(.footnote)).foregroundStyle(PageInk.secondary)
+                }
                 Section {
                     let planned = store.plannedReminders()
                     if planned.isEmpty {
