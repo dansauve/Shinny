@@ -1,0 +1,165 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "srgb:1.00000,1.00000,1.00000,1.00000",
+          "srgb:0.93725,0.93725,0.94902,1.00000"
+        ]
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.19216,0.19608,0.21569,1.00000",
+          "srgb:0.05490,0.05490,0.06275,1.00000"
+        ]
+      }
+    }
+  ],
+  "groups": [
+    {
+      "blend-mode-specializations": [
+        {
+          "value": "overlay"
+        },
+        {
+          "appearance": "dark",
+          "value": "screen"
+        }
+      ],
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "Grain.png",
+          "name": "Grain"
+        }
+      ],
+      "name": "Texture",
+      "opacity-specializations": [
+        {
+          "value": 0.17
+        },
+        {
+          "appearance": "dark",
+          "value": 0.06
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.3
+      }
+    },
+    {
+      "layers": [
+        {
+          "name": "Puck",
+          "image-name-specializations": [
+            {
+              "value": "puck-light.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "puck-dark.svg"
+            }
+          ]
+        }
+      ],
+      "name": "3 Puck",
+      "position": {
+        "scale": 1,
+        "translation-in-points": [
+          0,
+          0
+        ]
+      },
+      "shadow": {
+        "kind": "none",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.3
+      }
+    },
+    {
+      "layers": [
+        {
+          "name": "Hatch",
+          "glass": false,
+          "image-name": "Hatch.svg"
+        },
+        {
+          "name": "Sticks",
+          "image-name-specializations": [
+            {
+              "value": "sticks-light.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "sticks-dark.svg"
+            }
+          ]
+        }
+      ],
+      "name": "2 Sticks",
+      "position": {
+        "scale": 1,
+        "translation-in-points": [
+          0,
+          0
+        ]
+      },
+      "shadow": {
+        "kind": "none",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.3
+      }
+    },
+    {
+      "layers": [
+        {
+          "name": "Ice",
+          "glass": false,
+          "image-name-specializations": [
+            {
+              "value": "ice-light.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "ice-dark.svg"
+            }
+          ]
+        }
+      ],
+      "name": "1 Ice",
+      "position": {
+        "scale": 1,
+        "translation-in-points": [
+          0,
+          0
+        ]
+      },
+      "shadow": {
+        "kind": "none",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.3
+      },
+      "blur-material": 0.5
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
