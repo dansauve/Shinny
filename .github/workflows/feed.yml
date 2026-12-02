@@ -30,8 +30,8 @@ jobs:
       run:
         working-directory: feed
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
         with:
           python-version: "3.12"
       - run: uv sync --frozen --extra llm
@@ -65,7 +65,7 @@ jobs:
           <!doctype html><meta charset="utf-8"><title>Shinny feed</title>
           <p>Shinny feed: <a href="v1/feed.json">v1/feed.json</a> · <a href="v1/build-log.json">build log</a></p>
           HTML
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: steps.build.outputs.skip != 'true'
         with:
           path: feed/public
@@ -79,4 +79,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

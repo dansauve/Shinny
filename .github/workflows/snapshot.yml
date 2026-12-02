@@ -17,8 +17,8 @@ jobs:
       run:
         working-directory: feed
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
         with:
           python-version: "3.12"
       - run: uv sync --frozen
@@ -30,7 +30,7 @@ jobs:
           echo '|---|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
           jq -r '.entries[] | "| \(.status // "-") | \(.source_id) | \(.url) | \(.blocked // .error // .note // "") |"' \
             runner-fixtures/*/manifest.json >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: runner-fixtures
           path: feed/runner-fixtures/
