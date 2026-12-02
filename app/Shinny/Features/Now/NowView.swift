@@ -10,7 +10,7 @@ struct NowView: View {
             content
         }
         .shinnyPage()
-        .navigationTitle("Now")
+        .tabPage("Now")
         .refreshable { await store.refresh() }
     }
 

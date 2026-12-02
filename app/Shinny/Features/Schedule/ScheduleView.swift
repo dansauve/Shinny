@@ -11,7 +11,7 @@ struct ScheduleView: View {
             content(now: store.now())
         }
         .shinnyPage()
-        .navigationTitle("Schedule")
+        .tabPage("Schedule")
         .refreshable { await store.refresh() }
     }
 

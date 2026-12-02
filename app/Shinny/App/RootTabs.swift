@@ -39,6 +39,30 @@ extension View {
     func shinnyPage() -> some View {
         background(ShinnyTokens.page.ignoresSafeArea())
     }
+
+    /// A tab's first page: its name centred in the bar, and Settings behind the gear on the left,
+    /// where Float and Daylight keep theirs.
+    func tabPage(_ title: String) -> some View {
+        modifier(TabPage(title: title))
+    }
+}
+
+private struct TabPage: ViewModifier {
+    let title: String
+    @State private var showsSettings = false
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showsSettings = true } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Settings")
+                }
+            }
+            .sheet(isPresented: $showsSettings) { SettingsView() }
+    }
 }
 
 #Preview {

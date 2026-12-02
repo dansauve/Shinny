@@ -66,14 +66,7 @@ struct MapScreen: View {
                     .padding(.bottom, 8)
             }
         }
-        .navigationTitle("Map")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showsHomePicker = true } label: { Image(systemName: store.home == nil ? "house" : "house.fill") }
-                    .accessibilityLabel("Set Home")
-            }
-        }
+        .tabPage("Map")
         .sheet(isPresented: $showsHomePicker) { HomePicker() }
         .sheet(isPresented: $showsClosest) {
             NavigationStack { ClosestList().withRoutes() }.presentationDetents([.medium, .large])

@@ -6,7 +6,6 @@ struct RinksView: View {
     @Environment(FeedStore.self) private var store
     @State private var query = ""
     @State private var kind: Kind = .arenas
-    @State private var showsSettings = false
 
     enum Kind: String, CaseIterable { case arenas = "Arenas", outdoor = "Outdoor" }
 
@@ -15,15 +14,8 @@ struct RinksView: View {
             content(now: store.now())
         }
         .shinnyPage()
-        .navigationTitle("Rinks")
+        .tabPage("Rinks")
         .refreshable { await store.refresh() }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showsSettings = true } label: { Image(systemName: "gearshape") }
-                    .accessibilityLabel("Settings")
-            }
-        }
-        .sheet(isPresented: $showsSettings) { SettingsView() }
     }
 
     private func content(now: Date) -> some View {
