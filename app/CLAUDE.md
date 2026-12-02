@@ -3,28 +3,31 @@
 **Shinny** is a family-only iOS app (not for sale, TestFlight only) that shows West Island rink status and the next public skate, family hockey, shinny and stick & puck sessions. It reads one JSON feed built by `../feed/` and published to GitHub Pages. It never scrapes city sites itself. Read `../docs/PLAN.md` section 6 first. Mockup: https://claude.ai/artifact/ND7t1TKgt818NFdpgZk5p8
 
 ## Stack
-- Swift 6, SwiftUI, iOS 17+, `@Observable`, async/await.
-- Only dependency: **Horizon**, Dan's shared design system package (also used by Float, Rays and Daybreak). Ask Dan for its local path or git URL if it isn't already referenced.
+- Swift 6, SwiftUI, iOS 26+ (Horizon's floor; the family's phones run it), `@Observable`, async/await.
+- Only dependency: **Horizon**, Dan's shared design system (also used by Float, Rays and Daylight), pinned by exact version from `https://github.com/dansauve/Horizon.git` (local checkout `~/Cowork/Horizon`). Shinny is one of Horizon's family apps: Horizon's tests read this repo's code, so follow `~/Cowork/Horizon/AGENTS.md`. A new Horizon release is a pin move here (`version` in `project.pbxproj`) in a commit of its own.
 - Apple frameworks: UserNotifications, EventKit (write-only access), MapKit, BackgroundTasks.
 
 ## Layout (paths relative to `app/`)
 ```
-Shinny.xcodeproj
+Shinny.xcodeproj    hand-written, synchronized folders (add files on disk, no project edits)
+Config.xcconfig     identity (Shinny Dev in Debug) and SHINNY_FEED_URL
+ShinnyInfo.plist    ShinnyFeedURL = $(SHINNY_FEED_URL)
 Shinny/
-  App/            ShinnyApp, root TabView (Now, Schedule, Map, Rinks), Settings
-  Feed/           FeedClient, Codable models mirroring feed.v1, FeedStore (@Observable)
+  App/            ShinnyApp, RootTabs (Now, Schedule, Map, Rinks), Settings, ShinnyTokens (the one tokens file)
   Features/
-    Now/  Schedule/  RinkDetail/  Rinks/  Map/  Reminders/
-  Services/       ReminderService, CalendarService, Favourites, BackgroundRefresh
-  Config.xcconfig SHINNY_FEED_URL
-ShinnyTests/
-  TestData/feed.sample.json   symlink or copy of ../docs/feed.sample.json
+    Now/  Schedule/  RinkDetail/  Rinks/  Shared/  Map/  Reminders/
+  Services/       ReminderService, CalendarService, BackgroundRefresh
+ShinnyKit/        models, FeedClient, FeedStore, favourites, now/next, freshness (swift test)
+  Tests/ShinnyKitTests/Resources/feed.live-*.json   a saved live feed
+ShinnyTests/      app-level tests; docs/feed.sample.json is bundled by reference
+screenshots/      simulator screenshots per milestone
 ```
-Put pure logic (models, now/next, reminder rule expansion) in a local Swift package `ShinnyKit` under `app/ShinnyKit/` so it can be tested with `swift test` without a simulator.
+Pure logic (models, now/next, reminder rule expansion) lives in the local package `ShinnyKit`, tested with `swift test` without a simulator.
 
 ## Commands
 - Logic tests: `cd ShinnyKit && swift test`
-- App build and tests: `xcodebuild test -scheme Shinny -destination 'platform=iOS Simulator,name=iPhone 16'`
+- App build and tests: `xcodebuild test -scheme Shinny -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.4'` (the iPhone 16 simulators here run iOS 18 and can't run the app).
+- Launch arguments: `-ShinnyDemo` reads the bundled sample at Sat Dec 12, 9:40 (the mockup's moment); `-ShinnyOffline` fails every fetch, to check the app runs from its cache.
 
 ## Rules
 - **The feed is the source of truth.** Decode defensively: unknown enum values map to `.unknown` / `.other`, never crash. A new feed field must not require an app update.

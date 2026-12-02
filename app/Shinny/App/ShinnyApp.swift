@@ -1,0 +1,70 @@
+import Horizon
+import ShinnyKit
+import SwiftUI
+
+@main
+struct ShinnyApp: App {
+    @State private var store = AppEnvironment.makeStore()
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some Scene {
+        WindowGroup {
+            RootTabs()
+                .environment(store)
+                .horizonAccent(ShinnyTokens.accent)
+                .tint(ShinnyTokens.accent.foreground)
+                .task { await store.start() }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { Task { await store.refreshIfDue() } }
+                }
+                .onReceive(NotificationCenter.default.publisher(
+                    for: NSUbiquitousKeyValueStore.didChangeExternallyNotification)) { _ in
+                    store.reloadFavourites()
+                }
+        }
+    }
+}
+
+/// How the app is put together: the live feed by default; the bundled sample on a frozen
+/// Saturday morning with `-ShinnyDemo` (screenshots, compared with the mockup).
+enum AppEnvironment {
+    static let demoNow = FeedDecoding.parseDate("2026-12-12T09:40:00-05:00")!
+
+    static var isDemo: Bool { ProcessInfo.processInfo.arguments.contains("-ShinnyDemo") }
+    static var isOfflineTest: Bool { ProcessInfo.processInfo.arguments.contains("-ShinnyOffline") }
+
+    static var feedURL: URL {
+        let raw = Bundle.main.object(forInfoDictionaryKey: "ShinnyFeedURL") as? String
+        return raw.flatMap(URL.init(string:)) ?? URL(string: "https://dansauve.github.io/Shinny/v1/feed.json")!
+    }
+
+    static var sampleFeed: Feed? {
+        guard let url = Bundle.main.url(forResource: "feed.sample", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? FeedDecoding.decode(data)
+    }
+
+    static func makeStore() -> FeedStore {
+        if isDemo {
+            let now = demoNow
+            return FeedStore(client: nil, store: MemoryKeyValueStore(), feed: sampleFeed, now: { now })
+        }
+        let loader: HTTPLoader = isOfflineTest ? OfflineLoader() : URLSession.shared
+        return FeedStore(client: FeedClient(url: feedURL, loader: loader), store: UbiquitousKeyValueStore())
+    }
+}
+
+/// Stands in for no network (`-ShinnyOffline`), to check the app runs from its cache.
+struct OfflineLoader: HTTPLoader {
+    func load(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        throw URLError(.notConnectedToInternet)
+    }
+}
+
+extension FeedStore {
+    /// A store over the bundled sample at the demo's frozen time, for previews.
+    static var preview: FeedStore {
+        let now = AppEnvironment.demoNow
+        return FeedStore(client: nil, store: MemoryKeyValueStore(), feed: AppEnvironment.sampleFeed, now: { now })
+    }
+}

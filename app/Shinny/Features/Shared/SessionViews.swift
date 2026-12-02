@@ -1,0 +1,170 @@
+import Horizon
+import ShinnyKit
+import SwiftUI
+
+/// A small "PDF" mark: this session was read from a PDF, so check the original if it matters.
+struct PDFBadge: View {
+    var body: some View {
+        Text("PDF")
+            .font(.horizon(.caption2, weight: .bold))
+            .tracking(0.4)
+            .foregroundStyle(PageInk.secondary)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 1)
+            .overlay(RoundedRectangle(cornerRadius: Radius.keySmall).strokeBorder(PageInk.quiet, lineWidth: 1))
+            .accessibilityLabel("Read from a PDF")
+    }
+}
+
+/// The marks after a session's place: PDF, sign-up, kept from an earlier run.
+struct SessionMarks: View {
+    let session: Session
+
+    var body: some View {
+        if session.method.isFromPDF { PDFBadge() }
+        if session.registration {
+            Label("Sign-up", systemImage: "person.crop.circle.badge.checkmark")
+                .labelStyle(.titleAndIcon)
+                .font(.horizon(.caption2, weight: .semibold))
+                .foregroundStyle(PageInk.secondary)
+                .accessibilityLabel("Online sign-up required")
+        }
+        if session.stale {
+            Image(systemName: "clock.arrow.circlepath")
+                .font(.horizon(.caption2))
+                .foregroundStyle(PageInk.tertiary)
+                .accessibilityLabel("From an earlier check, the city site didn't answer")
+        }
+    }
+}
+
+/// One session in a list: start time, its activity's bar, title and rink, marks.
+struct SessionRow: View {
+    @Environment(FeedStore.self) private var store
+    let session: Session
+    var showsRink = true
+    var showsEnd = false
+
+    var body: some View {
+        let facility = store.facility(session.facilityId)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(Format.clock(session.start))
+                    .font(.horizon(.subheadline, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(PageInk.primary)
+                Text(showsEnd ? "to \(Format.clock(session.end))" : Format.ampm(session.start))
+                    .font(.horizon(.caption))
+                    .monospacedDigit()
+                    .foregroundStyle(PageInk.tertiary)
+            }
+            .frame(minWidth: 56, alignment: .leading)
+
+            RoundedRectangle(cornerRadius: Radius.bar)
+                .fill(ShinnyTokens.color(session.activity))
+                .frame(width: ShinnyTokens.barWidth)
+                .padding(.vertical, 4)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(session.title)
+                    .font(.horizon(.body, weight: .semibold))
+                    .foregroundStyle(PageInk.primary)
+                    .lineLimit(2)
+                HStack(spacing: 6) {
+                    if showsRink, let facility {
+                        Text("\(facility.name) · \(facility.cityName)")
+                            .lineLimit(1)
+                    } else {
+                        Text(session.activity.label)
+                    }
+                    SessionMarks(session: session)
+                }
+                .font(.horizon(.footnote))
+                .foregroundStyle(PageInk.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 10)
+        .frame(minHeight: 60)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(spoken(facility)))
+    }
+
+    private func spoken(_ facility: Facility?) -> String {
+        var parts = ["\(session.title), \(Format.range(session.start, session.end))"]
+        if showsRink, let facility { parts.append("at \(facility.name)") }
+        if session.method.isFromPDF { parts.append("read from a PDF") }
+        if session.registration { parts.append("online sign-up required") }
+        return parts.joined(separator: ", ")
+    }
+}
+
+/// A notice across the top of a list: a holiday schedule, a rule.
+struct NoticeBanner: View {
+    let notices: [Notice]
+    var showsFacility = true
+    @Environment(FeedStore.self) private var store
+
+    var body: some View {
+        if !notices.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(notices, id: \.self) { notice in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Image(systemName: "calendar.badge.exclamationmark")
+                            .foregroundStyle(PageInk.secondary)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(notice.text)
+                                .foregroundStyle(PageInk.primary)
+                            if showsFacility, let name = store.facility(notice.facilityId)?.name {
+                                Text(name).foregroundStyle(PageInk.secondary).font(.horizon(.caption))
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        if let url = notice.url {
+                            Link(destination: url) {
+                                Image(systemName: "arrow.up.right")
+                                    .frame(width: PillButtonStyle.touchTarget, height: 24)
+                            }
+                            .accessibilityLabel("Open the city's notice")
+                        }
+                    }
+                    .font(.horizon(.footnote))
+                }
+            }
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: Radius.chip).fill(ShinnyTokens.notice))
+        }
+    }
+}
+
+extension LiveStatus {
+    var pillTone: StatusPill.Tone {
+        switch tone {
+        case .open: .open
+        case .fair: .fair
+        case .closed: .closed
+        case .old: .old
+        case .none: .none
+        }
+    }
+
+    /// The pill for this status. An old status still says what it was, and that it's old.
+    func pill(size: StatusPill.Size = .regular) -> StatusPill {
+        StatusPill(pillTone, label: Text(tone == .old && self != .noLiveStatus ? "\(label), old" : label), size: size)
+    }
+}
+
+/// Section titles over a list: Morning, Afternoon, Evening.
+struct ListSectionTitle: View {
+    let title: String
+    var body: some View {
+        Text(title.uppercased())
+            .font(.horizon(.caption, weight: .bold))
+            .tracking(0.8)
+            .foregroundStyle(PageInk.tertiary)
+            .padding(.top, 14)
+            .accessibilityAddTraits(.isHeader)
+    }
+}

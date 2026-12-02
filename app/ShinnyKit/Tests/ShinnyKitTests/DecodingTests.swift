@@ -1,0 +1,76 @@
+import Foundation
+import Testing
+@testable import ShinnyKit
+
+@Suite struct DecodingTests {
+    @Test func decodesTheSample() throws {
+        let feed = try Fixtures.sample()
+        #expect(feed.version == 1)
+        #expect(feed.facilities.count == 5)
+        #expect(feed.sessions.count == 4)
+        #expect(feed.family.favourites == ["dorval-covered-rink", "beaconsfield-arena", "kirkland-arena"])
+        let pdf = try #require(feed.sources.first { $0.id == "dorval-covered-season-pdf" })
+        #expect(pdf.validFrom == Day(year: 2026, month: 9, day: 1))
+        #expect(pdf.kind == .pdfSchedule)
+        #expect(feed.sessions.first { $0.id == "b9d410" }?.registration == true)
+        #expect(feed.sessions.first { $0.id == "a77e02" }?.stale == true)
+        #expect(feed.sessions.first { $0.id == "3f1c9a" }?.method.isFromPDF == true)
+        let undated = try #require(feed.notices.first { $0.facilityId == "bob-birnie-arena" })
+        #expect(undated.from == nil && undated.to == nil)
+        // 9:00 in Toronto, the session's own offset.
+        #expect(feed.sessions[0].start == toronto("2026-12-12 09:00"))
+    }
+
+    @Test func decodesTheLiveSnapshot() throws {
+        let feed = try Fixtures.live()
+        #expect(feed.facilities.count == 40)
+        #expect(feed.status.count == 36)
+        #expect(feed.sessions.count == 150)
+        #expect(feed.notices.count == 3)
+        #expect(!feed.sessions.contains { $0.activity == .other && $0.rawLabel == nil })
+        #expect(feed.sessions.contains { $0.method == .rule })
+        #expect(feed.sessions.contains { $0.registration })
+        let oval = try #require(feed.status.first { $0.facilityId == "pointe-claire-village-oval" })
+        #expect(oval.state == .unknown)
+        #expect(oval.rawLabel == "Not yet published")
+        let ddo = try #require(feed.notices.first { $0.facilityId == "ddo-civic-centre-arenas" })
+        #expect(ddo.from == nil)
+        // Facilities with no status entry at all.
+        let withStatus = Set(feed.status.map(\.facilityId))
+        for id in ["beaconsfield-arena", "kirkland-arena", "bob-birnie-arena", "ddo-civic-centre-arenas"] {
+            #expect(feed.facilities.contains { $0.id == id })
+            #expect(!withStatus.contains(id))
+        }
+    }
+
+    @Test func unknownValuesMissingOptionalsAndExtraFieldsNeverCrash() throws {
+        let json = """
+        {"version":1,"generatedAt":"2026-12-12T14:40Z","timezone":"America/Toronto","newTopLevel":{"x":1},
+         "sources":[{"id":"s","url":"https://x.ca","kind":"carrier-pigeon","ok":true,"fetchedAt":null,"lastSuccessAt":null,"error":null}],
+         "facilities":[{"id":"f","name":"F","city":"new-city","kind":"dome","lat":null,"lng":null,"address":null,"links":{"cityPage":null,"rules":[]}}],
+         "status":[{"facilityId":"f","state":"slushy","rawLabel":null,"cityUpdatedAt":null,"observedAt":"2026-12-12T14:40:00Z","sourceId":"s","stale":false,"extra":true}],
+         "sessions":[
+           {"id":"a","facilityId":"f","activity":"curling","title":"Curling","rawLabel":"x","ageMin":null,"ageMax":null,
+            "start":"2026-12-12T09:00:00-05:00","end":"2026-12-12T10:00:00-05:00","sourceId":"s","method":"telepathy"},
+           {"id":"broken","facilityId":"f","title":"No times"},
+           {"id":"b","facilityId":"f","activity":"shinny","title":"Shinny","start":"2026-12-12T10:00:00.000-05:00","end":"2026-12-12T11:00:00-05:00"}
+         ],
+         "notices":[],"family":{"favourites":["f"]}}
+        """
+        let feed = try FeedDecoding.decode(Data(json.utf8))
+        #expect(feed.sources[0].kind == .unknown)
+        #expect(feed.facilities[0].kind == .unknown)
+        #expect(feed.facilities[0].cityName == "New-City")
+        #expect(feed.status[0].state == .unknown)
+        #expect(feed.sessions.map(\.id) == ["a", "b"])
+        #expect(feed.sessions[0].activity == .other)
+        #expect(feed.sessions[0].method == .unknown)
+        #expect(feed.sessions[1].method == .unknown)
+        #expect(feed.generatedAt == toronto("2026-12-12 09:40"))
+    }
+
+    @Test func missingArraysAndFamilyAreEmpty() throws {
+        let feed = try FeedDecoding.decode(Data(#"{"version":1,"generatedAt":"2026-12-12T14:40:00Z"}"#.utf8))
+        #expect(feed.sessions.isEmpty && feed.facilities.isEmpty && feed.family.favourites.isEmpty)
+    }
+}

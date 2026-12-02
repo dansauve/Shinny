@@ -1,0 +1,16 @@
+// Shinny's identity and settings, in one place. The project's base configuration (both
+// configurations); the targets spell no identifier of their own. Debug builds are Shinny Dev, with
+// their own bundle ID and the AppIconDev icon, so a run never replaces the family's TestFlight build.
+
+DEVELOPMENT_TEAM = CB23B5L236
+
+SHINNY_BUNDLE_ID[config=Debug] = com.dansauve.Shinny.dev
+SHINNY_BUNDLE_ID[config=Release] = com.dansauve.Shinny
+SHINNY_APPICON[config=Debug] = AppIconDev
+SHINNY_APPICON[config=Release] = AppIcon
+
+// The feed the app reads. "$()" keeps xcconfig from reading "//" as a comment.
+SHINNY_FEED_URL = https:/$()/dansauve.github.io/Shinny/v1/feed.json
+
+MARKETING_VERSION = 0.3.0
+CURRENT_PROJECT_VERSION = 1

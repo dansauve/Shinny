@@ -164,7 +164,7 @@ Ages are parsed from the label: `(8-14)` → 8..14, `(15+)` / `35+` → min only
 
 ## 6. iOS app
 
-**Stack.** Swift 6, SwiftUI, iOS 17+, `@Observable`. Dependencies: Horizon only. No SwiftData needed: the feed is cached as a JSON file in Application Support.
+**Stack.** Swift 6, SwiftUI, iOS 26+ (Horizon's floor), `@Observable`. Dependencies: Horizon only. No SwiftData needed: the feed is cached as a JSON file in Application Support.
 
 **Modules**
 

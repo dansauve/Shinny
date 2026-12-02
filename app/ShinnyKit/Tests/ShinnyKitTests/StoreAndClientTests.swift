@@ -1,0 +1,135 @@
+import Foundation
+import Testing
+@testable import ShinnyKit
+
+@MainActor
+enum FeedStoreHarness {
+    static func make(feed: Feed?, now: Date, store: KeyValueStore = MemoryKeyValueStore()) -> FeedStore {
+        FeedStore(client: nil, store: store, feed: feed, now: Frozen(date: now).now)
+    }
+}
+
+final class FakeLoader: HTTPLoader, @unchecked Sendable {
+    var responses: [(Int, Data, [String: String])] = []
+    var requests: [URLRequest] = []
+    var fail = false
+
+    func load(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        requests.append(request)
+        if fail { throw URLError(.notConnectedToInternet) }
+        let (code, data, headers) = responses.removeFirst()
+        return (data, HTTPURLResponse(url: request.url!, statusCode: code, httpVersion: nil, headerFields: headers)!)
+    }
+}
+
+@Suite struct FeedClientTests {
+    let url = URL(string: "https://example.test/v1/feed.json")!
+
+    func tempCache() -> FeedCache {
+        FeedCache(directory: FileManager.default.temporaryDirectory.appending(path: "shinny-\(UUID().uuidString)"))
+    }
+
+    @Test func etagThen304ThenOffline() async throws {
+        let data = try Data(contentsOf: Fixtures.sampleURL)
+        let loader = FakeLoader()
+        loader.responses = [(200, data, ["ETag": "\"abc\""]), (304, Data(), [:])]
+        let client = FeedClient(url: url, loader: loader, cache: tempCache())
+
+        let first = try await client.refresh()
+        #expect(first.origin == .network)
+        #expect(loader.requests[0].value(forHTTPHeaderField: "If-None-Match") == nil)
+
+        let second = try await client.refresh()
+        #expect(second.origin == .notModified)
+        #expect(loader.requests[1].value(forHTTPHeaderField: "If-None-Match") == "\"abc\"")
+        #expect(second.feed == first.feed)
+
+        loader.fail = true
+        let third = try await client.refresh()
+        #expect(third.origin == .cacheOffline)
+        #expect(third.feed.sessions.count == 4)
+    }
+
+    @Test func noCacheAndNoNetworkThrows() async {
+        let loader = FakeLoader()
+        loader.fail = true
+        let client = FeedClient(url: url, loader: loader, cache: tempCache())
+        await #expect(throws: (any Error).self) { try await client.refresh() }
+    }
+
+    @Test func aBrokenOrFutureFeedKeepsTheCache() async throws {
+        let good = try Data(contentsOf: Fixtures.sampleURL)
+        let loader = FakeLoader()
+        loader.responses = [(200, good, ["ETag": "1"]), (200, Data("{oops".utf8), [:]),
+                            (200, Data(#"{"version":2,"generatedAt":"2027-01-01T00:00:00Z"}"#.utf8), [:])]
+        let client = FeedClient(url: url, loader: loader, cache: tempCache())
+        _ = try await client.refresh()
+        #expect(try await client.refresh().origin == .cacheOffline)
+        #expect(try await client.refresh().feed.sessions.count == 4)
+    }
+
+    @Test @MainActor func storeShowsTheCacheThenRefreshes() async throws {
+        let cache = tempCache()
+        try cache.write(data: Data(contentsOf: Fixtures.sampleURL), meta: .init(etag: "1", fetchedAt: Date()))
+        let loader = FakeLoader()
+        loader.fail = true
+        let store = FeedStore(client: FeedClient(url: url, loader: loader, cache: cache), store: MemoryKeyValueStore(),
+                              now: Frozen(date: toronto("2026-12-12 09:40")).now)
+        await store.start()
+        #expect(store.feed?.sessions.count == 4)
+        #expect(store.isOffline)
+        #expect(store.hero?.id == "3f1c9a")
+    }
+}
+
+@Suite @MainActor struct FeedStoreTests {
+    @Test func nowFiltersAndLaterToday() throws {
+        let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: toronto("2026-12-12 09:40"))
+        #expect(store.hero?.id == "3f1c9a")
+        #expect(store.laterToday.map(\.id) == ["a77e02", "b9d410", "c0e5b7"])
+        store.nowFilter = .familyHockey
+        #expect(store.hero?.id == "a77e02")
+        #expect(store.laterToday.isEmpty)
+    }
+
+    @Test func nowLeavesOutOtherActivities() {
+        let feed = Feed(generatedAt: Date(), sessions: [
+            session("fig", "2026-12-12 10:00", "2026-12-12 11:00", activity: .other),
+            session("pub", "2026-12-12 12:00", "2026-12-12 13:00"),
+        ])
+        let store = FeedStoreHarness.make(feed: feed, now: toronto("2026-12-12 09:00"))
+        #expect(store.hero?.id == "pub")
+        #expect(store.laterToday.isEmpty)
+    }
+
+    @Test func scheduleDefaultsToPublicSkateAndFamilyHockey() throws {
+        let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: toronto("2026-12-12 08:00"))
+        let day = Day(year: 2026, month: 12, day: 12)
+        #expect(store.scheduleSessions(on: day).map(\.id) == ["3f1c9a", "a77e02", "c0e5b7"])
+        #expect(store.notices(from: day, to: day.adding(days: 6)).isEmpty)
+        #expect(store.notices(from: day, to: day.adding(days: 9)).count == 1)
+    }
+
+    @Test func favouritesMergeFamilyAndPersonal() throws {
+        let kv = MemoryKeyValueStore()
+        let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: Date(), store: kv)
+        #expect(store.favouriteIds == ["dorval-covered-rink", "beaconsfield-arena", "kirkland-arena"])
+        store.toggleFavourite("ddo-terry-fox-park")
+        store.toggleFavourite("kirkland-arena")
+        #expect(store.favouriteIds == ["dorval-covered-rink", "beaconsfield-arena", "ddo-terry-fox-park"])
+        #expect(store.isFamilyFavourite("kirkland-arena"))
+        // Saved, and read back by a new store (another launch).
+        let again = FeedStoreHarness.make(feed: try Fixtures.sample(), now: Date(), store: kv)
+        #expect(again.favouriteIds == store.favouriteIds)
+        again.toggleFavourite("kirkland-arena")
+        again.toggleFavourite("ddo-terry-fox-park")
+        #expect(again.favouriteIds == ["dorval-covered-rink", "beaconsfield-arena", "kirkland-arena"])
+    }
+
+    @Test func facilitiesGroupByCity() throws {
+        let store = FeedStoreHarness.make(feed: try Fixtures.live(), now: Date())
+        let cities = store.facilitiesByCity().map(\.city)
+        #expect(cities == cities.sorted())
+        #expect(cities.contains("DDO") && cities.contains("Pointe-Claire"))
+    }
+}

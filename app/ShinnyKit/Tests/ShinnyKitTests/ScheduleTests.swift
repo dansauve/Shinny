@@ -1,0 +1,119 @@
+import Foundation
+import Testing
+@testable import ShinnyKit
+
+@Suite struct NowNextTests {
+    let day = [
+        session("a", "2026-12-12 09:00", "2026-12-12 11:00"),
+        session("b", "2026-12-12 10:30", "2026-12-12 11:50", facility: "kirkland-arena", activity: .familyHockey),
+        session("c", "2026-12-12 13:00", "2026-12-12 14:20", facility: "bob-birnie-arena"),
+        session("d", "2026-12-12 22:30", "2026-12-12 23:30"),
+        session("e", "2026-12-13 09:00", "2026-12-13 10:20"),
+    ]
+
+    @Test func aSessionInProgressIsTheHero() {
+        let now = toronto("2026-12-12 09:40")
+        #expect(ScheduleLogic.hero(day, now: now)?.id == "a")
+        #expect(ScheduleLogic.inProgress(day, now: now).map(\.id) == ["a"])
+        #expect(ScheduleLogic.laterToday(day, now: now).map(\.id) == ["b", "c", "d"])
+        #expect(abs(day[0].progress(at: now) - 1.0 / 3.0) < 0.001)
+    }
+
+    @Test func theStartIsInsideAndTheEndIsNot() {
+        #expect(day[0].isInProgress(at: toronto("2026-12-12 09:00")))
+        #expect(!day[0].isInProgress(at: toronto("2026-12-12 11:00")))
+    }
+
+    @Test func betweenSessionsTheNextOneIsTheHero() {
+        let now = toronto("2026-12-12 12:00")
+        #expect(ScheduleLogic.hero(day, now: now)?.id == "c")
+        #expect(Format.until(day[2].start, now: now) == "in 1 h")
+    }
+
+    @Test func favouritesWinATieOnNow() {
+        let tie = [session("x", "2026-12-12 09:00", "2026-12-12 10:00", facility: "a-rink"),
+                   session("y", "2026-12-12 09:00", "2026-12-12 10:00", facility: "z-rink")]
+        #expect(ScheduleLogic.hero(tie, now: toronto("2026-12-12 09:10"), favourites: ["z-rink"])?.id == "y")
+    }
+
+    @Test func after23LaterTodayIsOverAndTheHeroIsTomorrow() {
+        let now = toronto("2026-12-12 23:05")
+        #expect(ScheduleLogic.laterToday(day, now: now).isEmpty)
+        // "d" is still on until 23:30, so it's the hero.
+        #expect(ScheduleLogic.hero(day, now: now)?.id == "d")
+        let withoutD = day.filter { $0.id != "d" }
+        #expect(ScheduleLogic.hero(withoutD, now: now)?.id == "e")
+    }
+
+    @Test func at2259LaterTodayStillCounts() {
+        let late = [session("l", "2026-12-12 23:15", "2026-12-12 23:45")]
+        #expect(ScheduleLogic.laterToday(late, now: toronto("2026-12-12 22:59")).map(\.id) == ["l"])
+        #expect(ScheduleLogic.laterToday(late, now: toronto("2026-12-12 23:00")).isEmpty)
+        #expect(ScheduleLogic.hero(late, now: toronto("2026-12-12 23:00")) == nil)
+    }
+
+    @Test func nothingLeftTodayMeansTomorrow() {
+        let now = toronto("2026-12-12 15:00")
+        let rest = day.filter { $0.id != "d" }
+        #expect(ScheduleLogic.laterToday(rest, now: now).isEmpty)
+        #expect(ScheduleLogic.hero(rest, now: now)?.id == "e")
+    }
+
+    @Test func groupsByPartOfDay() {
+        let groups = ScheduleLogic.grouped(ScheduleLogic.sessions(day, on: Day(year: 2026, month: 12, day: 12)))
+        #expect(groups.map(\.part) == [.morning, .afternoon, .evening])
+        #expect(groups[0].sessions.map(\.id) == ["a", "b"])
+        let family = ScheduleLogic.sessions(day, on: Day(year: 2026, month: 12, day: 12), activities: [.familyHockey])
+        #expect(family.map(\.id) == ["b"])
+    }
+}
+
+@Suite struct CalendarEdgeTests {
+    /// Mar 14 2027: clocks jump from 2:00 to 3:00 in Toronto. The day is 23 hours long.
+    @Test func springForward() {
+        let day = Day(year: 2027, month: 3, day: 14)
+        #expect(day.end.timeIntervalSince(day.start) == 23 * 3600)
+        let sessions = [
+            session("before", "2027-03-14 01:00", "2027-03-14 01:50"),
+            session("morning", "2027-03-14 09:00", "2027-03-14 10:00"),
+            session("evening", "2027-03-14 19:00", "2027-03-14 20:00"),
+            session("monday", "2027-03-15 09:00", "2027-03-15 10:00"),
+        ]
+        #expect(ScheduleLogic.sessions(sessions, on: day).map(\.id) == ["before", "morning", "evening"])
+        #expect(ScheduleLogic.grouped(ScheduleLogic.sessions(sessions, on: day)).map(\.part) == [.morning, .evening])
+        // 1:30 EST is 6:30 UTC; 9:00 EDT is 13:00 UTC: 6.5 hours, not 7.5.
+        let now = toronto("2027-03-14 01:30")
+        #expect(ScheduleLogic.laterToday(sessions, now: now).map(\.id) == ["morning", "evening"])
+        #expect(Format.until(sessions[1].start, now: now) == "in 6 h 30")
+        #expect(Format.clock(sessions[1].start) == "9:00")
+        // The session's 9:00 is 13:00 UTC once daylight time starts.
+        #expect(sessions[1].start == FeedDecoding.parseDate("2027-03-14T09:00:00-04:00"))
+    }
+
+    @Test func newYearsEveRollsIntoJanuary() {
+        let sessions = [
+            session("eve", "2026-12-31 19:00", "2026-12-31 20:30"),
+            session("jan1", "2027-01-01 13:00", "2027-01-01 14:20"),
+        ]
+        let now = toronto("2026-12-31 21:00")
+        #expect(ScheduleLogic.laterToday(sessions, now: now).isEmpty)
+        #expect(ScheduleLogic.hero(sessions, now: now)?.id == "jan1")
+        let days = ScheduleLogic.days(from: now)
+        #expect(days.first == Day(year: 2026, month: 12, day: 31))
+        #expect(days[1] == Day(year: 2027, month: 1, day: 1))
+        #expect(days.last == Day(year: 2027, month: 1, day: 6))
+        #expect(ScheduleLogic.sessions(sessions, on: days[1]).map(\.id) == ["jan1"])
+        // A notice running Dec 21 to Jan 3 covers both sides of the year.
+        let holiday = Notice(facilityId: "dorval-covered-rink", text: "Holiday",
+                             from: Day(year: 2026, month: 12, day: 21), to: Day(year: 2027, month: 1, day: 3))
+        #expect(holiday.overlaps(days[0], days[0]))
+        #expect(holiday.overlaps(days[1], days[1]))
+        #expect(!holiday.overlaps(days[4], days[6]))
+    }
+
+    @Test func theDayIsTorontosWhereverThePhoneIs() {
+        // 02:00 UTC on Dec 13 is still Dec 12 in Toronto.
+        let date = FeedDecoding.parseDate("2026-12-13T02:00:00Z")!
+        #expect(Day(date) == Day(year: 2026, month: 12, day: 12))
+    }
+}

@@ -6,3 +6,5 @@ __pycache__/
 feed/public/
 xcuserdata/
 DerivedData/
+.build/
+.swiftpm/
