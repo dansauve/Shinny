@@ -13,7 +13,7 @@ Shinny.xcodeproj    hand-written, synchronized folders (add files on disk, no pr
 Config.xcconfig     identity (Shinny Dev in Debug) and SHINNY_FEED_URL
 ShinnyInfo.plist    ShinnyFeedURL = $(SHINNY_FEED_URL)
 Shinny/
-  App/            ShinnyApp, RootTabs (Now, Schedule, Map, Rinks), Settings, ShinnyTokens (the one tokens file)
+  App/            ShinnyApp, RootTabs (Now, Schedule, Rinks, Map), Settings, ShinnyTokens (the one tokens file)
   Features/
     Now/  Schedule/  RinkDetail/  Rinks/  Shared/  Map/  Reminders/
   Services/       ReminderService (local notifications), CalendarService (write-only), BackgroundRefresh (BGAppRefreshTask com.dansauve.Shinny.refresh)
