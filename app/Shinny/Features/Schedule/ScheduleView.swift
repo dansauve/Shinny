@@ -20,34 +20,32 @@ struct ScheduleView: View {
         let today = Day(now)
         let day = pickedDay ?? today
         let sessions = store.scheduleSessions(on: day)
-        let rinks = Set(sessions.map(\.facilityId)).count
+        let notices = store.notices(from: today, to: today.adding(days: 13))
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(sessions.count) sessions · \(rinks) rinks".uppercased())
-                    .font(.horizon(.caption, weight: .semibold))
-                    .tracking(0.4)
-                    .foregroundStyle(PageInk.secondary)
-                    .padding(.horizontal, ShinnyTokens.margin)
-
                 weeks(day: day, today: today)
                     .padding(.horizontal, ShinnyTokens.margin)
-                    .padding(.top, 12)
 
                 FilterChipRow(Activity.filterable.map {
                     FilterChip(id: $0, label: $0.label, dot: ShinnyTokens.color($0))
                 }, picked: activitiesBinding, selection: .multi, label: Text("Activities to show"), inset: ShinnyTokens.margin)
-                    .padding(.top, 8)
+                    .padding(.top, ShinnyTokens.groupGap)
 
-                NoticeBanner(notices: store.notices(from: today, to: today.adding(days: 13)))
-                    .padding(.horizontal, ShinnyTokens.margin)
-                    .padding(.top, 8)
+                if !notices.isEmpty {
+                    NoticeBanner(notices: notices)
+                        .padding(.horizontal, ShinnyTokens.margin)
+                        .padding(.top, ShinnyTokens.relatedGap)
+                }
 
                 VStack(alignment: .leading, spacing: 0) {
                     if store.feed == nil {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 120)
                     } else if sessions.isEmpty {
                         EmptyLine(text: emptyText(day: day, today: today))
-                            .padding(.top, 16)
+                    } else {
+                        Text(Self.count(sessions))
+                            .font(.horizon(.caption))
+                            .foregroundStyle(PageInk.secondary)
                     }
                     ForEach(ScheduleLogic.grouped(sessions), id: \.part) { group in
                         ListSectionTitle(title: group.part.rawValue)
@@ -64,9 +62,16 @@ struct ScheduleView: View {
                     }
                 }
                 .padding(.horizontal, ShinnyTokens.margin)
+                .padding(.top, ShinnyTokens.groupGap)
             }
             .padding(.bottom, 24)
         }
+    }
+
+    /// What the day and the picked activities come to, heading the list: "7 sessions at 4 rinks".
+    static func count(_ sessions: [Session]) -> String {
+        let rinks = Set(sessions.map(\.facilityId)).count
+        return "\(sessions.count) \(sessions.count == 1 ? "session" : "sessions") at \(rinks) \(rinks == 1 ? "rink" : "rinks")"
     }
 
     /// Horizon's weeks, one at a time, under the day's name and ‹ ○ ›. Stepping past the week's

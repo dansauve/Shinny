@@ -42,6 +42,11 @@ enum ShinnyTokens {
     static let dot: CGFloat = 8
     /// The page's side margin.
     static let margin: CGFloat = 20
+    /// Between a page's groups (Schedule's days, its filters, its list): the margin, so the
+    /// page's rhythm is one number.
+    static let groupGap: CGFloat = 20
+    /// Between two pieces of one group, like the filters and the notice under them.
+    static let relatedGap: CGFloat = 12
 }
 
 extension ShinnyTokens {
