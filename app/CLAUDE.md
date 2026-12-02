@@ -16,12 +16,14 @@ Shinny/
   App/            ShinnyApp, RootTabs (Now, Schedule, Map, Rinks), Settings, ShinnyTokens (the one tokens file)
   Features/
     Now/  Schedule/  RinkDetail/  Rinks/  Shared/  Map/  Reminders/
-  Services/       ReminderService, CalendarService, BackgroundRefresh
+  Services/       ReminderService (local notifications), CalendarService (write-only), BackgroundRefresh (BGAppRefreshTask com.dansauve.Shinny.refresh)
+  PrivacyInfo.xcprivacy
 ShinnyKit/        models, FeedClient, FeedStore, favourites, now/next, freshness (swift test)
   Tests/ShinnyKitTests/Resources/feed.live-*.json   a saved live feed
 ShinnyTests/      app-level tests; docs/feed.sample.json is bundled by reference
 screenshots/      simulator screenshots per milestone
 ```
+Release: `../docs/TESTFLIGHT.md`. On-device checks for reminders: `../docs/M4-device-test.md`.
 Pure logic (models, now/next, reminder rule expansion) lives in the local package `ShinnyKit`, tested with `swift test` without a simulator.
 
 ## Commands

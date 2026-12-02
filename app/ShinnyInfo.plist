@@ -4,5 +4,13 @@
 <dict>
 	<key>ShinnyFeedURL</key>
 	<string>$(SHINNY_FEED_URL)</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.dansauve.Shinny.refresh</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
 </dict>
 </plist>

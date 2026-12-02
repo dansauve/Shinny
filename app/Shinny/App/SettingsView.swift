@@ -52,6 +52,11 @@ struct SettingsView: View {
                 } footer: {
                     Text("\(store.rules.count) \(store.rules.count == 1 ? "rule" : "rules"). Reminders are rebuilt each time the feed refreshes; iOS keeps the nearest 64.")
                 }
+                Section("About") {
+                    LabeledContent("Version", value: Self.version)
+                    Text("Shinny is for our family only: no accounts, no analytics. Your stars sync through your iCloud; your reminders and Home stay on this phone.")
+                        .font(.horizon(.footnote)).foregroundStyle(PageInk.secondary)
+                }
                 Section {
                     Text("Shinny reads one feed built from the cities' own pages and PDFs. Times read from a PDF carry a PDF badge: check the original when it matters.")
                         .font(.horizon(.footnote))
@@ -64,5 +69,10 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+    }
+
+    static var version: String {
+        let info = Bundle.main.infoDictionary
+        return "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
     }
 }

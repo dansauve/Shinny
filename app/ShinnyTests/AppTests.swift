@@ -19,4 +19,17 @@ struct AppTests {
         let colours = Activity.filterable.map { "\(ShinnyTokens.color($0))" }
         #expect(Set(colours).count == colours.count)
     }
+
+    @Test func backgroundRefreshIsDeclared() {
+        let ids = Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers") as? [String]
+        #expect(ids == [BackgroundRefresh.identifier])
+        let modes = Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String]
+        #expect(modes?.contains("fetch") == true)
+    }
+
+    @Test func testFlightNeedsNoExportQuestions() {
+        #expect(Bundle.main.object(forInfoDictionaryKey: "ITSAppUsesNonExemptEncryption") as? Bool == false)
+        #expect(Bundle.main.object(forInfoDictionaryKey: "NSCalendarsWriteOnlyAccessUsageDescription") != nil)
+        #expect(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy") != nil)
+    }
 }

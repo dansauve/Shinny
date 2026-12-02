@@ -12,5 +12,5 @@ SHINNY_APPICON[config=Release] = AppIcon
 // The feed the app reads. "$()" keeps xcconfig from reading "//" as a comment.
 SHINNY_FEED_URL = https:/$()/dansauve.github.io/Shinny/v1/feed.json
 
-MARKETING_VERSION = 0.3.0
+MARKETING_VERSION = 1.0.0
 CURRENT_PROJECT_VERSION = 1

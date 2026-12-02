@@ -21,11 +21,15 @@ struct ShinnyApp: App {
                 }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active { Task { await store.refreshIfDue() } }
+                    if phase == .background { BackgroundRefresh.schedule() }
                 }
                 .onReceive(NotificationCenter.default.publisher(
                     for: NSUbiquitousKeyValueStore.didChangeExternallyNotification)) { _ in
                     store.reloadFavourites()
                 }
+        }
+        .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) {
+            await BackgroundRefresh.run(store, reminders: AppEnvironment.reminders)
         }
     }
 }
