@@ -63,7 +63,9 @@ def test_exceptions_and_session_ends():
         "2026-10-24",
     ]:
         assert skipped not in starts
-    assert "2026-12-20" not in {s[0][:10] for s in sessions(date(2026, 12, 18), 18)}  # fall ended
+    after_fall = sessions(date(2026, 12, 18), 18)
+    assert [s[0][:10] for s in after_fall] == ["2026-12-19", "2026-12-20", "2027-01-05"]
+    assert after_fall[1][2] == "Holiday Skate"  # the only session between Dec 20 and Jan 4
     winter = {s[0][:10] for s in sessions(date(2027, 1, 4), 6)}
     assert winter == {"2027-01-05", "2027-01-06", "2027-01-07", "2027-01-09", "2027-01-10"}
 
@@ -89,7 +91,7 @@ def test_publishes_without_the_page(catalogue):
     ctx = Context(date(2026, 12, 7), "x", catalogue)
     doc = src.read(schedules.Input(html="", page_url="u"), ctx)
     result = src.expand(doc, ctx)
-    assert len(result.sessions) == 11  # Dec 7 to 19; fall sessions end Dec 16 to 19
+    assert len(result.sessions) == 12  # Dec 7 to 19 regular, plus the Dec 20 holiday skate
     assert any("could not be fetched" in w for w in result.warnings)
     doc = src.read(schedules.Input(html=html(), page_url="u"), ctx)
     assert src.expand(doc, ctx).warnings == []  # page read and unchanged
