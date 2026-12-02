@@ -146,12 +146,16 @@ def test_schedules_run_twice_a_day(catalogue, first):
     )
     assert all(r.entry.ok for r in runs)
     assert all("not due" in r.warnings[0] for r in runs)
-    assert sum(len(r.result.sessions) for r in runs) == 150
+    assert sum(len(r.result.sessions) for r in runs) == 163
     # 11 hours later they are due again: the loader is called (and here, fails)
     runs, _ = b.run_schedules(
         NoNetwork(), ctx, good_state, NOW + timedelta(hours=11), "z", force=False
     )
-    assert all(not r.entry.ok and "before it was due" in r.entry.error for r in runs)
+    for r in runs:
+        if r.entry.id == "kirkland-arena-rule":  # page optional: rules publish without it
+            assert r.entry.ok and "page not fetched" in r.warnings[0]
+        else:
+            assert not r.entry.ok and "before it was due" in r.entry.error
 
 
 def test_dorval_outdoor_hours_only_when_open(catalogue):

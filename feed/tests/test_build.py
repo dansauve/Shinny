@@ -44,9 +44,10 @@ def test_offline_build_from_fixtures_validates(catalogue):
         "bob-birnie-monthly-pdf",
         "bob-birnie-holiday-pdf",
         "ddo-arenas-rule",
+        "kirkland-arena-rule",
         "dorval-outdoor-rule",
     ]
-    assert len(feed["sessions"]) == 150 and len(feed["notices"]) == 3
+    assert len(feed["sessions"]) == 163 and len(feed["notices"]) == 4
     assert len(feed["status"]) == 6 + 14 + 10 + 6
     assert feed["generatedAt"] == "2026-12-01T17:00:00Z"
     assert feed["family"]["favourites"] == [
@@ -216,7 +217,7 @@ def test_main_offline_writes_feed_and_log(tmp_path, monkeypatch):
     feed = json.loads(out.read_text())
     check_feed(feed)
     log = json.loads((out.parent / "build-log.json").read_text())
-    assert [s["ok"] for s in log["sources"]] == [True] * 12
+    assert [s["ok"] for s in log["sources"]] == [True] * 13
     assert state.exists()
 
 

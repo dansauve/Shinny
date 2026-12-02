@@ -17,7 +17,7 @@ shinnyfeed/
   schedule_run.py   schedule cadence, PDF hash reuse, LLM fallback, stale handling
 config/
   facilities.yaml   ids, names, kind, lat/lng, links (hand-maintained)
-  rules.yaml        recurring slots (DDO arenas, Dorval outdoor hours)
+  rules.yaml        recurring slots (DDO arenas, Kirkland arena, Dorval outdoor hours)
   taxonomy.yaml     EN + FR label patterns
   family.yaml       family favourites (facility ids)
 schema/feed.v1.schema.json

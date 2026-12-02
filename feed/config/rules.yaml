@@ -27,3 +27,44 @@ dorval-outdoor-rule:
        from: 2026-12-01, to: 2027-03-31,
        slots: {mon: "17:00-21:00", tue: "17:00-21:00", wed: "17:00-21:00", thu: "17:00-21:00",
                fri: "17:00-21:00", sat: "09:00-21:00", sun: "09:00-21:00"}}
+
+# Kirkland answers datacenter IPs with a Cloudflare challenge, so GitHub's runners can't read
+# the page. `optional: true` keeps the rules publishing when the watched page can't be fetched
+# (the build log says so). Re-save the page from a browser into feed/fixtures/<date>/kirkland-arena/
+# a few times a season and run the watcher test to catch edits.
+kirkland-arena-rule:
+  url: https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena
+  watch: {page: kirkland-arena, from: "Special Schedule for School Holidays", to: "March 1, 3 and 29", sha: 18178d3aa2dc468b, optional: true}
+  facilities: [kirkland-arena]
+  notice: "Hockey: weekly online registration on AccèsCité Loisirs, opens Friday 9 a.m. for the following week. Free for Kirkland residents, $5 for non-residents."
+  rules:
+    - {label: "ADULT AND TOTS SKATING", title: "Adult & Tots Skate", activity: public_skate,
+       from: 2026-09-01, to: 2026-12-17, except: [2026-09-22, 2026-10-22, 2026-11-03],
+       slots: {tue: "12:00-13:20", thu: "12:00-13:20"}}
+    - {label: "ADULT AND TOTS SKATING", title: "Adult & Tots Skate", activity: public_skate,
+       from: 2027-01-05, to: 2027-04-01, slots: {tue: "12:00-13:20", thu: "12:00-13:20"}}
+    - {label: "PUBLIC SKATING", title: "Public Skate", activity: public_skate,
+       from: 2026-08-29, to: 2026-12-19, except: [2026-10-24],
+       slots: {sat: "19:00-20:15", sun: "14:00-15:45"}}
+    - {label: "PUBLIC SKATING", title: "Public Skate", activity: public_skate,
+       from: 2027-01-09, to: 2027-04-03, slots: {sat: "19:00-20:15", sun: "14:00-15:45"}}
+    - {label: "ADULT SHINNY HOCKEY (18+)*", title: "Adult Shinny (18+)", activity: shinny, ageMin: 18, registration: true,
+       from: 2026-08-26, to: 2026-12-16, except: [2026-09-07, 2026-10-12],
+       slots: {mon: "11:45-12:45", wed: "11:45-12:45"}}
+    - {label: "ADULT SHINNY HOCKEY (18+)*", title: "Adult Shinny (18+)", activity: shinny, ageMin: 18, registration: true,
+       from: 2027-01-06, to: 2027-03-29, except: [2027-02-15, 2027-03-01, 2027-03-03, 2027-03-29],
+       slots: {mon: "11:45-12:45", wed: "11:45-12:45"}}
+  # Special Schedule for School Holidays (pedagogical days)
+  dates:
+    - {date: 2026-09-25, time: "10:00-10:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: other, ageMin: 6, ageMax: 17}
+    - {date: 2026-09-25, time: "11:00-11:50", label: "Shinny hockey (8 to 17 year olds)", title: "Shinny (8–17)", activity: shinny, ageMin: 8, ageMax: 17}
+    - {date: 2026-09-25, time: "12:00-14:15", label: "Public skating (for all)", title: "Public Skate", activity: public_skate}
+    - {date: 2026-11-13, time: "10:00-10:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: other, ageMin: 6, ageMax: 17}
+    - {date: 2026-11-13, time: "11:00-11:50", label: "Shinny hockey (8 to 17 year olds)", title: "Shinny (8–17)", activity: shinny, ageMin: 8, ageMax: 17}
+    - {date: 2026-11-13, time: "12:00-14:15", label: "Public skating (for all)", title: "Public Skate", activity: public_skate}
+    - {date: 2027-02-05, time: "10:00-10:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: other, ageMin: 6, ageMax: 17}
+    - {date: 2027-02-05, time: "11:00-11:50", label: "Shinny hockey (8 to 17 year olds)", title: "Shinny (8–17)", activity: shinny, ageMin: 8, ageMax: 17}
+    - {date: 2027-02-05, time: "12:00-14:15", label: "Public skating (for all)", title: "Public Skate", activity: public_skate}
+    - {date: 2027-02-15, time: "12:00-13:45", label: "Public skating (for all)", title: "Public Skate", activity: public_skate}
+    - {date: 2027-02-15, time: "14:00-14:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: other, ageMin: 6, ageMax: 17}
+    - {date: 2027-02-15, time: "15:00-15:50", label: "Shinny hockey (8 to 17 year olds)", title: "Shinny (8–17)", activity: shinny, ageMin: 8, ageMax: 17}

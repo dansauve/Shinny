@@ -33,6 +33,7 @@ A source is accepted only if every catalogued facility for it gets exactly one s
 | `bob-birnie-monthly-pdf` | "Public Skating Schedule - <Month>" PDF | `pdf/month.py` | bob-birnie-arena |
 | `bob-birnie-holiday-pdf` | "holiday public activities schedule" PDF (added to the monthly skating) | `pdf/month.py` | bob-birnie-arena |
 | `ddo-arenas-rule` | `config/rules.yaml`, watching the arenas page text | `sources/rules.py` | ddo-civic-centre-arenas |
+| `kirkland-arena-rule` | `config/rules.yaml`; watcher optional because the page is Cloudflare-blocked | `sources/rules.py` | kirkland-arena |
 | `dorval-outdoor-rule` | `config/rules.yaml`, watching the hours text; only for rinks whose status isn't closed | `sources/rules.py` | the 5 Dorval outdoor surfaces |
 
 Every reader's output is checked against hand-made tables (`feed/tests/test_schedule_readers.py`) and frozen in `feed/tests/golden/`. The extracted tables to confirm once against the PDFs are in `docs/PDF_CHECK.md`. Schedule sources are read when their last read is 11 or more hours old (so twice a day); an unchanged PDF (same sha256) is never re-parsed. Session ids are `sha1(facility|start|activity|title)[:12]`: the title is part of it because Bob-Birnie runs ringette and figure skating at the same time on Dec 22 and 29.
@@ -295,15 +296,23 @@ Parser plan for M1: look for a table with Location | Facility | Status (the 2023
 
 ## 11. Kirkland: arena
 
-`https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena`
+`https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena` · fixture `feed/fixtures/2026-12-02/kirkland-arena/page.html` (saved from Safari by Dan)
 
-**Blocked from datacenter IPs.** Cloudflare answers 403 with `cf-mitigated: challenge` to a plain HTTP client. We don't try to get past it. The snapshot records the 403 in the manifest and saves nothing.
+**Blocked from datacenter IPs.** Cloudflare answers 403 with `cf-mitigated: challenge` to plain HTTP clients, GitHub's runners included. We don't try to get past it.
 
-Next steps (Dan):
-1. Open the page in Safari on the Mac, then File › Save As › Page Source, into `feed/fixtures/<date>/kirkland-arena/page.html`. Also save any schedule PDF it links to next to it. The format gets decided from that file.
-2. A live Kirkland source needs a fetch from a residential IP: the `launchd` fallback in PLAN.md section 8, limited to Kirkland, pushing its fixture or JSON. Or ask the city to allowlist the `ShinnyFeed` User-Agent.
+Confirmed from the saved page: plain text, no PDF, no table of sessions. Each activity has a Fall and a Winter session with weekdays, times and dated exceptions, plus a "Special Schedule for School Holidays":
 
-Until then Kirkland ships in `facilities.yaml` with no sessions and the app shows "No live status, check in person".
+| Activity | Fall 2026 | Winter 2027 | Times | Exceptions |
+|---|---|---|---|---|
+| Adult and Tots Skating (free) | Sep 1 to Dec 17 | Jan 5 to Apr 1 | Tue, Thu 12:00 to 13:20 | Sep 22, Oct 22, Nov 3 |
+| Public Skating (free) | Aug 29 to Dec 19 | Jan 9 to Apr 3 | Sat 19:00 to 20:15, Sun 14:00 to 15:45 | Oct 24 |
+| Adult Shinny Hockey 18+ (online registration) | Aug 26 to Dec 16 | Jan 6 to Mar 29 | Mon, Wed 11:45 to 12:45 | Sep 7, Oct 12; Feb 15, Mar 1, 3, 29 |
+
+School holidays: Sep 25, Nov 13 and Feb 5 (ringette 6 to 17 at 10:00, shinny 8 to 17 at 11:00, public skating 12:00 to 14:15); Feb 15 (public skating 12:00 to 13:45, ringette 14:00, shinny 15:00). Every date was checked against its printed weekday, which fixes Fall as 2026 and Winter as 2027.
+
+Feed: `kirkland-arena-rule` in `config/rules.yaml` (weekly slots with `except` dates, one-off `dates`). Its watcher hashes the text from "Special Schedule for School Holidays" to the winter shinny exceptions (`sha` in rules.yaml, checked against the fixture by `tests/test_kirkland.py`). The watch is `optional`: when the page can't be fetched (always, from GitHub) the rules still publish and the build log says they weren't checked. To re-check: save the page again from a browser into a new fixture folder and run the test.
+
+Not covered yet: the separate "Holiday Skating" page (`/culture-and-recreation/events/holiday-skating`, linked from this one) and the "Winter Skate Party" event. Kirkland shows no regular sessions from Dec 20 to Jan 4 until the holiday page is saved and added.
 
 ## 12. Montreal: Pierrefonds-Roxboro (and L'Île-Bizard)
 

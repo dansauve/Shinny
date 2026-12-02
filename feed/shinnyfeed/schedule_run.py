@@ -89,9 +89,15 @@ def _llm_doc(src: ScheduleSource, inp: Input, ctx: Context) -> tuple[dict, dict]
 
 def _read(src: ScheduleSource, loader, ctx: Context, prev: dict) -> tuple[dict, dict, list, dict]:
     """Returns (doc, source-state updates, warnings, llm usage)."""
-    html, page_url = loader.page(src.page)
-    updates: dict = {"url": page_url}
     warnings: list[str] = []
+    try:
+        html, page_url = loader.page(src.page)
+    except Exception as exc:
+        if not src.page_optional:
+            raise
+        html, page_url = "", by_id(src.page).url
+        warnings.append(f"page not fetched ({type(exc).__name__}: {str(exc)[:120]})")
+    updates: dict = {"url": page_url}
     if src.pdf_rule is None:
         doc = src.read(Input(html=html, page_url=page_url), ctx)
         return doc, updates, warnings, {}

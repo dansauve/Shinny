@@ -45,40 +45,50 @@ def _hm(text: str) -> time:
     return time(int(h), int(m))
 
 
+def _session(set_id: str, facility_id: str, rule: dict, day: date, a: str, b: str) -> Session:
+    start = iso(datetime.combine(day, _hm(a), TZ))
+    return Session(
+        id=session_id(facility_id, start, rule["activity"], rule["title"]),
+        facility_id=facility_id,
+        activity=rule["activity"],
+        title=rule["title"],
+        raw_label=rule["label"],
+        age_min=rule.get("ageMin"),
+        age_max=rule.get("ageMax"),
+        start=start,
+        end=iso(datetime.combine(day, _hm(b), TZ)),
+        source_id=set_id,
+        method="rule",
+        registration=bool(rule.get("registration", False)),
+    )
+
+
 def expand(
     set_id: str, today: date, days: int = 14, facilities: list[str] | None = None
 ) -> ScheduleResult:
+    """Weekly `rules` (with optional `except` dates) plus one-off `dates` entries."""
     spec = rule_sets()[set_id]
     result = ScheduleResult()
+    window = [today + timedelta(days=offset) for offset in range(days + 1)]
     for facility_id in facilities if facilities is not None else spec["facilities"]:
-        for rule in spec["rules"]:
-            lo, hi = rule["from"], rule["to"]
-            for offset in range(days + 1):
-                day = today + timedelta(days=offset)
-                if not lo <= day <= hi:
+        for rule in spec.get("rules", []):
+            skip = set(rule.get("except", []))
+            for day in window:
+                if not rule["from"] <= day <= rule["to"] or day in skip:
                     continue
                 slot = rule["slots"].get(DAYS[day.weekday()])
-                if not slot:
-                    continue
-                a, b = slot.split("-")
-                start = iso(datetime.combine(day, _hm(a), TZ))
+                if slot:
+                    a, b = slot.split("-")
+                    result.sessions.append(_session(set_id, facility_id, rule, day, a, b))
+        for one_off in spec.get("dates", []):
+            if one_off["date"] in window:
+                a, b = one_off["time"].split("-")
                 result.sessions.append(
-                    Session(
-                        id=session_id(facility_id, start, rule["activity"], rule["title"]),
-                        facility_id=facility_id,
-                        activity=rule["activity"],
-                        title=rule["title"],
-                        raw_label=rule["label"],
-                        age_min=rule.get("ageMin"),
-                        age_max=rule.get("ageMax"),
-                        start=start,
-                        end=iso(datetime.combine(day, _hm(b), TZ)),
-                        source_id=set_id,
-                        method="rule",
-                    )
+                    _session(set_id, facility_id, one_off, one_off["date"], a, b)
                 )
         if spec.get("notice"):
             result.notices.append(
                 Notice(facility_id=facility_id, text=spec["notice"], url=spec["url"])
             )
+    result.sessions.sort(key=lambda s: s.start)
     return result

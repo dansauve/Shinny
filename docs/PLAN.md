@@ -63,7 +63,7 @@ The contract is `feed/schema/feed.v1.schema.json`. `docs/feed.sample.json` must 
 
 ## 3. Sources (as of Dec 1, 2026)
 
-Summary below. **Real selectors, markup samples and golden data are in `docs/SOURCES.md`.** Kirkland's page could not be read from the research sandbox; Milestone 0 confirms it.
+Summary below. **Real selectors, markup samples and golden data are in `docs/SOURCES.md`.** Kirkland's page blocks datacenter IPs (Cloudflare); its schedule lives in `config/rules.yaml`, checked against a browser-saved copy.
 
 | City | Facility | URL | Format found | We extract | Parser |
 |---|---|---|---|---|---|
@@ -72,7 +72,7 @@ Summary below. **Real selectors, markup samples and golden data are in `docs/SOU
 | Dorval | Outdoor rink hours | Text on the same page: Mon to Fri 5 to 9 PM, Sat and Sun 9 AM to 9 PM | Static | Opening hours rule | `config/rules.yaml` |
 | Beaconsfield | Arena (also pool, gym: ignore) | `beaconsfield.ca/en/culture-and-leisure/leisure-and-community-life/public-activities-schedule` | **HTML table per facility for the current week** ("Arena schedule", e.g. Nov 30 to Dec 6) + PDFs for this week and next (file names like `43- 30NO-6DE.pdf`). Labels: `PUBLIC SKATE`, `FIGURE SKATE`, `* ADULT SHINNY HOCKEY (15+)`, `* SHINNY HOCKEY 35+`, `* MINI SHINNY / RINGUETTE (4-7)`, `***** JUNIOR SHINNY HOCKEY (8-14)`, `NO PUBLIC ACTIVITY`. | Sessions (this week from HTML, next week from PDF) | HTML table + PDF pipeline |
 | Beaconsfield | Outdoor rinks | `beaconsfield.ca/en/outdoor-rinks-and-ski-trails` | No per-rink status published | Nothing. App shows "No live status, check in person" | n/a |
-| Kirkland | Arena | `ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena` | **Unknown** (fetch failed from the research sandbox) | Sessions | Decide in M0 |
+| Kirkland | Arena | `ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena` | Plain text: Fall/Winter sessions by weekday with dated exceptions, plus school-holiday specials. Cloudflare blocks datacenter IPs. | Sessions | `config/rules.yaml` recurring rules, checked against a browser-saved copy |
 | Pointe-Claire | Bob-Birnie Arena | `pointe-claire.ca/en/culture-sports-and-recreation/sports-and-leisure/bob-birnie-arena-services-and-activities` | Monthly **PDF** "Public Skating Schedule – <Month> 2026" (`/assets/images/Documents/1126_Horaire_EN.pdf`): text-based calendar grid, Sunday to Saturday, entries like `1PM – 2:20PM`, `NO SKATING`. Family Hockey, Hockey 12+ and Stick and Puck run only on special (holiday) schedules; page currently says none are offered until the Holiday Break. | Sessions + notices | PDF pipeline; page text for notices |
 | Pointe-Claire | Outdoor rinks | `pointe-claire.ca/en/culture-sports-and-recreation/parks-and-outdoor-facilities/outdoor-rinks` (old `external-rinks` URL is 404) | No status table yet on Dec 1 (pre-season). 2023-24 format was a table: Location, Facility, Status, plus "Last modification: <date> – <time>" | Status + city timestamp | HTML selectors, `unknown` until published |
 | DDO | Civic Centre arenas (3 rinks) | `ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/` | Text bullets: Public skating Wed, Sat, Sun (Sep 9, 2026 to May 15, 2027); Adult public skating Tue and Thu 10 to 11 AM (Sep 8 to May 13). Exact Wed/Sat/Sun times to confirm. | Sessions | `config/rules.yaml` recurring rules, checked weekly for text changes |

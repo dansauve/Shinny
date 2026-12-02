@@ -44,6 +44,7 @@ class ScheduleSource:
     pdf_rule: str | None = None  # link rule id on the page (registry PdfLink.id)
     overrides: tuple[str, ...] = ()  # sources this one replaces between its validFrom/validTo
     llm_facility: str | None = None  # LLM fallback allowed for this PDF (facility description)
+    page_optional: bool = False  # rules still publish when the watched page can't be fetched
 
 
 # ---------- dated documents (sessions stored as-is, filtered to the window) ----------
@@ -203,6 +204,8 @@ def read_bob_birnie_holiday(inp: Input, ctx: Context) -> dict:
 def _read_rule(set_id: str) -> Callable[[Input, Context], dict]:
     def read(inp: Input, ctx: Context) -> dict:
         spec = rules.rule_sets()[set_id]
+        if inp.html == "" and spec["watch"].get("optional"):
+            return {"watch": None, "expected": spec["watch"].get("sha"), "unchecked": True}
         digest = rules.watch_hash(inp.html, spec["watch"])
         return {"watch": digest, "expected": spec["watch"].get("sha")}
 
@@ -218,7 +221,12 @@ def _expand_rule(set_id: str) -> Callable[[dict, Context], ScheduleResult]:
                 f for f in facilities if ctx.states.get(f, "unknown") in ("open", "good", "fair")
             ]
         result = rules.expand(set_id, ctx.today, WINDOW_DAYS, facilities)
-        if doc.get("expected") and doc.get("watch") != doc["expected"]:
+        if doc.get("unchecked"):
+            result.warnings.append(
+                f"{set_id}: {spec['url']} could not be fetched, so the rules were not checked "
+                "against it. Re-save the page from a browser to verify."
+            )
+        elif doc.get("expected") and doc.get("watch") != doc["expected"]:
             result.warnings.append(
                 f"{set_id}: watched text on {spec['url']} changed (sha {doc['watch']}, "
                 f"rules.yaml expects {doc['expected']}). Check the page, update the slots "
@@ -301,6 +309,16 @@ SCHEDULE_SOURCES: tuple[ScheduleSource, ...] = (
         method="rule",
         read=_read_rule("ddo-arenas-rule"),
         expand=_expand_rule("ddo-arenas-rule"),
+    ),
+    ScheduleSource(
+        id="kirkland-arena-rule",
+        kind="rule",
+        page="kirkland-arena",
+        facility_ids=("kirkland-arena",),
+        method="rule",
+        read=_read_rule("kirkland-arena-rule"),
+        expand=_expand_rule("kirkland-arena-rule"),
+        page_optional=True,
     ),
     ScheduleSource(
         id="dorval-outdoor-rule",
