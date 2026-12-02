@@ -24,6 +24,26 @@ struct SettingsView: View {
                         .disabled(store.isRefreshing)
                 }
                 Section {
+                    let planned = store.plannedReminders()
+                    if planned.isEmpty {
+                        Text("No reminders yet. Tap a bell beside a session.")
+                            .foregroundStyle(PageInk.secondary)
+                    } else {
+                        ForEach(planned.prefix(8)) { r in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(r.title).font(.horizon(.subheadline, weight: .semibold))
+                                Text("\(Format.weekday(r.fireDate)) \(Format.clock(r.fireDate)) \(Format.ampm(r.fireDate)) · \(r.body)")
+                                    .font(.horizon(.caption)).foregroundStyle(PageInk.secondary)
+                            }
+                        }
+                        if planned.count > 8 { Text("and \(planned.count - 8) more").foregroundStyle(PageInk.secondary) }
+                    }
+                } header: {
+                    Text("Upcoming reminders")
+                } footer: {
+                    Text("\(store.rules.count) \(store.rules.count == 1 ? "rule" : "rules"). Reminders are rebuilt each time the feed refreshes; iOS keeps the nearest 64.")
+                }
+                Section {
                     Text("Shinny reads one feed built from the cities' own pages and PDFs. Times read from a PDF carry a PDF badge: check the original when it matters.")
                         .font(.horizon(.footnote))
                         .foregroundStyle(PageInk.secondary)

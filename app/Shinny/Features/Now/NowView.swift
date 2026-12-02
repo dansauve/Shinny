@@ -30,6 +30,11 @@ struct NowView: View {
                             HeroCard(session: hero, now: now)
                         }
                         .buttonStyle(PressDimStyle())
+                        .overlay(alignment: .bottomTrailing) {
+                            if !hero.isInProgress(at: now) {
+                                BellButton(session: hero).padding(.trailing, 28).padding(.bottom, 4)
+                            }
+                        }
                     } else if store.feed == nil {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 160)
                     } else {
@@ -63,10 +68,13 @@ struct NowView: View {
                     .padding(.top, 6)
             } else {
                 ForEach(rest) { session in
-                    NavigationLink(value: Route.rink(session.facilityId)) {
-                        SessionRow(session: session)
+                    HStack(spacing: 4) {
+                        NavigationLink(value: Route.rink(session.facilityId)) {
+                            SessionRow(session: session)
+                        }
+                        .buttonStyle(PressDimStyle())
+                        BellButton(session: session)
                     }
-                    .buttonStyle(PressDimStyle())
                     Rule(weight: Rule.hairline).padding(.leading, 68)
                 }
             }

@@ -54,10 +54,13 @@ struct ScheduleView: View {
                     ForEach(ScheduleLogic.grouped(sessions), id: \.part) { group in
                         ListSectionTitle(title: group.part.rawValue)
                         ForEach(group.sessions) { session in
-                            NavigationLink(value: Route.rink(session.facilityId)) {
-                                SessionRow(session: session, showsEnd: true)
+                            HStack(spacing: 4) {
+                                NavigationLink(value: Route.rink(session.facilityId)) {
+                                    SessionRow(session: session, showsEnd: true)
+                                }
+                                .buttonStyle(PressDimStyle())
+                                BellButton(session: session)
                             }
-                            .buttonStyle(PressDimStyle())
                             Rule(weight: Rule.hairline).padding(.leading, 68)
                         }
                     }

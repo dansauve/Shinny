@@ -303,6 +303,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShinnyInfo.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Shinny;
+				INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription = "Shinny adds the sessions you pick to your calendar. It never reads your calendar.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Dan Sauvé";
@@ -332,6 +333,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShinnyInfo.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Shinny;
+				INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription = "Shinny adds the sessions you pick to your calendar. It never reads your calendar.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Dan Sauvé";

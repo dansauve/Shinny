@@ -19,6 +19,14 @@ struct RinkDetailView: View {
         .shinnyPage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if let next = store.sessions(at: facilityId).first(where: { $0.end > store.now() }) {
+                ToolbarItem(placement: .primaryAction) {
+                    ShareLink(item: ShareText.make(next, facility: store.facility(facilityId))) {
+                        Image(systemName: "square.and.arrow.up").foregroundStyle(PageInk.primary)
+                    }
+                    .accessibilityLabel("Ask the family about \(next.title), \(Format.weekday(next.start)) \(Format.clock(next.start))")
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 let fav = store.isFavourite(facilityId)
                 Button {
@@ -145,6 +153,8 @@ struct RinkDetailView: View {
                         SessionRow(session: session, showsRink: false, showsEnd: true)
                         if session.isInProgress(at: now) {
                             NowPill(.now, label: Text("NOW"))
+                        } else {
+                            BellButton(session: session)
                         }
                     }
                     Rule(weight: Rule.hairline).padding(.leading, 68)

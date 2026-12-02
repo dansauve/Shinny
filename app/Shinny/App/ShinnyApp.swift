@@ -13,7 +13,12 @@ struct ShinnyApp: App {
                 .environment(store)
                 .horizonAccent(ShinnyTokens.accent)
                 .tint(ShinnyTokens.accent.foreground)
-                .task { await store.start() }
+                .task {
+                    store.onRemindersNeedRebuild = { [store] in
+                        Task { await AppEnvironment.reminders.rebuild(store) }
+                    }
+                    await store.start()
+                }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active { Task { await store.refreshIfDue() } }
                 }
@@ -29,6 +34,9 @@ struct ShinnyApp: App {
 /// Saturday morning with `-ShinnyDemo` (screenshots, compared with the mockup).
 enum AppEnvironment {
     static let demoNow = FeedDecoding.parseDate("2026-12-12T09:40:00-05:00")!
+
+    /// The one notification scheduler.
+    static let reminders = ReminderService()
 
     static var isDemo: Bool { ProcessInfo.processInfo.arguments.contains("-ShinnyDemo") }
     static var isOfflineTest: Bool { ProcessInfo.processInfo.arguments.contains("-ShinnyOffline") }
@@ -50,8 +58,16 @@ enum AppEnvironment {
             return FeedStore(client: nil, store: MemoryKeyValueStore(), feed: sampleFeed, now: { now })
         }
         let loader: HTTPLoader = isOfflineTest ? OfflineLoader() : URLSession.shared
-        return FeedStore(client: FeedClient(url: feedURL, loader: loader), store: UbiquitousKeyValueStore())
+        return FeedStore(client: FeedClient(url: feedURL, loader: loader), store: UbiquitousKeyValueStore(),
+                         localStore: UserDefaultsKeyValueStore())
     }
+}
+
+/// Reminder rules stay on this phone: notifications are per device.
+final class UserDefaultsKeyValueStore: KeyValueStore, @unchecked Sendable {
+    private let defaults = UserDefaults.standard
+    func stringArray(forKey key: String) -> [String]? { defaults.stringArray(forKey: key) }
+    func set(_ value: [String], forKey key: String) { defaults.set(value, forKey: key) }
 }
 
 /// Stands in for no network (`-ShinnyOffline`), to check the app runs from its cache.

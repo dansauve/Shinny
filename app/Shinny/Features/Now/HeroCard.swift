@@ -75,7 +75,7 @@ struct HeroCard: View {
                 Text(statusLine(status))
                     .lineLimit(2)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(PageInk.quiet)
+                if isNow { Image(systemName: "chevron.right").foregroundStyle(PageInk.quiet) }
             }
             .font(.horizon(.footnote))
             .foregroundStyle(PageInk.secondary)

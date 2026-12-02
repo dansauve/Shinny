@@ -12,6 +12,7 @@ public final class FeedStore {
     public private(set) var isRefreshing = false
     public private(set) var lastError: String?
     public private(set) var favourites: Favourites
+    public private(set) var rules: [ReminderRule]
 
     /// Now's single activity filter; nil is All.
     public var nowFilter: Activity?
@@ -21,17 +22,22 @@ public final class FeedStore {
     @ObservationIgnored public let now: @Sendable () -> Date
     @ObservationIgnored let client: FeedClient?
     @ObservationIgnored let store: KeyValueStore
+    @ObservationIgnored let reminderStore: ReminderStore
+    /// Called after the feed or the rules change, so the app can rebuild its notifications.
+    @ObservationIgnored public var onRemindersNeedRebuild: (@MainActor () -> Void)?
 
     /// How long the app waits before refreshing again when it comes back to the foreground.
     public static let foregroundRefreshAfter: TimeInterval = 10 * 60
 
-    public init(client: FeedClient?, store: KeyValueStore, feed: Feed? = nil,
+    public init(client: FeedClient?, store: KeyValueStore, localStore: KeyValueStore? = nil, feed: Feed? = nil,
                 now: @escaping @Sendable () -> Date = { Date() }) {
         self.client = client
         self.store = store
+        self.reminderStore = ReminderStore(store: localStore ?? store)
         self.feed = feed
         self.now = now
         self.favourites = Favourites.load(from: store)
+        self.rules = ReminderStore(store: localStore ?? store).rules()
     }
 
     // MARK: Loading
@@ -66,6 +72,13 @@ public final class FeedStore {
         feed = result.feed
         origin = result.origin
         checkedAt = result.checkedAt
+        onRemindersNeedRebuild?()
+    }
+
+    /// Replaces the feed (tests, and the demo's "after" feed).
+    public func replaceFeed(_ feed: Feed) {
+        self.feed = feed
+        onRemindersNeedRebuild?()
     }
 
     public var isOffline: Bool { origin == .cacheOffline }
@@ -155,4 +168,41 @@ public final class FeedStore {
 
     /// Picks up stars changed on another device.
     public func reloadFavourites() { favourites = Favourites.load(from: store) }
+
+    // MARK: Reminders
+
+    public func rule(for session: Session) -> ReminderRule? {
+        rules.first { $0.covers(session) && $0.isWeekly == false } ?? rules.first { $0.covers(session) }
+    }
+
+    public func isReminded(_ session: Session) -> Bool { rules.contains { $0.covers(session) } }
+
+    /// Sets the reminder for `session`: weekly on its slot, or for this session alone. Replaces
+    /// any rule already covering it.
+    public func setReminder(for session: Session, lead: LeadTime, weekly: Bool, notifyIfCancelled: Bool) {
+        rules.removeAll { $0.covers(session) }
+        let kind: ReminderRule.Kind = weekly ? .weekly(WeeklySlot(session)) : .once(SessionRef(session))
+        rules.append(ReminderRule(kind: kind, lead: lead, notifyIfCancelled: notifyIfCancelled))
+        reminderStore.save(rules: rules)
+        onRemindersNeedRebuild?()
+    }
+
+    public func removeReminder(for session: Session) {
+        rules.removeAll { $0.covers(session) }
+        reminderStore.save(rules: rules)
+        onRemindersNeedRebuild?()
+    }
+
+    /// What should be pending now, nearest first, at most 64.
+    public func plannedReminders() -> [PlannedReminder] {
+        ReminderPlanner.plan(rules: rules, sessions: feed?.sessions ?? [], facilities: facilities, now: now())
+    }
+
+    /// Reminded sessions that vanished since the last rebuild; records this rebuild's plan.
+    public func takeCancellationsAndRecord(_ planned: [PlannedReminder]) -> [Cancellation] {
+        let previous = reminderStore.planned()
+        let gone = feed.map { ReminderPlanner.cancellations(previous: previous, sessions: $0.sessions, facilities: $0.facilities, now: now()) } ?? []
+        reminderStore.save(planned: planned)
+        return gone
+    }
 }
