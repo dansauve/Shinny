@@ -31,7 +31,7 @@ class Catalogue:
         return [e.facility for e in self.entries]
 
     def by_match(self, matcher: str) -> dict[str, str]:
-        """Parser key -> facility id, for one matcher (dorval, ddo, pointe-claire, montreal)."""
+        """Parser key -> facility id for one matcher (dorval, ddo, pointe-claire, montreal...)."""
         return {e.match[matcher]: e.facility.id for e in self.entries if matcher in e.match}
 
     def ids(self) -> set[str]:

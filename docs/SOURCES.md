@@ -16,9 +16,12 @@ General rules for every source:
 | `dorval-conditions` | `dorval-conditions` | 6 ice cards, keyed by `aria-controls` |
 | `ddo-outdoor-status` | `ddo-outdoor-en` | 14 parks |
 | `pointe-claire-outdoor-status` | `pointe-claire-outdoor` | 10 parks (`unknown` until the city publishes a table) |
+| `kirkland-outdoor-status` | `kirkland-outdoor` (JSON) | 5 parks, keyed by the JSON `id` (section 13) |
 | `montreal-pfdrox-status` | 6 `montreal-lieu-*` pages | 6 Pierrefonds-Roxboro parks |
 
-DDO and Montreal parks are **one facility per park**, not per rink. `state` is the best state among the park's ice rows (good > open > fair > poor > closed > unknown) and `rawLabel` keeps the detail, e.g. `Hockey rink: Closed · Public skating: Good`. `cityUpdatedAt` is the latest stamp among those rows. DDO skiing and toboggan rows are ignored.
+Beaconsfield's 6 outdoor rinks are in the catalogue with no status source (section 6).
+
+DDO, Kirkland and Montreal parks are **one facility per park**, not per rink. `state` is the best state among the park's ice rows (good > open > fair > poor > closed > unknown) and `rawLabel` keeps the detail, e.g. `Hockey rink: Closed · Public skating: Good`. `cityUpdatedAt` is the latest stamp among those rows. DDO skiing and toboggan rows are ignored.
 
 A source is accepted only if every catalogued facility for it gets exactly one status. A page that loses a rink fails validation and the source goes stale instead of publishing a partial list. New rinks the catalogue doesn't know produce a warning in `build-log.json`; add them to `feed/config/facilities.yaml`.
 
@@ -46,6 +49,7 @@ Fetched from a cloud container (not a home connection) with `User-Agent: ShinnyF
 |---|---|
 | Dorval, Beaconsfield, Pointe-Claire, DDO (city + Soluqual), montreal.ca | 200 |
 | Kirkland (`ville.kirkland.qc.ca`) | **403 Cloudflare challenge** (`cf-mitigated: challenge`). Expect the same on GitHub runners. |
+| Kirkland outdoor status JSON (`/rinks-page/api/v1/rinks/`), Dec 2 | **200 JSON** from a cloud fetch tool (not the ShinnyFeed User-Agent), while the outdoor rinks HTML page got 403 in the same run. Not yet confirmed on a GitHub runner. |
 
 GitHub runners themselves are checked with `snapshot.yml` (see the end of this file).
 
@@ -219,7 +223,22 @@ Golden arena week Dec 7 to 13 (from the fixture):
 
 ## 6. Beaconsfield: outdoor rinks
 
-`https://www.beaconsfield.ca/en/outdoor-rinks-and-ski-trails` · fixture `beaconsfield-outdoor/page.html`. Lists no rinks and no status. App shows "No live status, check in person".
+`https://www.beaconsfield.ca/en/outdoor-rinks-and-ski-trails` · fixture `beaconsfield-outdoor/page.html`. General conditions only (ice needs three days below -10°C, rinks lit on demand, may close without notice). It names no rinks and publishes no status, so the app shows "No live status, check in person".
+
+The rinks are listed elsewhere on the city site (checked Dec 2, 2026):
+- **Parks page** `https://www.beaconsfield.ca/en/culture-and-leisure/facilities-and-parks/parks-and-green-spaces`: one card per park with "Facilities and activities". Six list "Skating rink with boards".
+- **Interactive map data** `https://www.beaconsfield.ca/api/v1/pois` (JSON, 78 points): the same six parks, and only those, carry the category `patinoire`, each with a `position`. Catalogue coordinates come from here (the park's pin, not the rink).
+
+| Facility id | Park | Address | Map pin |
+|---|---|---|---|
+| `beaconsfield-beacon-hill-park` | Beacon Hill | 100 Harwood Gate | 45.4391, -73.8428 |
+| `beaconsfield-heights-park` | Beaconsfield Heights | 225 Evergreen | 45.4353, -73.8616 |
+| `beaconsfield-briarwood-park` | Briarwood | 50 Willowbrook Avenue | 45.4323, -73.8386 |
+| `beaconsfield-christmas-park` | Christmas | 422 Beaconsfield Blvd. | 45.4194, -73.8767 |
+| `beaconsfield-drummond-park` | Drummond | 78 allée Sussex | 45.4300, -73.8576 |
+| `beaconsfield-windermere-park` | Windermere | 303 Sherbrooke Street | 45.4365, -73.8730 |
+
+These are catalogue entries only, with no feed source. If the city adds or drops a rink, update `feed/config/facilities.yaml` by hand (look for `patinoire` in `pois`). Windermere Park has a redesign in consultation (Oct 2026); recheck its rink next season.
 
 ---
 
@@ -298,7 +317,7 @@ Parser plan for M1: look for a table with Location | Facility | Status (the 2023
 
 `https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena` · fixture `feed/fixtures/2026-12-02/kirkland-arena/page.html` (saved from Safari by Dan)
 
-**Blocked from datacenter IPs.** Cloudflare answers 403 with `cf-mitigated: challenge` to plain HTTP clients, GitHub's runners included. We don't try to get past it.
+**Blocked from datacenter IPs.** Cloudflare answers 403 with `cf-mitigated: challenge` to plain HTTP clients, GitHub's runners included. We don't try to get past it. (The outdoor rink status JSON on the same host is not blocked: section 13.)
 
 Confirmed from the saved page: plain text, no PDF, no table of sessions. Each activity has a Fall and a Winter session with weekdays, times and dated exceptions, plus a "Special Schedule for School Holidays":
 
@@ -336,6 +355,40 @@ Only `badge-danger` (Fermé) appears in Dec 1 fixtures. Expect other badge class
 That's 6 requests per run (polite enough at the status cadence, but consider every 40 to 60 minutes). L'Île-Bizard (`IBZSGV`) park slugs are not known yet: find them from the L'Île-Bizard borough's skating article in M1, or leave L'Île-Bizard out of v1.
 
 Sportplexe Pierrefonds sessions: `https://montreal.ca/articles/patinage-libre-interieur-et-exterieur-pierrefonds-roxboro-11257` · fixture `montreal-sportplexe-pierrefonds/page.html`. Plain `table` elements with headers `Activité | Dates | Horaire | Tarification` under "Horaire régulier pour la glace 1" and "... glace 4", plus "Événements thématiques animés" (`Événement | Date | Horaire`). Text is French with date ranges like "Du 5 septembre au 27 décembre (sauf 24 et 25 décembre)" and times "Samedi : 19 h 30 à 21 h 15". Rule-like; parse in M2 if wanted.
+
+## 13. Kirkland: outdoor rinks (status)
+
+Page people see: `https://www.ville.kirkland.qc.ca/culture-and-recreation/winter-activities/outdoor-skating-rinks` (rinks open 8:00 to 22:45 daily, park chalet hours, a note on the refrigerated rink at Holleuffer Park). The status table on it is an iframe, `/rinks-page/?lang=en` (`?lang=fr` for French), whose script reloads a JSON file every minute.
+
+The feed reads that JSON: `https://www.ville.kirkland.qc.ca/rinks-page/api/v1/rinks/` · registry id `kirkland-outdoor` (kind `json`, saved as `page.json`) · fixture `feed/fixtures/2026-12-02/kirkland-outdoor/page.json` · parser `sources/kirkland.py` · feed source `kirkland-outdoor-status`.
+
+- **Access.** Unlike the city's HTML pages, the JSON answered 200 from a datacenter on Dec 2 (see the access table). Confirm once on a GitHub runner with `snapshot.yml`. If it is blocked there too, the source simply goes stale and the app greys the 5 rinks out after 24 hours.
+- robots.txt allows `/rinks-page/`. Response headers: `content-type: application/json`, `cache-control: public, max-age=0, s-maxage=300`, no ETag or Last-Modified.
+
+```json
+{"lastUpdated": "2026-12-02T18:10:27.067Z",
+ "locations": [{"id": "holleuffer", "name": "Holleuffer", "boards": "open", "boardsIce": "good",
+                "small": "n/a", "smallIce": "unknown"}, ...]}
+```
+
+- `boards` and `small` (rink with boards, small rink): `open`, `closed` or `n/a` (the park has no such rink). `boardsIce` and `smallIce`: `good`, `fair`, `poor` or `unknown`.
+- The widget shows ice quality only on an open rink, and closed rinks still carry `good`. The parser does the same: open with a quality → `good` / `fair` / `poor`, open without one → `open`, closed → `closed`, any other value → `unknown` plus a warning. The park's state is the best of its rinks. `rawLabel` e.g. `Rink with boards: Open, good ice · Small rink: Closed`.
+- `lastUpdated` (UTC, one stamp for all parks) → `cityUpdatedAt` in Toronto time.
+- Parks are matched by `id` (`héritage` keeps its accent). An unknown `id` is a warning and fails validation (missing park), so the source keeps its last good data until `facilities.yaml` is updated.
+
+Golden data, Dec 2, 2026 (city stamp 13:10 Toronto):
+
+| Park | Rink with boards | Small rink | Feed state |
+|---|---|---|---|
+| Canvin | closed | closed | closed |
+| Ecclestone | closed | closed | closed |
+| Kirkland | closed | closed | closed |
+| Holleuffer (refrigerated) | open, good ice | n/a | good |
+| Héritage | closed | closed | closed |
+
+Addresses come from the city's park directory PDF (`/client_file/upload/document/Parcs/V2-INVENTAIRE_PARCS_ANG-juin2021.pdf`). Coordinates are the park outlines' centres on OpenStreetMap (most of the rinks themselves aren't mapped there).
+
+Not read yet: the refrigerated rink's "detailed schedule" (hockey, ringette and public skating slots), linked from the page as `client_file/upload/2026VF_(3).pdf` next to an image `horaire_patinoire_2026.png`. A possible sessions source for Holleuffer.
 
 ---
 

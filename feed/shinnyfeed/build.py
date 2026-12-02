@@ -1,7 +1,8 @@
 """Build feed.json: fetch, parse, validate, keep last good data, write.
 
     uv run python -m shinnyfeed.build --out public/v1/feed.json
-    uv run python -m shinnyfeed.build --offline fixtures/2026-12-01 --today 2026-12-01
+    uv run python -m shinnyfeed.build --today 2026-12-01 \
+        --offline fixtures/2026-12-01 fixtures/2026-12-02
 
 A source that fails (fetch, parse or validation) never breaks the feed: it is published
 with `ok: false`, its last good records come back with `stale: true`, and the rest of the
@@ -48,21 +49,24 @@ class NotModified(Exception):
 
 
 class OfflinePages:
-    """Pages from a fixtures folder, via its manifest."""
+    """Pages from one or more fixtures folders, via their manifests.
 
-    def __init__(self, folder: Path):
-        self.folder = folder
-        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
-        self.files = {
-            e["source_id"]: folder / e["file"]
-            for e in manifest["entries"]
-            if e.get("file") and e["file"].endswith("page.html")
-        }
-        self.pdfs = {
-            (e["source_id"], e["pdf_rule"]): (folder / e["file"], e["url"])
-            for e in manifest["entries"]
-            if e.get("file") and e.get("pdf_rule")
-        }
+    A later folder's entries replace an earlier one's, so a partial snapshot
+    (`snapshot.py --only ...`) can sit on top of a full one.
+    """
+
+    def __init__(self, *folders: Path):
+        self.files: dict[str, Path] = {}
+        self.pdfs: dict[tuple[str, str], tuple[Path, str]] = {}
+        for folder in folders:
+            manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+            for e in manifest["entries"]:
+                if not e.get("file"):
+                    continue
+                if e["file"].endswith(("page.html", "page.json")):
+                    self.files[e["source_id"]] = folder / e["file"]
+                elif e.get("pdf_rule"):
+                    self.pdfs[(e["source_id"], e["pdf_rule"])] = (folder / e["file"], e["url"])
 
     def page(self, page_id: str) -> tuple[str, str]:
         path = self.files.get(page_id)
@@ -314,7 +318,12 @@ def github_output(key: str, value: str) -> None:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("--out", type=Path, default=FEED_DIR / "public" / "v1" / "feed.json")
-    p.add_argument("--offline", type=Path, help="fixtures/<date> folder; no network")
+    p.add_argument(
+        "--offline",
+        type=Path,
+        nargs="+",
+        help="fixtures/<date> folder(s); no network. Later folders replace earlier pages",
+    )
     p.add_argument("--today", type=date.fromisoformat, help="freeze the date (Toronto)")
     p.add_argument("--now", type=datetime.fromisoformat, help="freeze the clock (ISO, with offset)")
     p.add_argument("--state", type=Path, default=FEED_DIR / "state" / "last_good.json")
@@ -338,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
     catalogue = load()
     state = load_state(args.state)
     if args.offline:
-        loader = OfflinePages(args.offline)
+        loader = OfflinePages(*args.offline)
         feed, new_state, runs = build(catalogue, loader, now, today, state, force_schedules=True)
     else:
         with make_client() as client, tempfile.TemporaryDirectory() as tmp:

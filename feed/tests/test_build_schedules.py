@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
-from conftest import DEC1
+from conftest import DEC1, DEC2
 
 from shinnyfeed import build as b
 from shinnyfeed.pdf import llm
@@ -20,7 +20,8 @@ NOW = datetime(2026, 12, 1, 17, 0, tzinfo=UTC)
 
 def run(catalogue, folder=DEC1, state=None, now=NOW, today=date(2026, 12, 1), force=True):
     state = state or {"version": 1, "sources": {}}
-    return b.build(catalogue, b.OfflinePages(folder), now, today, state, force_schedules=force)
+    loader = b.OfflinePages(folder, DEC2)
+    return b.build(catalogue, loader, now, today, state, force_schedules=force)
 
 
 def source(feed, sid):

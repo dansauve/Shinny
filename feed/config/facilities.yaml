@@ -4,7 +4,8 @@
 #         copying the coordinates. Every approx entry should be checked before the map milestone (M5).
 # match:  how status parsers find this facility on its source page. Not published.
 #         dorval: the card header's aria-controls; ddo: the English park name on the Soluqual page;
-#         pointe-claire: park name in the status table (normalized); montreal: the /lieux/ slug.
+#         pointe-claire: park name in the status table (normalized); montreal: the /lieux/ slug;
+#         kirkland: the location `id` in the rinks JSON.
 
 defaults:
   links: {rules: []}
@@ -94,6 +95,15 @@ facilities:
     links:
       cityPage: https://www.beaconsfield.ca/en/culture-and-leisure/leisure-and-community-life/public-activities-schedule
       rules: []
+  # Outdoor rinks: the parks with "Skating rink with boards" on the city's parks page. No live
+  # status is published anywhere, so the app shows "No live status, check in person".
+  # coords: the city's interactive-map pins (/api/v1/pois, category "patinoire"), i.e. the park.
+  - {id: beaconsfield-beacon-hill-park, name: Beacon Hill Park, city: beaconsfield, kind: outdoor, address: "100 Harwood Gate, Beaconsfield", lat: 45.4391, lng: -73.8428, coords: approx, links: &bf-outdoor {cityPage: "https://www.beaconsfield.ca/en/culture-and-leisure/facilities-and-parks/outdoor-rinks-and-cross-country-ski-trails", rules: []}}
+  - {id: beaconsfield-heights-park, name: Beaconsfield Heights Park, city: beaconsfield, kind: outdoor, address: "225 Evergreen, Beaconsfield", lat: 45.4353, lng: -73.8616, coords: approx, links: *bf-outdoor}
+  - {id: beaconsfield-briarwood-park, name: Briarwood Park, city: beaconsfield, kind: outdoor, address: "50 Willowbrook Avenue, Beaconsfield", lat: 45.4323, lng: -73.8386, coords: approx, links: *bf-outdoor}
+  - {id: beaconsfield-christmas-park, name: Christmas Park, city: beaconsfield, kind: outdoor, address: "422 Beaconsfield Boulevard, Beaconsfield", lat: 45.4194, lng: -73.8767, coords: approx, links: *bf-outdoor}
+  - {id: beaconsfield-drummond-park, name: Drummond Park, city: beaconsfield, kind: outdoor, address: "78 allée Sussex, Beaconsfield", lat: 45.4300, lng: -73.8576, coords: approx, links: *bf-outdoor}
+  - {id: beaconsfield-windermere-park, name: Windermere Park, city: beaconsfield, kind: outdoor, address: "303 Sherbrooke Street, Beaconsfield", lat: 45.4365, lng: -73.8730, coords: approx, links: *bf-outdoor}
 
   # ---------- Kirkland ----------
   - id: kirkland-arena
@@ -107,6 +117,14 @@ facilities:
     links:
       cityPage: https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena
       rules: []
+  # Outdoor rinks: one facility per park in the city's status JSON (a rink with boards and a
+  # small rink each; Holleuffer is refrigerated and has no small rink). Addresses from the
+  # city's park directory PDF (June 2021). coords: the park's centre on OpenStreetMap.
+  - {id: kirkland-canvin-park, name: Canvin Park, city: kirkland, kind: outdoor, address: "1 de Surrey Street, Kirkland", lat: 45.4471, lng: -73.8374, coords: approx, match: {kirkland: canvin}, links: &kirkland-outdoor {cityPage: "https://www.ville.kirkland.qc.ca/culture-and-recreation/winter-activities/outdoor-skating-rinks", rules: []}}
+  - {id: kirkland-ecclestone-park, name: Ecclestone Park, city: kirkland, kind: outdoor, address: "130 Argyle Street, Kirkland", lat: 45.4631, lng: -73.8563, coords: approx, match: {kirkland: ecclestone}, links: *kirkland-outdoor}
+  - {id: kirkland-park, name: Kirkland Park, city: kirkland, kind: outdoor, address: "81 Park Ridge Street, Kirkland", lat: 45.4441, lng: -73.8605, coords: approx, match: {kirkland: kirkland}, links: *kirkland-outdoor}
+  - {id: kirkland-holleuffer-park, name: Holleuffer Park Refrigerated Rink, city: kirkland, kind: outdoor, address: "75 Charlevoix Street, Kirkland", lat: 45.4506, lng: -73.8795, coords: approx, match: {kirkland: holleuffer}, links: *kirkland-outdoor}
+  - {id: kirkland-heritage-park, name: Héritage Park, city: kirkland, kind: outdoor, address: "Lantier Road, Kirkland", lat: 45.4413, lng: -73.8988, coords: approx, match: {kirkland: héritage}, links: *kirkland-outdoor}
 
   # ---------- Pointe-Claire ----------
   - id: bob-birnie-arena

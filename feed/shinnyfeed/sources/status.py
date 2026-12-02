@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from shinnyfeed.sources import ddo, dorval, montreal, pointe_claire
+from shinnyfeed.sources import ddo, dorval, kirkland, montreal, pointe_claire
 from shinnyfeed.sources.base import LogicalSource
 from shinnyfeed.sources.registry import MONTREAL_PFDROX_PARKS, by_id
 
@@ -30,6 +30,15 @@ STATUS_SOURCES: tuple[LogicalSource, ...] = (
         pages=("pointe-claire-outdoor",),
         matcher="pointe-claire",
         parse=pointe_claire.parse,
+    ),
+    LogicalSource(
+        # Reads the JSON behind the city's widget; `url` is the page people see.
+        id="kirkland-outdoor-status",
+        kind="html-status",
+        url="https://www.ville.kirkland.qc.ca/culture-and-recreation/winter-activities/outdoor-skating-rinks",
+        pages=("kirkland-outdoor",),
+        matcher="kirkland",
+        parse=kirkland.parse,
     ),
     LogicalSource(
         id="montreal-pfdrox-status",

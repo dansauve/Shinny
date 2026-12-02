@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Literal
 
-Kind = Literal["html", "pdf-parent"]
+Kind = Literal["html", "json", "pdf-parent"]  # json: saved as page.json instead of page.html
 
 
 @dataclass(frozen=True)
@@ -87,6 +87,14 @@ SOURCES: tuple[Source, ...] = (
         kind="pdf-parent",
         purpose="Arena sessions. Behind a Cloudflare challenge from datacenter IPs.",
         pdf_links=(PdfLink("schedule", _rx(r"schedule|horaire")),),
+    ),
+    Source(
+        id="kirkland-outdoor",
+        city="kirkland",
+        url="https://www.ville.kirkland.qc.ca/rinks-page/api/v1/rinks/",
+        kind="json",
+        purpose="Outdoor rink status: the JSON behind the city's status widget. Unlike the "
+        "HTML pages, it answers from datacenter IPs.",
     ),
     Source(
         id="pointe-claire-bob-birnie",

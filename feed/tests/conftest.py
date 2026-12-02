@@ -8,6 +8,7 @@ from shinnyfeed.sources.base import Context
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 DEC1 = FIXTURES / "2026-12-01"
+DEC2 = FIXTURES / "2026-12-02"  # Kirkland only: outdoor status JSON, arena page saved from Safari
 OBSERVED = "2026-12-01T17:00:00Z"
 
 

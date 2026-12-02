@@ -21,7 +21,7 @@ config/
   taxonomy.yaml     EN + FR label patterns
   family.yaml       family favourites (facility ids)
 schema/feed.v1.schema.json
-fixtures/<date>/    raw HTML/PDF snapshots used by tests
+fixtures/<date>/    raw HTML/JSON/PDF snapshots used by tests
 state/last_good.json  last successful output per source (committed by the Action)
 scripts/snapshot.py
 tests/
@@ -30,7 +30,7 @@ public/v1/feed.json   build output (not committed; deployed to Pages)
 
 ## Commands
 - `uv run python -m shinnyfeed.build --out public/v1/feed.json` builds the feed (network).
-- `uv run python -m shinnyfeed.build --offline fixtures/<date> --today 2026-12-01` builds from fixtures (no network, frozen date).
+- `uv run python -m shinnyfeed.build --offline fixtures/2026-12-01 fixtures/2026-12-02 --today 2026-12-01` builds from fixtures (no network, frozen date). Later folders replace earlier pages; `2026-12-02` only adds Kirkland's outdoor JSON.
 - `uv run pytest` runs all tests. `uv run ruff check . && uv run ruff format .` before committing.
 - `uv run python scripts/snapshot.py` saves fresh fixtures (network).
 - `uv run python scripts/show_sessions.py public/v1/feed.json` prints a built feed as a per-day table.

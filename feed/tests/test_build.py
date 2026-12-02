@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import httpx
 import pytest
-from conftest import DEC1
+from conftest import DEC1, DEC2
 
 from shinnyfeed import build as b
 from shinnyfeed.http import Fetcher
@@ -17,8 +17,12 @@ TODAY = date(2026, 12, 1)
 
 
 def offline_build(catalogue, folder, state, now=NOW, schedules=False):
-    """Status-only by default; schedule sources have their own tests (test_build_schedules.py)."""
-    return b.build(catalogue, b.OfflinePages(folder), now, TODAY, state, schedules=schedules)
+    """Status-only by default; schedule sources have their own tests (test_build_schedules.py).
+
+    DEC2 (Kirkland's outdoor JSON, captured a day later) sits on top of the Dec 1 folder.
+    """
+    loader = b.OfflinePages(folder, DEC2)
+    return b.build(catalogue, loader, now, TODAY, state, schedules=schedules)
 
 
 def by_source(feed, source_id):
@@ -36,6 +40,7 @@ def test_offline_build_from_fixtures_validates(catalogue):
         "dorval-conditions",
         "ddo-outdoor-status",
         "pointe-claire-outdoor-status",
+        "kirkland-outdoor-status",
         "montreal-pfdrox-status",
         "beaconsfield-weekly-html",
         "beaconsfield-next-week-pdf",
@@ -48,7 +53,11 @@ def test_offline_build_from_fixtures_validates(catalogue):
         "dorval-outdoor-rule",
     ]
     assert len(feed["sessions"]) == 163 and len(feed["notices"]) == 4
-    assert len(feed["status"]) == 6 + 14 + 10 + 6
+    assert len(feed["status"]) == 6 + 14 + 10 + 5 + 6
+    # Beaconsfield's outdoor rinks are catalogued (on the map) but no source reports on them
+    beaconsfield = {f["id"] for f in feed["facilities"] if f["city"] == "beaconsfield"}
+    assert len(beaconsfield) == 7
+    assert not beaconsfield & {s["facilityId"] for s in feed["status"]}
     assert feed["generatedAt"] == "2026-12-01T17:00:00Z"
     assert feed["family"]["favourites"] == [
         "dorval-covered-rink",
@@ -127,7 +136,8 @@ def fixture_handler(etags: dict[str, str] | None = None, not_modified: bool = Fa
         page_id = by_url[str(request.url)]
         if not_modified and request.headers.get("if-none-match") == f'"{page_id}"':
             return httpx.Response(304)
-        body = (DEC1 / page_id / "page.html").read_bytes()
+        files = (DEC1 / page_id / "page.html", DEC2 / page_id / "page.json")
+        body = next(f for f in files if f.exists()).read_bytes()
         return httpx.Response(200, content=body, headers={"etag": f'"{page_id}"'})
 
     return handler
@@ -206,6 +216,7 @@ def test_main_offline_writes_feed_and_log(tmp_path, monkeypatch):
     args = [
         "--offline",
         str(DEC1),
+        str(DEC2),
         "--today",
         "2026-12-01",
         "--out",
@@ -217,7 +228,7 @@ def test_main_offline_writes_feed_and_log(tmp_path, monkeypatch):
     feed = json.loads(out.read_text())
     check_feed(feed)
     log = json.loads((out.parent / "build-log.json").read_text())
-    assert [s["ok"] for s in log["sources"]] == [True] * 13
+    assert [s["ok"] for s in log["sources"]] == [True] * 14
     assert state.exists()
 
 

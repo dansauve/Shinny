@@ -70,7 +70,7 @@ def snapshot_source(fetcher: Fetcher, source: Source, root: Path) -> list[dict]:
         return [record(source.id, source.url, None, None, root, error=repr(exc))]
 
     ok = resp.status_code == 200
-    path = folder / "page.html"
+    path = folder / ("page.json" if source.kind == "json" else "page.html")
     if ok:  # error pages (404s, Cloudflare challenges) are recorded, not saved
         write_atomic(path, resp.content)
     entries.append(

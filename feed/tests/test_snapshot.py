@@ -11,6 +11,7 @@ from shinnyfeed.sources.registry import SOURCES, by_id
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 DEC1 = FIXTURES / "2026-12-01"
+DEC2 = FIXTURES / "2026-12-02"
 
 
 def test_registry_ids_unique_and_https():
@@ -70,11 +71,25 @@ def test_dorval_rules_links_are_link_only():
     assert not any(link.download for link in rules)
 
 
-def test_manifest_covers_every_source():
-    manifest = json.loads((DEC1 / "manifest.json").read_text())
-    seen = {e["source_id"] for e in manifest["entries"]}
-    assert seen == {s.id for s in SOURCES}
-    for entry in manifest["entries"]:
+@pytest.mark.parametrize("folder", [DEC1, DEC2])
+def test_manifest_files_exist(folder):
+    for entry in json.loads((folder / "manifest.json").read_text())["entries"]:
         if "file" in entry:
-            assert (DEC1 / entry["file"]).is_file(), entry["file"]
+            assert (folder / entry["file"]).is_file(), entry["file"]
             assert entry["status"] == 200
+
+
+def test_manifests_cover_every_source():
+    """Dec 1 is the full snapshot; Dec 2 adds the Kirkland outdoor JSON found that day."""
+    seen = {
+        e["source_id"]
+        for folder in (DEC1, DEC2)
+        for e in json.loads((folder / "manifest.json").read_text())["entries"]
+    }
+    assert seen == {s.id for s in SOURCES}
+
+
+def test_json_source_saved_as_page_json():
+    (entry,) = json.loads((DEC2 / "manifest.json").read_text())["entries"]
+    assert entry["file"] == "kirkland-outdoor/page.json"
+    assert entry["content_type"] == "application/json"

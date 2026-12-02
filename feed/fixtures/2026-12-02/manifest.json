@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-02",
+  "user_agent": "ShinnyFeed/1.0 (+https://github.com/dansauve/Shinny)",
+  "runner": "local",
+  "entries": [
+    {
+      "source_id": "kirkland-outdoor",
+      "url": "https://www.ville.kirkland.qc.ca/rinks-page/api/v1/rinks/",
+      "final_url": "https://www.ville.kirkland.qc.ca/rinks-page/api/v1/rinks/",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 600,
+      "sha256": "6ceb5fbcdd1fe952bc5e6f20c6ba3e287024e5bf7f0afd366e7ad49eb8d958db",
+      "etag": null,
+      "last_modified": null,
+      "file": "kirkland-outdoor/page.json",
+      "fetched_at": "2026-12-02T18:13:49+00:00"
+    }
+  ]
+}
