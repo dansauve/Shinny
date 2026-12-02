@@ -4,7 +4,8 @@ import SwiftUI
 
 struct ScheduleView: View {
     @Environment(FeedStore.self) private var store
-    @State private var pickedDay: String = ""
+    /// The day picked; nil is today, so the page follows the clock past midnight.
+    @State private var pickedDay: Day?
 
     var body: some View {
         TimelineView(.everyMinute) { _ in
@@ -16,8 +17,8 @@ struct ScheduleView: View {
     }
 
     private func content(now: Date) -> some View {
-        let days = ScheduleLogic.days(from: now)
-        let day = days.first { $0.description == pickedDay } ?? days[0]
+        let today = Day(now)
+        let day = pickedDay ?? today
         let sessions = store.scheduleSessions(on: day)
         let rinks = Set(sessions.map(\.facilityId)).count
         return ScrollView {
@@ -28,8 +29,7 @@ struct ScheduleView: View {
                     .foregroundStyle(PageInk.secondary)
                     .padding(.horizontal, ShinnyTokens.margin)
 
-                DayStrip(days.map { strip($0, today: days[0]) },
-                         picked: Binding(get: { day.description }, set: { pickedDay = $0 }))
+                weeks(day: day, today: today)
                     .padding(.horizontal, ShinnyTokens.margin)
                     .padding(.top, 12)
 
@@ -38,7 +38,7 @@ struct ScheduleView: View {
                 }, picked: activitiesBinding, selection: .multi, label: Text("Activities to show"), inset: ShinnyTokens.margin)
                     .padding(.top, 8)
 
-                NoticeBanner(notices: store.notices(from: days[0], to: days[0].adding(days: 13)))
+                NoticeBanner(notices: store.notices(from: today, to: today.adding(days: 13)))
                     .padding(.horizontal, ShinnyTokens.margin)
                     .padding(.top, 8)
 
@@ -46,9 +46,7 @@ struct ScheduleView: View {
                     if store.feed == nil {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 120)
                     } else if sessions.isEmpty {
-                        EmptyLine(text: store.scheduleActivities.isEmpty
-                                  ? "Pick an activity to see its sessions."
-                                  : "Nothing matches that day. Try another activity?")
+                        EmptyLine(text: emptyText(day: day, today: today))
                             .padding(.top, 16)
                     }
                     ForEach(ScheduleLogic.grouped(sessions), id: \.part) { group in
@@ -71,14 +69,44 @@ struct ScheduleView: View {
         }
     }
 
-    private func strip(_ day: Day, today: Day) -> DayStripDay {
-        let date = day.start
-        return DayStripDay(
-            id: day.description,
-            weekday: Format.weekday(date).uppercased(),
-            number: "\(day.day)",
-            spoken: Format.longDay(date),
-            isToday: day == today)
+    /// Horizon's weeks, one at a time, under the day's name and ‹ ○ ›. Stepping past the week's
+    /// edge turns it.
+    private func weeks(day: Day, today: Day) -> some View {
+        DayWeeks(
+            selected: day.start, today: today.start, calendar: Toronto.calendar, weeks: 1,
+            label: Text("Days"),
+            dayLabel: { date, isToday in
+                Text(isToday ? "Today, \(Format.longDay(date))" : Format.longDay(date))
+            },
+            pick: { pick(Day($0), today: today) }
+        ) {
+            DayListHeader(
+                name: Text(Format.dayName(day, today: today)),
+                date: Text(Format.headerDate(day, isToday: day == today)),
+                isToday: day == today,
+                line: { name, date in Text("\(name) · \(date)") }
+            ) {
+                DayStepper(
+                    isToday: day == today,
+                    previousLabel: Text("Previous day"), todayLabel: Text("Today"), nextLabel: Text("Next day"),
+                    previous: { pick(day.adding(days: -1), today: today) },
+                    today: { pickedDay = nil },
+                    next: { pick(day.adding(days: 1), today: today) })
+            }
+        }
+    }
+
+    private func pick(_ day: Day, today: Day) {
+        pickedDay = day == today ? nil : day
+    }
+
+    private func emptyText(day: Day, today: Day) -> String {
+        if store.scheduleActivities.isEmpty { return "Pick an activity to see its sessions." }
+        if day < today { return "That day has passed." }
+        if let last = ScheduleLogic.lastDay(store.feed?.sessions ?? []), day > last {
+            return "The city hasn't posted that far ahead."
+        }
+        return "Nothing matches that day. Try another activity?"
     }
 
     private var activitiesBinding: Binding<Set<Activity>> {

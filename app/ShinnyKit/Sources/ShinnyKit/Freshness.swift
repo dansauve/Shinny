@@ -138,6 +138,27 @@ public enum Format {
         date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day().locale(locale).timeZone(Toronto.timeZone))
     }
 
+    /// A day's name beside today: "Today", "Tomorrow", "Yesterday", "In 3 days", "4 days ago".
+    public static func dayName(_ day: Day, today: Day) -> String {
+        let offset = Toronto.calendar.dateComponents([.day], from: today.start, to: day.start).day ?? 0
+        switch offset {
+        case 0: return "Today"
+        case 1: return "Tomorrow"
+        case -1: return "Yesterday"
+        case 2...: return "In \(offset) days"
+        default: return "\(-offset) days ago"
+        }
+    }
+
+    /// The date beside a day's name: in full on today ("Saturday, December 12"), short on
+    /// another day ("Tue, Dec 15").
+    public static func headerDate(_ day: Day, isToday: Bool) -> String {
+        let style: Date.FormatStyle = isToday
+            ? .dateTime.weekday(.wide).month(.wide).day()
+            : .dateTime.weekday(.abbreviated).month(.abbreviated).day()
+        return day.start.formatted(style.locale(locale).timeZone(Toronto.timeZone))
+    }
+
     static let locale = Locale(identifier: "en_CA")
 }
 

@@ -111,6 +111,29 @@ import Testing
         #expect(!holiday.overlaps(days[4], days[6]))
     }
 
+    @Test func theScheduleHeaderNamesTheDay() {
+        let today = Day(year: 2026, month: 12, day: 12)
+        #expect(Format.dayName(today, today: today) == "Today")
+        #expect(Format.dayName(today.adding(days: 1), today: today) == "Tomorrow")
+        #expect(Format.dayName(today.adding(days: -1), today: today) == "Yesterday")
+        #expect(Format.dayName(today.adding(days: 3), today: today) == "In 3 days")
+        #expect(Format.dayName(today.adding(days: -4), today: today) == "4 days ago")
+        // Across the clock change, still whole days.
+        let march = Day(year: 2027, month: 3, day: 13)
+        #expect(Format.dayName(march.adding(days: 2), today: march) == "In 2 days")
+        #expect(Format.headerDate(today, isToday: true) == "Saturday, December 12")
+        #expect(Format.headerDate(today.adding(days: 3), isToday: false) == "Tue, Dec 15")
+    }
+
+    @Test func theFeedsLastDayIsItsLastSession() {
+        let sessions = [
+            session("a", "2026-12-12 09:00", "2026-12-12 10:00"),
+            session("b", "2026-12-24 22:30", "2026-12-24 23:30"),
+        ]
+        #expect(ScheduleLogic.lastDay(sessions) == Day(year: 2026, month: 12, day: 24))
+        #expect(ScheduleLogic.lastDay([]) == nil)
+    }
+
     @Test func theDayIsTorontosWhereverThePhoneIs() {
         // 02:00 UTC on Dec 13 is still Dec 12 in Toronto.
         let date = FeedDecoding.parseDate("2026-12-13T02:00:00Z")!

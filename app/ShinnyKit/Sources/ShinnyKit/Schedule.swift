@@ -60,6 +60,11 @@ public enum ScheduleLogic {
         return (0..<count).map { today.adding(days: $0) }
     }
 
+    /// The last day the feed has any session on; nil with none.
+    public static func lastDay(_ sessions: [Session]) -> Day? {
+        sessions.map(\.start).max().map(Day.init)
+    }
+
     static func order(_ a: Session, _ b: Session) -> Bool {
         a.start != b.start ? a.start < b.start : a.id < b.id
     }
