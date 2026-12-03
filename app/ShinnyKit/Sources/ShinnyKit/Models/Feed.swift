@@ -149,7 +149,8 @@ public enum CityNames {
     static let known: [String: String] = [
         "ddo": "DDO", "dorval": "Dorval", "beaconsfield": "Beaconsfield", "kirkland": "Kirkland",
         "pointe-claire": "Pointe-Claire", "pierrefonds-roxboro": "Pierrefonds-Roxboro",
-        "ile-bizard": "L'Île-Bizard",
+        "ile-bizard": "L'Île-Bizard", "sainte-anne-de-bellevue": "Sainte-Anne-de-Bellevue",
+        "baie-durfe": "Baie-D'Urfé",
     ]
 
     public static func name(for id: String) -> String {

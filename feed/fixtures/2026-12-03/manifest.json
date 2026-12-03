@@ -30,6 +30,32 @@
       "fetched_at": "2026-12-03T17:46:19+00:00",
       "pdf_rule": "holleuffer",
       "link_text": "/client_file/upload/horaire_patinoire_2026.png"
+    },
+    {
+      "source_id": "sainte-anne-parks",
+      "url": "https://ville.sainte-anne-de-bellevue.qc.ca/citoyens/loisirs-et-culture/installations-recreatives/parcs-municipaux",
+      "final_url": "https://ville.sainte-anne-de-bellevue.qc.ca/citoyens/loisirs-et-culture/installations-recreatives/parcs-municipaux",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 213638,
+      "sha256": "2a21313ddf25018d85b496854f838138f5612718af8f0c96eaeea68c9e118348",
+      "etag": null,
+      "last_modified": null,
+      "file": "sainte-anne-parks/page.html",
+      "fetched_at": "2026-12-03T21:28:49+00:00"
+    },
+    {
+      "source_id": "baie-durfe-rinks",
+      "url": "https://www.baie-durfe.qc.ca/en/the-town/page/baie-durfe-skating-rinks",
+      "final_url": "https://www.baie-durfe.qc.ca/en/the-town/page/baie-durfe-skating-rinks",
+      "status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "bytes": 74541,
+      "sha256": "4acf716be1af20fd0d9d3d0ce90a8f63b1adbe3070b5afe810e6ed88b07da989",
+      "etag": null,
+      "last_modified": "Thu, 03 Dec 2026 21:28:50 GMT",
+      "file": "baie-durfe-rinks/page.html",
+      "fetched_at": "2026-12-03T21:28:50+00:00"
     }
   ]
 }

@@ -82,7 +82,8 @@ def test_manifest_files_exist(folder):
 
 def test_manifests_cover_every_source():
     """Dec 1 is the full snapshot; Dec 2 adds the Kirkland outdoor JSON found that day, Dec 3
-    the Kirkland outdoor rinks page with the Holleuffer schedule PDF."""
+    the Kirkland outdoor rinks page with the Holleuffer schedule PDF, and the Sainte-Anne-de-
+    Bellevue parks page and Baie-D'Urfé skating rinks page."""
     seen = {
         e["source_id"]
         for folder in (DEC1, DEC2, DEC3)

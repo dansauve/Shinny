@@ -66,6 +66,9 @@ import Testing
         #expect(feed.sources[0].kind == .unknown)
         #expect(feed.facilities[0].kind == .unknown)
         #expect(feed.facilities[0].cityName == "New-City")
+        // the fallback can't spell these two
+        #expect(CityNames.name(for: "sainte-anne-de-bellevue") == "Sainte-Anne-de-Bellevue")
+        #expect(CityNames.name(for: "baie-durfe") == "Baie-D'Urfé")
         #expect(feed.status[0].state == .unknown)
         #expect(feed.sessions.map(\.id) == ["a", "b"])
         #expect(feed.sessions[0].activity == .other)

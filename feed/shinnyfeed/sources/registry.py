@@ -156,6 +156,22 @@ SOURCES: tuple[Source, ...] = (
         purpose="Public skating rules text (hashed to detect edits).",
     ),
     Source(
+        id="sainte-anne-parks",
+        city="sainte-anne-de-bellevue",
+        url="https://ville.sainte-anne-de-bellevue.qc.ca/citoyens/loisirs-et-culture/installations-recreatives/parcs-municipaux",
+        kind="html",
+        purpose="Parks page naming the rinks at Aumais and Harpell. Checked for any rink "
+        "status or hours (none published as of Dec 2026).",
+    ),
+    Source(
+        id="baie-durfe-rinks",
+        city="baie-durfe",
+        url="https://www.baie-durfe.qc.ca/en/the-town/page/baie-durfe-skating-rinks",
+        kind="html",
+        purpose="Skating rinks page: Balsam, Picardy and Red Barn with their daily hours. "
+        "Checked for any rink status (none published as of Dec 2026).",
+    ),
+    Source(
         id="montreal-conditions",
         city="montreal",
         url="https://montreal.ca/conditions-des-patinoires-exterieures",

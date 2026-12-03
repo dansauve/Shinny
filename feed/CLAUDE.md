@@ -30,7 +30,7 @@ public/v1/feed.json   build output (not committed; deployed to Pages)
 
 ## Commands
 - `uv run python -m shinnyfeed.build --out public/v1/feed.json` builds the feed (network).
-- `uv run python -m shinnyfeed.build --offline fixtures/2026-12-01 fixtures/2026-12-02 fixtures/2026-12-03 --today 2026-12-01` builds from fixtures (no network, frozen date). Later folders replace earlier pages; `2026-12-02` only adds Kirkland's outdoor JSON, `2026-12-03` Kirkland's outdoor rinks page and the Holleuffer PDF.
+- `uv run python -m shinnyfeed.build --offline fixtures/2026-12-01 fixtures/2026-12-02 fixtures/2026-12-03 --today 2026-12-01` builds from fixtures (no network, frozen date). Later folders replace earlier pages; `2026-12-02` only adds Kirkland's outdoor JSON, `2026-12-03` Kirkland's outdoor rinks page and the Holleuffer PDF (plus the Sainte-Anne-de-Bellevue and Baie-D'Urfé pages, snapshot only).
 - `uv run pytest` runs all tests. `uv run ruff check . && uv run ruff format .` before committing.
 - `uv run python scripts/snapshot.py` saves fresh fixtures (network).
 - `uv run python scripts/show_sessions.py public/v1/feed.json` prints a built feed as a per-day table.

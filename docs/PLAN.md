@@ -78,6 +78,8 @@ Summary below. **Real selectors, markup samples and golden data are in `docs/SOU
 | Pointe-Claire | Outdoor rinks | `pointe-claire.ca/en/culture-sports-and-recreation/parks-and-outdoor-facilities/outdoor-rinks` (old `external-rinks` URL is 404) | No status table yet on Dec 1 (pre-season). 2023-24 format was a table: Location, Facility, Status, plus "Last modification: <date> – <time>" | Status + city timestamp | HTML selectors, `unknown` until published |
 | DDO | Civic Centre arenas (3 rinks) | `ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/` | Text bullets: Public skating Wed, Sat, Sun (Sep 9, 2026 to May 15, 2027); Adult public skating Tue and Thu 10 to 11 AM (Sep 8 to May 13). Exact Wed/Sat/Sun times to confirm. | Sessions | `config/rules.yaml` recurring rules, checked weekly for text changes |
 | DDO | Outdoor rinks in about 14 parks | `parcs.ddo.qc.ca/en/EtatInstallations/Sports/winter` (Soluqual platform) | `table.etat-table` per activity group. Status is the row class (`etat-Close`, expect `etat-Good` / `etat-Passable`); inspection time in the row `th[title]`. | Status + quality + city timestamp | HTML selectors |
+| Sainte-Anne-de-Bellevue | Outdoor rinks at Aumais (all-season) and Harpell (2 in winter). No arena. | `ville.sainte-anne-de-bellevue.qc.ca/citoyens/loisirs-et-culture/installations-recreatives/parcs-municipaux` | Parks page text. No status, hours or schedule published | Facilities only (on the map). App shows "No live status, check in person" | `config/facilities.yaml` by hand |
+| Baie-D'Urfé | Outdoor rinks at Balsam, Picardy and Red Barn. No arena. | `baie-durfe.qc.ca/en/the-town/page/baie-durfe-skating-rinks` | HTML table: daily 8 a.m. to 10 p.m., mid-December to March, weather permitting. No status | Facilities only (on the map). App shows "No live status, check in person" | `config/facilities.yaml` by hand |
 | Bonus | Pierrefonds-Roxboro, L'Île-Bizard outdoor rinks | montreal.ca park pages (`montreal.ca/lieux/<park>`). The open data XML feed was retired, and the city-wide list's borough filter is disallowed by robots.txt | HTML condition cards: rink type, "Mis à jour le" stamp, status badge | Status + city timestamp | HTML selectors, one page per park |
 | Bonus | Sportplexe Pierrefonds | `montreal.ca/articles/patinage-libre-interieur-et-exterieur-pierrefonds-roxboro-11257` | HTML tables (Activité, Dates, Horaire) | Sessions | HTML table |
 
@@ -238,7 +240,7 @@ Each milestone is one branch and one PR. Claude Code runs the tests before calli
 - **Done when:** installed on every family phone.
 
 ### Later
-Home Screen widget (next family skate, favourite rink status) · push alert when a favourite outdoor rink flips to open (needs APNs from the feed job) · Apple Watch complication · French UI · more cities (Pierrefonds, Sainte-Anne-de-Bellevue, Senneville).
+Home Screen widget (next family skate, favourite rink status) · push alert when a favourite outdoor rink flips to open (needs APNs from the feed job) · Apple Watch complication · French UI · more cities (Pierrefonds, Senneville).
 
 ---
 

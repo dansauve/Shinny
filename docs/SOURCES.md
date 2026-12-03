@@ -19,7 +19,7 @@ General rules for every source:
 | `kirkland-outdoor-status` | `kirkland-outdoor` (JSON) | 5 parks, keyed by the JSON `id` (section 13) |
 | `montreal-pfdrox-status` | 6 `montreal-lieu-*` pages | 6 Pierrefonds-Roxboro parks |
 
-Beaconsfield's 6 outdoor rinks are in the catalogue with no status source (section 6).
+Beaconsfield's 6 outdoor rinks (section 6), Sainte-Anne-de-Bellevue's 2 (section 15) and Baie-D'Urfé's 3 (section 16) are in the catalogue with no status source.
 
 DDO, Kirkland and Montreal parks are **one facility per park**, not per rink. `state` is the best state among the park's ice rows (good > open > fair > poor > closed > unknown) and `rawLabel` keeps the detail, e.g. `Hockey rink: Closed · Public skating: Good`. `cityUpdatedAt` is the latest stamp among those rows. DDO skiing and toboggan rows are ignored.
 
@@ -49,6 +49,7 @@ Fetched from a cloud container (not a home connection) with `User-Agent: ShinnyF
 | Source | Result |
 |---|---|
 | Dorval, Beaconsfield, Pointe-Claire, DDO (city + Soluqual), montreal.ca | 200 |
+| Sainte-Anne-de-Bellevue, Baie-D'Urfé (home connection, Dec 3) | 200. Not yet checked from a GitHub runner. |
 | Kirkland (`ville.kirkland.qc.ca`) | **403 Cloudflare challenge** (`cf-mitigated: challenge`). GitHub's runner got 200 on Dec 3 (last row). |
 | Kirkland outdoor status JSON (`/rinks-page/api/v1/rinks/`), Dec 2 | **200 JSON** from a cloud fetch tool (not the ShinnyFeed User-Agent), while the outdoor rinks HTML page got 403 in the same run. 200 on GitHub's runner on Dec 3. |
 | Kirkland outdoor rinks page and `/client_file/upload/` PDF, Dec 3, home connection | Page: **403 challenge to curl, 200 to httpx** (the snapshot script), same User-Agent, minutes apart: Cloudflare filters on the client, not only the IP. PDF: **200** to both, with `Last-Modified`. |
@@ -428,6 +429,33 @@ Golden data (the PDF of Dec 1, 2026; `H` Shinny & Ringette, `S` Public Skate), 3
 | Fri | 09:00–10:30 S · 10:30–13:00 H · 14:00–19:00 H · 19:15–21:30 S · 21:30–22:30 H |
 | Sat | 09:00–10:00 S · 10:20–13:30 H · 13:50–15:30 S · 15:45–20:00 H · 20:20–21:30 S · 21:30–22:30 H |
 | Sun | 09:00–10:00 H · 10:20–13:30 S · 13:50–17:30 H · 17:50–20:00 S · 20:20–22:30 H |
+
+## 15. Sainte-Anne-de-Bellevue: outdoor rinks
+
+`https://ville.sainte-anne-de-bellevue.qc.ca/citoyens/loisirs-et-culture/installations-recreatives/parcs-municipaux` (French only) · registry id `sainte-anne-parks` (kind `html`, snapshot only) · fixture `feed/fixtures/2026-12-03/sainte-anne-parks/page.html`.
+
+No arena. The city publishes no rink status, no rink hours and no skating schedule (checked Dec 3, 2026: the parks page, the sports grounds page, the seasonal programme, the sitemap's 575 URLs, and `/rinks-page/api/v1/rinks/`, which is 404 here even though the site runs on the same CMS as Kirkland's). The parks page names two parks with ice:
+
+| Facility id | Park | Address | What the page says | OSM park |
+|---|---|---|---|---|
+| `sainte-anne-aumais-park` | Aumais | 300, rue Cypihot | "une patinoire multi-saison"; a "patinoire 4 saisons" opened July 9, 2022 "qui donne la possibilité aux citoyens de patiner toute l'année" | 45.4386, -73.9287 |
+| `sainte-anne-harpell-park` | Harpell | 60, rue Saint-Pierre | "ses deux patinoires en saison hivernale" | 45.4058, -73.9513 |
+
+The app shows "No live status, check in person" for both. Special skating events appear in the city's events (`/evenements/...`): Patin disco at Aumais, Fri Jan 29, 2027, 17:30 to 20:30, and Patin Saint-Valentin at Harpell, Fri Feb 12, 2027, 17:30 to 20:30. They are not in the feed. If the city adds or drops a rink, update `feed/config/facilities.yaml` by hand.
+
+## 16. Baie-D'Urfé: outdoor rinks
+
+`https://www.baie-durfe.qc.ca/en/the-town/page/baie-durfe-skating-rinks` (French twin `/fr/la-ville/page/patinoires-de-baie-durfe`) · registry id `baie-durfe-rinks` (kind `html`, snapshot only) · fixture `feed/fixtures/2026-12-03/baie-durfe-rinks/page.html`.
+
+No arena. The page is a plain table (Skating rinks, Hours, Services) under "Open daily from mid-December to March, weather conditions permitting." No live status is published anywhere on the site; openings and closures show up as occasional news posts ("Closure of ice rinks"), which are not parsed. Each park page has a "View on map" Google Maps link; the catalogue coordinates are those pins.
+
+| Facility id | Park | Address | Hours (Dec 3, 2026) | Services | Map pin |
+|---|---|---|---|---|---|
+| `baie-durfe-balsam-park` | Balsam | Rue Balsam | daily 8 a.m. to 10 p.m. | Lighting and changing room; "equipped for hockey lovers" | 45.4178, -73.8989 |
+| `baie-durfe-picardy-park` | Picardy | Rue Victoria | daily 8 a.m. to 10 p.m. | Lighting; two-foot boards, recreational skating only | 45.4180, -73.9046 |
+| `baie-durfe-red-barn-park` | Red Barn | 20609 Lakeshore Road (the Red Barn, on OSM) | daily 8 a.m. to 10 p.m. | Lighting; the multi-sport court behind the Red Barn | 45.4059, -73.9217 |
+
+A search engine's cached copy of the page gave 8 a.m. to 7 p.m., so recheck the hours each season. The hours are not turned into sessions: with no status to say a rink is open (Dorval's outdoor rule is gated on status), daily 8 to 10 sessions would show in early December before any ice exists.
 
 ---
 

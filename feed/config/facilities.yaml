@@ -126,6 +126,24 @@ facilities:
   - {id: kirkland-holleuffer-park, name: Holleuffer Park Refrigerated Rink, city: kirkland, kind: outdoor, address: "75 Charlevoix Street, Kirkland", lat: 45.4506, lng: -73.8795, coords: approx, match: {kirkland: holleuffer}, links: *kirkland-outdoor}
   - {id: kirkland-heritage-park, name: Héritage Park, city: kirkland, kind: outdoor, address: "Lantier Road, Kirkland", lat: 45.4413, lng: -73.8988, coords: approx, match: {kirkland: héritage}, links: *kirkland-outdoor}
 
+  # ---------- Sainte-Anne-de-Bellevue ----------
+  # No arena. Outdoor rinks named on the city's parks page: Aumais has a "patinoire 4 saisons"
+  # (skating all year since July 2022), Harpell has two rinks in winter. No live status or
+  # hours are published, so the app shows "No live status, check in person".
+  # coords: the park on OpenStreetMap.
+  - {id: sainte-anne-aumais-park, name: Aumais Park, city: sainte-anne-de-bellevue, kind: outdoor, address: "300 rue Cypihot, Sainte-Anne-de-Bellevue", lat: 45.4386, lng: -73.9287, coords: approx, links: &sadb-outdoor {cityPage: "https://ville.sainte-anne-de-bellevue.qc.ca/citoyens/loisirs-et-culture/installations-recreatives/parcs-municipaux", rules: []}}
+  - {id: sainte-anne-harpell-park, name: Harpell Park, city: sainte-anne-de-bellevue, kind: outdoor, address: "60 rue Saint-Pierre, Sainte-Anne-de-Bellevue", lat: 45.4058, lng: -73.9513, coords: approx, links: *sadb-outdoor}
+
+  # ---------- Baie-D'Urfé ----------
+  # No arena. Three outdoor rinks on the town's skating rinks page, open daily 8 a.m. to 10 p.m.
+  # from mid-December to March, weather permitting. Balsam is set up for hockey (lighting and a
+  # changing room), Picardy has low boards and is for recreational skating only, Red Barn's is
+  # the multi-sport court behind the Red Barn. No live status is published.
+  # coords: the pins on the town's "View on map" links (Google Maps).
+  - {id: baie-durfe-balsam-park, name: Balsam Park, city: baie-durfe, kind: outdoor, address: "Rue Balsam, Baie-D'Urfé", lat: 45.4178, lng: -73.8989, coords: approx, links: &bdu-outdoor {cityPage: "https://www.baie-durfe.qc.ca/en/the-town/page/baie-durfe-skating-rinks", rules: []}}
+  - {id: baie-durfe-picardy-park, name: Picardy Park, city: baie-durfe, kind: outdoor, address: "Rue Victoria, Baie-D'Urfé", lat: 45.4180, lng: -73.9046, coords: approx, links: *bdu-outdoor}
+  - {id: baie-durfe-red-barn-park, name: Red Barn Park, city: baie-durfe, kind: outdoor, address: "20609 Lakeshore Road, Baie-D'Urfé", lat: 45.4059, lng: -73.9217, coords: approx, links: *bdu-outdoor}
+
   # ---------- Pointe-Claire ----------
   - id: bob-birnie-arena
     name: Bob-Birnie Arena

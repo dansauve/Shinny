@@ -59,10 +59,20 @@ def test_offline_build_from_fixtures_validates(catalogue):
     assert len(holleuffer) == 2 * 33 + 5
     assert len(feed["sessions"]) == 163 + 71 and len(feed["notices"]) == 4
     assert len(feed["status"]) == 6 + 14 + 10 + 5 + 6
-    # Beaconsfield's outdoor rinks are catalogued (on the map) but no source reports on them
-    beaconsfield = {f["id"] for f in feed["facilities"] if f["city"] == "beaconsfield"}
-    assert len(beaconsfield) == 7
-    assert not beaconsfield & {s["facilityId"] for s in feed["status"]}
+    # Outdoor rinks that are catalogued (on the map) but no source reports on: Beaconsfield's
+    # six, Sainte-Anne-de-Bellevue's two and Baie-D'Urfé's three
+    reported = {s["facilityId"] for s in feed["status"]}
+    for city, count in [("beaconsfield", 7), ("sainte-anne-de-bellevue", 2), ("baie-durfe", 3)]:
+        ids = {f["id"] for f in feed["facilities"] if f["city"] == city}
+        assert len(ids) == count, city
+        assert not ids & reported, city
+    silent = {
+        f["id"]
+        for f in feed["facilities"]
+        if f["city"] in ("sainte-anne-de-bellevue", "baie-durfe")
+    }
+    assert {f["kind"] for f in feed["facilities"] if f["id"] in silent} == {"outdoor"}
+    assert not silent & {s["facilityId"] for s in feed["sessions"]}
     assert feed["generatedAt"] == "2026-12-01T17:00:00Z"
     assert feed["family"]["favourites"] == [
         "dorval-covered-rink",
