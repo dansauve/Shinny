@@ -58,6 +58,18 @@
     {
       "layers": [
         {
+          "name": "Ring",
+          "image-name-specializations": [
+            {
+              "value": "ring-light.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "ring-dark.svg"
+            }
+          ]
+        },
+        {
           "name": "Puck",
           "image-name-specializations": [
             {
@@ -70,7 +82,7 @@
           ]
         }
       ],
-      "name": "3 Puck",
+      "name": "3 Puck and ring",
       "position": {
         "scale": 1,
         "translation-in-points": [

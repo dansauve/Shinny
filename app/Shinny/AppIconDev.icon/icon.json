@@ -82,6 +82,18 @@
     {
       "layers": [
         {
+          "name": "Ring",
+          "image-name-specializations": [
+            {
+              "value": "ring-light.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "ring-dark.svg"
+            }
+          ]
+        },
+        {
           "name": "Puck",
           "image-name-specializations": [
             {
