@@ -5,6 +5,7 @@ name: feed
 # Status pages every run; schedule pages and PDFs when their last read is 11+ hours old.
 # Every 20 minutes from 6:00 to 23:00 Toronto time. GitHub cron is UTC, so the schedule
 # covers both EST and EDT and build.py skips the runs outside Toronto hours.
+# A manual run (Run workflow) always builds, whatever the hour.
 # Cron and Pages only run from the default branch.
 
 on:
@@ -41,7 +42,9 @@ jobs:
           # Optional. Only used when a PDF changed and its coordinate reader failed validation.
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SHINNY_LLM_MODEL: ${{ vars.SHINNY_LLM_MODEL }}
-        run: uv run python -m shinnyfeed.build --out public/v1/feed.json --hours 6-23
+          # The Toronto-hours window is for the cron only.
+          HOURS: ${{ github.event_name == 'schedule' && '--hours 6-23' || '' }}
+        run: uv run python -m shinnyfeed.build --out public/v1/feed.json $HOURS
       - name: Commit last good state (only when it changed)
         if: steps.build.outputs.skip != 'true'
         run: |
