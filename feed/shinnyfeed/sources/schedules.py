@@ -15,7 +15,7 @@ from pathlib import Path
 
 from shinnyfeed.dates import parse_date_range
 from shinnyfeed.models import Notice, ScheduleResult, Session, SourceKind
-from shinnyfeed.pdf import grid, month, weekly_list
+from shinnyfeed.pdf import color_grid, grid, month, weekly_list
 from shinnyfeed.sessions import Slot, build_sessions, in_window
 from shinnyfeed.sources import beaconsfield, rules
 from shinnyfeed.sources.base import Context, ParseError
@@ -123,7 +123,9 @@ def _hm(text: str) -> time:
     return time(int(h), int(m))
 
 
-def _expand_template(doc: dict, ctx: Context, source_id: str, method: str) -> ScheduleResult:
+def _expand_template(
+    doc: dict, ctx: Context, source_id: str, method: str, facility_id: str = "dorval-covered-rink"
+) -> ScheduleResult:
     lo = date.fromisoformat(doc["validFrom"]) if doc.get("validFrom") else None
     hi = date.fromisoformat(doc["validTo"]) if doc.get("validTo") else None
     slots = []
@@ -135,7 +137,7 @@ def _expand_template(doc: dict, ctx: Context, source_id: str, method: str) -> Sc
             if weekday == day.weekday():
                 slots.append(Slot(day, _hm(start), _hm(end), label))
     result = ScheduleResult(valid_from=doc.get("validFrom"), valid_to=doc.get("validTo"))
-    return build_sessions(slots, "dorval-covered-rink", source_id, method, result)
+    return build_sessions(slots, facility_id, source_id, method, result)
 
 
 def expand_dorval_season(doc: dict, ctx: Context) -> ScheduleResult:
@@ -155,6 +157,37 @@ def expand_dorval_holiday(doc: dict, ctx: Context) -> ScheduleResult:
         )
     )
     return result
+
+
+# ---------- Kirkland Holleuffer refrigerated rink (colour-coded weekly template) ----------
+
+HOLLEUFFER = "kirkland-holleuffer-park"
+OPEN_STATES = ("open", "good", "fair", "poor")  # Kirkland's "poor" is an open rink, poor ice
+
+
+def read_holleuffer(inp: Input, ctx: Context) -> dict:
+    cells = color_grid.read_color_grid(inp.pdf_path)
+    return {
+        "title": grid.read_title(inp.pdf_path),
+        "cells": [[c.weekday, c.start.strftime("%H:%M"), c.end.strftime("%H:%M"), c.label]
+                  for c in cells],
+        "validFrom": None,
+        "validTo": None,
+        "pdfUrl": inp.pdf_url,
+    }  # fmt: skip
+
+
+def expand_holleuffer(doc: dict, ctx: Context) -> ScheduleResult:
+    """The PDF has no dates: it is the weekly plan while the rink is open. So, like Dorval's
+    outdoor hours, sessions are published only while the rink's live status is open."""
+    state = ctx.states.get(HOLLEUFFER, "unknown")
+    if state not in OPEN_STATES:
+        return ScheduleResult(
+            warnings=[f"{HOLLEUFFER} status is {state}: weekly schedule not published"]
+        )
+    return _expand_template(
+        doc, ctx, "kirkland-holleuffer-pdf", doc.get("method", "pdf"), HOLLEUFFER
+    )
 
 
 # ---------- Pointe-Claire Bob-Birnie ----------
@@ -318,6 +351,19 @@ SCHEDULE_SOURCES: tuple[ScheduleSource, ...] = (
         method="rule",
         read=_read_rule("kirkland-arena-rule"),
         expand=_expand_rule("kirkland-arena-rule"),
+        page_optional=True,
+    ),
+    ScheduleSource(
+        id="kirkland-holleuffer-pdf",
+        kind="pdf-schedule",
+        page="kirkland-outdoor-page",
+        pdf_rule="holleuffer",
+        facility_ids=(HOLLEUFFER,),
+        method="pdf",
+        read=read_holleuffer,
+        expand=expand_holleuffer,
+        llm_facility="Kirkland Holleuffer Park refrigerated outdoor rink (weekly template; each "
+        "cell's activity is its fill colour, explained by the legend under the grid)",
         page_optional=True,
     ),
     ScheduleSource(

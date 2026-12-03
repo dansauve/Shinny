@@ -11,7 +11,7 @@ This folder turns city web pages and PDFs into one `feed.json` that the Shinny a
 ```
 shinnyfeed/
   sources/          one module per source: fetch(client) -> RawPage, parse(raw, today) -> SourceResult
-  pdf/              grid readers (weekly template, month calendar, weekly list), LLM fallback, validation
+  pdf/              grid readers (weekly template, colour-coded template, month calendar, weekly list), LLM fallback
   taxonomy.py       label -> activity (+ also activities), ages, registration flag
   build.py          run sources, merge, holiday overrides, keep last good, write feed.json
   schedule_run.py   schedule cadence, PDF hash reuse, LLM fallback, stale handling
@@ -30,7 +30,7 @@ public/v1/feed.json   build output (not committed; deployed to Pages)
 
 ## Commands
 - `uv run python -m shinnyfeed.build --out public/v1/feed.json` builds the feed (network).
-- `uv run python -m shinnyfeed.build --offline fixtures/2026-12-01 fixtures/2026-12-02 --today 2026-12-01` builds from fixtures (no network, frozen date). Later folders replace earlier pages; `2026-12-02` only adds Kirkland's outdoor JSON.
+- `uv run python -m shinnyfeed.build --offline fixtures/2026-12-01 fixtures/2026-12-02 fixtures/2026-12-03 --today 2026-12-01` builds from fixtures (no network, frozen date). Later folders replace earlier pages; `2026-12-02` only adds Kirkland's outdoor JSON, `2026-12-03` Kirkland's outdoor rinks page and the Holleuffer PDF.
 - `uv run pytest` runs all tests. `uv run ruff check . && uv run ruff format .` before committing.
 - `uv run python scripts/snapshot.py` saves fresh fixtures (network).
 - `uv run python scripts/show_sessions.py public/v1/feed.json` prints a built feed as a per-day table.
@@ -40,7 +40,7 @@ public/v1/feed.json   build output (not committed; deployed to Pages)
 - **Tests never touch the network.** Parse saved fixtures only. When a site changes, add a new fixture folder and keep the old one.
 - **Golden tests first.** `../docs/SOURCES.md` has a real Beaconsfield arena week (Nov 30 to Dec 6, 2026) and the Dorval status table from Dec 1. Encode those as expected outputs before writing the parsers.
 - **Status from CSS classes, not words** (Dorval `c-state--open|closed`, DDO row class `etat-*`). Dorval prints "Fermée" on its English page.
-- **Never hardcode PDF URLs.** Discover them from the parent page every run by link text.
+- **Never hardcode PDF URLs.** Discover them from the parent page every run by link text. The one exception is `PdfLink.last_known` for a parent page scripts can't load (Kirkland's Cloudflare challenge): used only when the page fails, logged every time (SOURCES.md section 14). Don't add one for a page that loads.
 - **PDFs: use word coordinates, never flattened text.** Flattened text loses grid columns (see Dorval in SOURCES.md). Render page 1 to PNG when designing a reader and look at it.
 - **Never publish half-parsed data.** If a source fails validation, keep its last good data, set `ok: false` on the source and `stale: true` on its records.
 - **The schema is a contract with the app.** Breaking changes bump `version` and publish under `/v2/` while `/v1/` keeps working. Keep `../docs/feed.sample.json` valid against the schema (a test checks it).

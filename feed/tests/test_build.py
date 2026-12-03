@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import httpx
 import pytest
-from conftest import DEC1, DEC2
+from conftest import DEC1, DEC2, DEC3
 
 from shinnyfeed import build as b
 from shinnyfeed.http import Fetcher
@@ -19,9 +19,10 @@ TODAY = date(2026, 12, 1)
 def offline_build(catalogue, folder, state, now=NOW, schedules=False):
     """Status-only by default; schedule sources have their own tests (test_build_schedules.py).
 
-    DEC2 (Kirkland's outdoor JSON, captured a day later) sits on top of the Dec 1 folder.
+    DEC2 (Kirkland's outdoor JSON) and DEC3 (Kirkland's outdoor page and Holleuffer PDF),
+    captured later, sit on top of the Dec 1 folder.
     """
-    loader = b.OfflinePages(folder, DEC2)
+    loader = b.OfflinePages(folder, DEC2, DEC3)
     return b.build(catalogue, loader, now, TODAY, state, schedules=schedules)
 
 
@@ -50,9 +51,13 @@ def test_offline_build_from_fixtures_validates(catalogue):
         "bob-birnie-holiday-pdf",
         "ddo-arenas-rule",
         "kirkland-arena-rule",
+        "kirkland-holleuffer-pdf",
         "dorval-outdoor-rule",
     ]
-    assert len(feed["sessions"]) == 163 and len(feed["notices"]) == 4
+    # Holleuffer: 33 a week, Tue Dec 1 to Tue Dec 15 is two weeks plus a Tuesday (5)
+    holleuffer = [s for s in feed["sessions"] if s["sourceId"] == "kirkland-holleuffer-pdf"]
+    assert len(holleuffer) == 2 * 33 + 5
+    assert len(feed["sessions"]) == 163 + 71 and len(feed["notices"]) == 4
     assert len(feed["status"]) == 6 + 14 + 10 + 5 + 6
     # Beaconsfield's outdoor rinks are catalogued (on the map) but no source reports on them
     beaconsfield = {f["id"] for f in feed["facilities"] if f["city"] == "beaconsfield"}
@@ -217,6 +222,7 @@ def test_main_offline_writes_feed_and_log(tmp_path, monkeypatch):
         "--offline",
         str(DEC1),
         str(DEC2),
+        str(DEC3),
         "--today",
         "2026-12-01",
         "--out",
@@ -228,7 +234,7 @@ def test_main_offline_writes_feed_and_log(tmp_path, monkeypatch):
     feed = json.loads(out.read_text())
     check_feed(feed)
     log = json.loads((out.parent / "build-log.json").read_text())
-    assert [s["ok"] for s in log["sources"]] == [True] * 14
+    assert [s["ok"] for s in log["sources"]] == [True] * 15
     assert state.exists()
 
 

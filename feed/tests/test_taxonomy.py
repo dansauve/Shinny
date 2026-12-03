@@ -37,6 +37,10 @@ CASES = [
     ("Bâton-rondelle", ("stick_puck", "Stick & Puck", None, None, False)),
     ("Hockey libre famille", ("family_hockey", "Family Hockey", None, None, False)),
     ("Preschool Skating", ("other", "Preschool Skating", None, None, False)),
+    # Kirkland Holleuffer legend (the colour's label)
+    ("HOCKEY & RINGUETTE LIBRE SHINNY HOCKEY & RINGETTE",
+     ("shinny", "Shinny & Ringette", None, None, False)),
+    ("PATIN LIBRE PUBLIC SKATING", ("public_skate", "Public Skate", None, None, False)),
 ]  # fmt: skip
 
 
@@ -53,6 +57,7 @@ ALSO = {
     "* MINI SHINNY / RINGUETTE (4-7)": ["ringette"],
     "* MINI HOCKEY/RINGUETTE (4-7)": ["ringette"],
     "Bâton et rondelle/anneau Stick and Puck/ Ring": ["ringette"],
+    "HOCKEY & RINGUETTE LIBRE SHINNY HOCKEY & RINGETTE": ["ringette"],
 }
 
 

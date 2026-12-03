@@ -24,7 +24,7 @@ import httpx
 
 from shinnyfeed import TIMEZONE, USER_AGENT
 from shinnyfeed.http import Fetcher, make_client, write_atomic
-from shinnyfeed.sources.links import FoundLink, find_pdf_links  # noqa: F401 (re-exported)
+from shinnyfeed.sources.links import FoundLink, find_pdf_links
 from shinnyfeed.sources.registry import SOURCES, Source
 
 FEED_DIR = Path(__file__).resolve().parent.parent
@@ -78,10 +78,25 @@ def snapshot_source(fetcher: Fetcher, source: Source, root: Path) -> list[dict]:
             source.id, source.url, resp, path if ok else None, root, error=None if ok else "non-200"
         )
     )
-    if not ok or not source.pdf_links:
+    if not source.pdf_links:
         return entries
+    if ok:
+        links = find_pdf_links(source, resp.text, str(resp.url))
+    else:  # blocked page: still save the PDFs we know, so runners show whether they answer
+        links = [
+            FoundLink(rule.id, rule.last_known, "(last known URL, page not fetched)", rule.download)
+            for rule in source.pdf_links
+            if rule.last_known
+        ]
+    entries.extend(snapshot_pdfs(fetcher, source, links, folder, root))
+    return entries
 
-    for link in find_pdf_links(source, resp.text, str(resp.url)):
+
+def snapshot_pdfs(
+    fetcher: Fetcher, source: Source, links: list[FoundLink], folder: Path, root: Path
+) -> list[dict]:
+    entries: list[dict] = []
+    for link in links:
         if not link.download:
             entries.append(
                 record(

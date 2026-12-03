@@ -31,6 +31,7 @@ class PdfFetch:
     url: str
     sha256: str | None
     validators: dict = field(default_factory=dict)
+    note: str | None = None  # for the build log, e.g. "read the last known PDF URL"
 
 
 @dataclass
@@ -108,12 +109,14 @@ def _read(src: ScheduleSource, loader, ctx: Context, prev: dict) -> tuple[dict, 
     same_taxonomy = prev.get("taxonomy") == taxonomy.fingerprint()
     validators = prev.get("validators") if same_taxonomy else None
     fetched: PdfFetch = loader.pdf(src.page, src.pdf_rule, html, page_url, validators)
+    if fetched.note:
+        warnings.append(fetched.note)
     updates.update(url=fetched.url, validators=fetched.validators or prev.get("validators", {}))
     updates["taxonomy"] = taxonomy.fingerprint()
     same_pdf = fetched.path is None or (fetched.sha256 and fetched.sha256 == prev.get("sha256"))
     if same_pdf and same_taxonomy and prev.get("doc") and prev.get("url") == fetched.url:
         updates["sha256"] = prev.get("sha256")
-        return prev["doc"], updates, ["PDF unchanged: reused last parse"], {}
+        return prev["doc"], updates, [*warnings, "PDF unchanged: reused last parse"], {}
     if fetched.path is None:  # 304 but nothing cached
         raise RuntimeError("PDF not modified but no previous parse in state")
     updates["sha256"] = fetched.sha256

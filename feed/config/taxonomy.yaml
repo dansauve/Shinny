@@ -22,7 +22,8 @@ rules:
   # ---- family hockey ----
   - {pattern: "family hockey|hockey famil|hockey libre famille", activity: family_hockey, title: "Family Hockey"}
 
-  # ---- shinny, generic ----
+  # ---- shinny, generic (Kirkland's Holleuffer rink: "Hockey & ringuette libre / Shinny hockey & ringette") ----
+  - {pattern: "shinny hockey ?& ?ringette|hockey ?& ?ringuette libre", activity: shinny, title: "Shinny & Ringette"}
   - {pattern: "hockey libre|shinny", activity: shinny, title: "Shinny"}
 
   # ---- stick and puck (Dorval's also allows a ringette ring: "Stick and Puck/ Ring") ----

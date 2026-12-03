@@ -107,3 +107,19 @@ Linked from the public activities schedule page · golden `tests/golden/beaconsf
 | Wed Dec 2 | 06:30–07:50 Figure Skating · 11:30–12:50 Adult Shinny (15+) · 13:00–14:20 Public Skate |
 | Fri Dec 4 | 07:30–08:50 Figure Skating · 11:30–12:50 Shinny 35+ · 17:00–17:50 Mini Shinny (4–7) · 18:00–18:50 Junior Shinny (8–14) · 19:00–20:20 Public Skate · 20:30–21:20 Adult Shinny (15+) |
 | Sun Dec 6 | 14:00–15:50 Public Skate |
+
+## Kirkland Holleuffer refrigerated rink (weekly template, colour-coded)
+
+[PDF](https://www.ville.kirkland.qc.ca/client_file/upload/2026VF_(3).pdf) (fixture in `feed/fixtures/2026-12-03/`) · golden `tests/golden/kirkland-holleuffer.json`
+
+Each cell's activity is its colour (green Shinny & Ringette, yellow Public Skate); red maintenance strips produce nothing. Published only while the rink's status is open.
+
+| Day | Sessions |
+|---|---|
+| Mon | 09:00–13:00 Shinny & Ringette · 14:00–17:15 Shinny & Ringette · 17:15–19:00 Public Skate · 19:15–22:30 Shinny & Ringette |
+| Tue | 09:00–10:30 Public Skate · 10:30–13:00 Shinny & Ringette · 14:00–17:15 Shinny & Ringette · 17:15–19:00 Public Skate · 19:15–22:30 Shinny & Ringette |
+| Wed | 09:00–13:00 Shinny & Ringette · 14:00–17:15 Shinny & Ringette · 17:15–19:00 Public Skate · 19:15–22:30 Shinny & Ringette |
+| Thu | 09:00–13:00 Shinny & Ringette · 14:00–17:15 Shinny & Ringette · 17:15–19:00 Public Skate · 19:15–22:30 Shinny & Ringette |
+| Fri | 09:00–10:30 Public Skate · 10:30–13:00 Shinny & Ringette · 14:00–19:00 Shinny & Ringette · 19:15–21:30 Public Skate · 21:30–22:30 Shinny & Ringette |
+| Sat | 09:00–10:00 Public Skate · 10:20–13:30 Shinny & Ringette · 13:50–15:30 Public Skate · 15:45–20:00 Shinny & Ringette · 20:20–21:30 Public Skate · 21:30–22:30 Shinny & Ringette |
+| Sun | 09:00–10:00 Shinny & Ringette · 10:20–13:30 Public Skate · 13:50–17:30 Shinny & Ringette · 17:50–20:00 Public Skate · 20:20–22:30 Shinny & Ringette |

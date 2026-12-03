@@ -1,8 +1,9 @@
 """Every source the feed reads, in one table.
 
-The snapshot script and the build both walk this list. PDF URLs are never stored here:
+The snapshot script and the build both walk this list. PDF URLs are discovered, not stored:
 each `PdfLink` rule matches link text on the parent page, so new weekly or monthly
-files are picked up without a code change.
+files are picked up without a code change. The one exception is `last_known`, for a parent
+page that no script can read (Kirkland's Cloudflare challenge): see `links.resolve_pdf`.
 """
 
 from __future__ import annotations
@@ -16,11 +17,15 @@ Kind = Literal["html", "json", "pdf-parent"]  # json: saved as page.json instead
 
 @dataclass(frozen=True)
 class PdfLink:
-    """A PDF discovered on the parent page by its link text."""
+    """A PDF discovered on the parent page by its link text (or, for an image link with no
+    text, by the image's alt text and file name)."""
 
     id: str
     text: re.Pattern[str]
     download: bool = True  # False: record the URL only (rules sheets are just linked)
+    # Used only when the parent page can't be fetched at all. The build log says so every
+    # time, and warns when the page does load and links somewhere else.
+    last_known: str | None = None
 
 
 @dataclass(frozen=True)
@@ -87,6 +92,21 @@ SOURCES: tuple[Source, ...] = (
         kind="pdf-parent",
         purpose="Arena sessions. Behind a Cloudflare challenge from datacenter IPs.",
         pdf_links=(PdfLink("schedule", _rx(r"schedule|horaire")),),
+    ),
+    Source(
+        id="kirkland-outdoor-page",
+        city="kirkland",
+        url="https://www.ville.kirkland.qc.ca/culture-and-recreation/winter-activities/outdoor-skating-rinks",
+        kind="pdf-parent",
+        purpose="Holleuffer refrigerated rink weekly schedule PDF, linked from an image. Behind "
+        "a Cloudflare challenge from scripts, so the build reads the last known PDF URL.",
+        pdf_links=(
+            PdfLink(
+                "holleuffer",
+                _rx(r"horaire.?patinoire|skating rink schedule"),
+                last_known="https://www.ville.kirkland.qc.ca/client_file/upload/2026VF_(3).pdf",
+            ),
+        ),
     ),
     Source(
         id="kirkland-outdoor",

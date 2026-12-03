@@ -32,7 +32,7 @@ from shinnyfeed.http import Fetcher, make_client, write_atomic
 from shinnyfeed.models import SourceEntry
 from shinnyfeed.schedule_run import PdfFetch, entry_dump, run_schedules, today_notices
 from shinnyfeed.sources.base import Context, LogicalSource
-from shinnyfeed.sources.links import find_pdf_links
+from shinnyfeed.sources.links import resolve_pdf
 from shinnyfeed.sources.registry import by_id
 from shinnyfeed.sources.status import STATUS_SOURCES
 from shinnyfeed.validate import ValidationError, check_feed, check_status_result
@@ -76,15 +76,13 @@ class OfflinePages:
 
     def pdf(self, page_id, rule, html, page_url, validators) -> PdfFetch:
         """Discover the link on the saved page, then read the saved PDF for it."""
-        links = [x for x in find_pdf_links(by_id(page_id), html, page_url) if x.rule_id == rule]
-        if not links:
-            raise LookupError(f"no {rule!r} PDF link on {page_id}")
+        url, note = resolve_pdf(by_id(page_id), rule, html, page_url)
         saved = self.pdfs.get((page_id, rule))
         if saved is None or not saved[0].exists():
             raise FileNotFoundError(f"no fixture PDF for {page_id}/{rule}")
-        path, url = saved
+        path = saved[0]
         sha = hashlib.sha256(path.read_bytes()).hexdigest()
-        return PdfFetch(path, links[0].url, sha)
+        return PdfFetch(path, url, sha, note=note)
 
     def load(self, source: LogicalSource, validators: dict) -> tuple[dict[str, str], dict]:
         pages = {}
@@ -114,22 +112,19 @@ class LivePages:
         return self.cache[page_id]
 
     def pdf(self, page_id, rule, html, page_url, validators) -> PdfFetch:
-        links = [x for x in find_pdf_links(by_id(page_id), html, page_url) if x.rule_id == rule]
-        if not links:
-            raise LookupError(f"no {rule!r} PDF link on {page_id}")
-        url = links[0].url
+        url, note = resolve_pdf(by_id(page_id), rule, html, page_url)
         if not self.fetcher.allowed(url):
             raise PermissionError(f"robots.txt disallows {url}")
         v = (validators or {}).get(url, {})
         resp = self.fetcher.get(url, v.get("etag"), v.get("lastModified"))
         if resp.status_code == 304:
-            return PdfFetch(None, url, None, validators or {})
+            return PdfFetch(None, url, None, validators or {}, note)
         _raise_for(resp, url)
         path = self.tmp / f"{page_id}-{rule}.pdf"
         path.write_bytes(resp.content)
         new_v = {url: {"etag": resp.headers.get("etag"),
                        "lastModified": resp.headers.get("last-modified")}}  # fmt: skip
-        return PdfFetch(path, url, hashlib.sha256(resp.content).hexdigest(), new_v)
+        return PdfFetch(path, url, hashlib.sha256(resp.content).hexdigest(), new_v, note)
 
     def load(self, source: LogicalSource, validators: dict) -> tuple[dict[str, str], dict]:
         pages, new_validators = {}, {}

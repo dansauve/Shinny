@@ -37,6 +37,7 @@ A source is accepted only if every catalogued facility for it gets exactly one s
 | `bob-birnie-holiday-pdf` | "holiday public activities schedule" PDF (added to the monthly skating) | `pdf/month.py` | bob-birnie-arena |
 | `ddo-arenas-rule` | `config/rules.yaml`, watching the arenas page text | `sources/rules.py` | ddo-civic-centre-arenas |
 | `kirkland-arena-rule` | `config/rules.yaml`; watcher optional because the page is Cloudflare-blocked | `sources/rules.py` | kirkland-arena |
+| `kirkland-holleuffer-pdf` | Holleuffer "Skating Rink Schedule" PDF (weekly template, colour-coded); only while the rink's status is open (section 14) | `pdf/color_grid.py` | kirkland-holleuffer-park |
 | `dorval-outdoor-rule` | `config/rules.yaml`, watching the hours text; only for rinks whose status isn't closed | `sources/rules.py` | the 5 Dorval outdoor surfaces |
 
 Every reader's output is checked against hand-made tables (`feed/tests/test_schedule_readers.py`) and frozen in `feed/tests/golden/`. The extracted tables to confirm once against the PDFs are in `docs/PDF_CHECK.md`. Schedule sources are read when their last read is 11 or more hours old (so twice a day); an unchanged PDF (same sha256) is never re-parsed, unless `config/taxonomy.yaml` changed since its last parse. Session ids are `sha1(facility|start|activity|title)[:12]`: the title is part of it because Bob-Birnie runs ringette and figure skating at the same time on Dec 22 and 29.
@@ -50,6 +51,7 @@ Fetched from a cloud container (not a home connection) with `User-Agent: ShinnyF
 | Dorval, Beaconsfield, Pointe-Claire, DDO (city + Soluqual), montreal.ca | 200 |
 | Kirkland (`ville.kirkland.qc.ca`) | **403 Cloudflare challenge** (`cf-mitigated: challenge`). Expect the same on GitHub runners. |
 | Kirkland outdoor status JSON (`/rinks-page/api/v1/rinks/`), Dec 2 | **200 JSON** from a cloud fetch tool (not the ShinnyFeed User-Agent), while the outdoor rinks HTML page got 403 in the same run. Not yet confirmed on a GitHub runner. |
+| Kirkland outdoor rinks page and `/client_file/upload/` PDF, Dec 3, home connection | Page: **403 challenge to curl, 200 to httpx** (the snapshot script), same User-Agent, minutes apart: Cloudflare filters on the client, not only the IP. PDF: **200** to both, with `Last-Modified`. Not yet confirmed on a GitHub runner. |
 
 GitHub runners themselves are checked with `snapshot.yml` (see the end of this file).
 
@@ -388,7 +390,43 @@ Golden data, Dec 2, 2026 (city stamp 13:10 Toronto):
 
 Addresses come from the city's park directory PDF (`/client_file/upload/document/Parcs/V2-INVENTAIRE_PARCS_ANG-juin2021.pdf`). Coordinates are the park outlines' centres on OpenStreetMap (most of the rinks themselves aren't mapped there).
 
-Not read yet: the refrigerated rink's "detailed schedule" (hockey, ringette and public skating slots), linked from the page as `client_file/upload/2026VF_(3).pdf` next to an image `horaire_patinoire_2026.png`. A possible sessions source for Holleuffer.
+The refrigerated rink's weekly schedule PDF, linked from this page, is a sessions source: section 14.
+
+## 14. Kirkland: Holleuffer refrigerated rink (sessions)
+
+Page: the outdoor rinks page above · registry id `kirkland-outdoor-page` (kind `pdf-parent`, link rule `holleuffer`) · fixture `feed/fixtures/2026-12-03/kirkland-outdoor-page/` (page and PDF, saved by `snapshot.py`) · reader `pdf/color_grid.py` · feed source `kirkland-holleuffer-pdf`.
+
+**The link has no text.** Under "Refrigerated Ice Rink at Holleuffer Park" ("consult the detailed schedule ... time slots reserved for hockey, ringette, as well as public skating") the page shows an image that links to the PDF:
+
+```html
+<a href="https://www.ville.kirkland.qc.ca/client_file/upload/2026VF_(3).pdf" target="_blank"><img src="/client_file/upload/horaire_patinoire_2026.png" width="100%"></a>
+```
+
+`links.find_pdf_links` matches an image link with no words on the image's alt text and file name, so the rule is `horaire.?patinoire|skating rink schedule`.
+
+**Blocked page, last known URL.** The page is behind the same Cloudflare challenge as the arena page (section 11) for most scripts, and GitHub's runners are expected to get 403. The PDF itself answers. So the link rule carries `last_known` (the URL above): the build discovers the link when the page loads and reads `last_known` only when the page can't be fetched, with a build-log warning every time. When the page does load and links a different file, the build reads that file and warns that `last_known` is out of date. A schedule posted under a new name while the page stays blocked would be missed: open the page in a browser now and then, and run `snapshot.py --only kirkland-outdoor-page` from home (httpx got through on Dec 3). `tests/test_holleuffer.py` fails if the saved page links somewhere other than `last_known`.
+
+**The PDF.** One landscape page, "Horaire de la patinoire / Skating Rink Schedule", `Last-Modified` Dec 1, 2026. A weekly template with **no dates**: 7 day columns (grey header boxes, letter-spaced "L U N D I / M O N D A Y"), time labels 9:00 to 22:00 on the left, and coloured cells with only their times printed in them (plus an icon). The activity is the cell's **fill colour**, explained by the legend under the grid:
+
+| Fill (RGB) | Legend | Feed |
+|---|---|---|
+| green (0.73, 0.87, 0.79) | HOCKEY & RINGUETTE LIBRE / SHINNY HOCKEY & RINGETTE | `shinny`, also `ringette`, "Shinny & Ringette" |
+| yellow (0.97, 0.86, 0.54) | PATIN LIBRE / PUBLIC SKATING | `public_skate`, "Public Skate" |
+| red (1.0, 0.34, 0.34) | (not in the legend) MAINTENANCE | nothing |
+
+The reader takes colours and labels from the legend swatches, not from a fixed table, so a recoloured PDF still reads. Times come from the printed text: the cells are **not drawn to scale** (Monday's 9:00 to 13:00 cell is 126 pt per hour, 19:15 to 22:30 is 144). Validation: exactly one time range in each coloured cell, no time printed outside one, each day's cells in order without overlaps, every day has a cell.
+
+**When it applies.** Nothing on the page or the PDF says when the schedule starts or ends, so, like Dorval's outdoor hours, sessions are published **only while Holleuffer's live status is open** (`open`, `good`, `fair` or `poor`; Kirkland's poor is an open rink with poor ice). Closed, unknown or stale status: no sessions, and the build log says why. If the status JSON is blocked on GitHub, the sessions go with it.
+
+Golden data (the PDF of Dec 1, 2026; `H` Shinny & Ringette, `S` Public Skate), 33 sessions a week:
+
+| Day | Sessions |
+|---|---|
+| Mon, Wed, Thu | 09:00–13:00 H · 14:00–17:15 H · 17:15–19:00 S · 19:15–22:30 H |
+| Tue | 09:00–10:30 S · 10:30–13:00 H · 14:00–17:15 H · 17:15–19:00 S · 19:15–22:30 H |
+| Fri | 09:00–10:30 S · 10:30–13:00 H · 14:00–19:00 H · 19:15–21:30 S · 21:30–22:30 H |
+| Sat | 09:00–10:00 S · 10:20–13:30 H · 13:50–15:30 S · 15:45–20:00 H · 20:20–21:30 S · 21:30–22:30 H |
+| Sun | 09:00–10:00 H · 10:20–13:30 S · 13:50–17:30 H · 17:50–20:00 S · 20:20–22:30 H |
 
 ---
 

@@ -12,6 +12,7 @@ from shinnyfeed.sources.registry import SOURCES, by_id
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 DEC1 = FIXTURES / "2026-12-01"
 DEC2 = FIXTURES / "2026-12-02"
+DEC3 = FIXTURES / "2026-12-03"
 
 
 def test_registry_ids_unique_and_https():
@@ -71,7 +72,7 @@ def test_dorval_rules_links_are_link_only():
     assert not any(link.download for link in rules)
 
 
-@pytest.mark.parametrize("folder", [DEC1, DEC2])
+@pytest.mark.parametrize("folder", [DEC1, DEC2, DEC3])
 def test_manifest_files_exist(folder):
     for entry in json.loads((folder / "manifest.json").read_text())["entries"]:
         if "file" in entry:
@@ -80,10 +81,11 @@ def test_manifest_files_exist(folder):
 
 
 def test_manifests_cover_every_source():
-    """Dec 1 is the full snapshot; Dec 2 adds the Kirkland outdoor JSON found that day."""
+    """Dec 1 is the full snapshot; Dec 2 adds the Kirkland outdoor JSON found that day, Dec 3
+    the Kirkland outdoor rinks page with the Holleuffer schedule PDF."""
     seen = {
         e["source_id"]
-        for folder in (DEC1, DEC2)
+        for folder in (DEC1, DEC2, DEC3)
         for e in json.loads((folder / "manifest.json").read_text())["entries"]
     }
     assert seen == {s.id for s in SOURCES}
