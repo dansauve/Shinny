@@ -19,16 +19,20 @@ from shinnyfeed.taxonomy import classify
 
 GOLDEN = Path(__file__).resolve().parent / "golden"
 TODAY = date(2026, 12, 1)
-CODE = {"public_skate": "SK", "family_hockey": "FH", "shinny": "SH", "stick_puck": "SP"}
+CODE = {
+    "public_skate": "SK",
+    "family_hockey": "FH",
+    "shinny": "SH",
+    "stick_puck": "SP",
+    "ringette": "RG",
+}
 
 
 def code(label: str) -> str:
     c = classify(label)
     if c is None:
         return "MT" if "entretien" in label.lower() else "CLOSED"
-    if c.activity == "other":
-        return "RG" if "ringuette" in label.lower() else "OT"
-    return CODE[c.activity]
+    return CODE.get(c.activity, "OT")
 
 
 def hm(t):

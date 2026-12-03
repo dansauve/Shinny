@@ -124,6 +124,7 @@ def build_sessions(
                 source_id=source_id,
                 method=method,
                 registration=c.registration,
+                also_activities=c.also,
             )
         )
     return result

@@ -70,7 +70,10 @@ def test_dorval_holiday_overrides_season(catalogue):
         for s in holiday
         if s["start"].startswith("2026-12-24")
     ]
-    assert xmas_eve == [("09:00", "10:30", "Public Skate"), ("10:45", "12:00", "Stick & Puck")]
+    assert xmas_eve == [
+        ("09:00", "10:30", "Public Skate"),
+        ("10:45", "12:00", "Stick & Puck / Ring"),
+    ]
     assert not [s for s in holiday if s["start"].startswith("2026-12-25")]
     sat = [
         (s["start"][11:16], s["end"][11:16]) for s in holiday if s["start"].startswith("2026-12-26")
@@ -129,6 +132,29 @@ def test_unchanged_pdf_is_not_reparsed(catalogue, first, monkeypatch):
     feed, _, runs = run(catalogue, state=good_state, now=NOW + timedelta(hours=12))
     assert source(feed, "dorval-covered-season-pdf")["ok"] is True
     assert "PDF unchanged: reused last parse" in warnings(runs, "dorval-covered-season-pdf")
+
+
+def test_unchanged_pdf_is_reparsed_once_the_taxonomy_changes(catalogue, first):
+    """Some documents keep classified sessions, so a new taxonomy must not reuse them."""
+    _, good_state, _ = first
+    older = json.loads(json.dumps(good_state))
+    doc = older["sources"]["beaconsfield-next-week-pdf"]
+    assert doc["taxonomy"]
+    doc["taxonomy"] = "an-older-taxonomy"
+    # what that older taxonomy made of the mixed mini session
+    for s in doc["doc"]["sessions"]:
+        s.pop("alsoActivities", None)
+    feed, new_state, runs = run(catalogue, state=older, now=NOW + timedelta(hours=12))
+    assert "PDF unchanged: reused last parse" not in warnings(runs, "beaconsfield-next-week-pdf")
+    mini = [s for s in sessions(feed, "beaconsfield-next-week-pdf") if "Mini" in s["title"]]
+    assert [s.get("alsoActivities") for s in mini] == [["ringette"]]
+    assert new_state["sources"]["beaconsfield-next-week-pdf"]["taxonomy"] == doc_taxonomy()
+
+
+def doc_taxonomy():
+    from shinnyfeed.taxonomy import fingerprint
+
+    return fingerprint()
 
 
 def test_schedules_run_twice_a_day(catalogue, first):

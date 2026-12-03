@@ -201,14 +201,26 @@ public struct Session: Codable, Sendable, Equatable, Identifiable, Hashable {
     public var method: SessionMethod
     public var stale: Bool
     public var registration: Bool
+    /// Other activities the session also counts as: a "mini shinny / ringette" is shinny and ringette.
+    public var alsoActivities: [Activity]
 
     public init(id: String, facilityId: String, activity: Activity, title: String, rawLabel: String? = nil,
                 ageMin: Int? = nil, ageMax: Int? = nil, start: Date, end: Date, sourceId: String? = nil,
-                method: SessionMethod = .html, stale: Bool = false, registration: Bool = false) {
+                method: SessionMethod = .html, stale: Bool = false, registration: Bool = false,
+                alsoActivities: [Activity] = []) {
         self.id = id; self.facilityId = facilityId; self.activity = activity; self.title = title
         self.rawLabel = rawLabel; self.ageMin = ageMin; self.ageMax = ageMax; self.start = start; self.end = end
         self.sourceId = sourceId; self.method = method; self.stale = stale; self.registration = registration
+        self.alsoActivities = alsoActivities
     }
+
+    /// Its activity first, then the ones it also counts as.
+    public var activities: [Activity] {
+        [activity] + alsoActivities.filter { $0 != activity }
+    }
+
+    /// "Shinny · Ringette".
+    public var activitiesLabel: String { activities.map(\.label).joined(separator: " · ") }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -225,10 +237,15 @@ public struct Session: Codable, Sendable, Equatable, Identifiable, Hashable {
         method = (try? c.decodeIfPresent(SessionMethod.self, forKey: .method)) ?? .unknown
         stale = (try? c.decodeIfPresent(Bool.self, forKey: .stale)) ?? false
         registration = (try? c.decodeIfPresent(Bool.self, forKey: .registration)) ?? false
+        // An activity this app doesn't know yet is left out rather than shown as "other".
+        let also = (try? c.decodeIfPresent([String].self, forKey: .alsoActivities)) ?? []
+        var seen: Set<Activity> = [activity]
+        alsoActivities = also.compactMap { Activity(rawValue: $0) }.filter { $0 != .other && seen.insert($0).inserted }
     }
 
     enum CodingKeys: String, CodingKey {
         case id, facilityId, activity, title, rawLabel, ageMin, ageMax, start, end, sourceId, method, stale, registration
+        case alsoActivities
     }
 
     public func isInProgress(at now: Date) -> Bool { start <= now && now < end }

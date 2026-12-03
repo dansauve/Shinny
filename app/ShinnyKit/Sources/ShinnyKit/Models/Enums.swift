@@ -36,11 +36,12 @@ public enum Activity: String, LenientEnum {
     case familyHockey = "family_hockey"
     case shinny
     case stickPuck = "stick_puck"
+    case ringette
     case other
     public static let fallback = Activity.other
 
-    /// The four activities the app filters on, in chip order.
-    public static let filterable: [Activity] = [.publicSkate, .familyHockey, .shinny, .stickPuck]
+    /// The activities the app filters on, in chip order.
+    public static let filterable: [Activity] = [.publicSkate, .familyHockey, .shinny, .stickPuck, .ringette]
 
     public var label: String {
         switch self {
@@ -48,8 +49,15 @@ public enum Activity: String, LenientEnum {
         case .familyHockey: "Family hockey"
         case .shinny: "Shinny"
         case .stickPuck: "Stick & puck"
+        case .ringette: "Ringette"
         case .other: "Other"
         }
+    }
+
+    /// Whether a reminder saved with `stored` means this activity. Ringette sessions were once
+    /// filed as `other`, so a reminder saved on one then still finds it.
+    public func isSaved(as stored: Activity) -> Bool {
+        self == stored || (self == .ringette && stored == .other)
     }
 }
 

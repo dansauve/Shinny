@@ -38,6 +38,41 @@ struct SessionMarks: View {
     }
 }
 
+/// A session's activity bar: its activity's colour, or one band per activity, top to bottom,
+/// when it counts as more than one ("mini shinny / ringette" is sea over violet). The title says
+/// the same in words.
+struct ActivityBar: View {
+    let activities: [Activity]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(activities, id: \.self) { ShinnyTokens.color($0) }
+        }
+        .frame(width: ShinnyTokens.barWidth)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.bar))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Each activity a session counts as: its dot and its name, "● Shinny ● Ringette".
+struct ActivityTags: View {
+    let session: Session
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ForEach(session.activities, id: \.self) { activity in
+                HStack(spacing: 6) {
+                    Circle().fill(ShinnyTokens.color(activity))
+                        .frame(width: ShinnyTokens.dot, height: ShinnyTokens.dot)
+                    Text(activity.label)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(session.activitiesLabel))
+    }
+}
+
 /// One session in a list: start time, its activity's bar, title and rink, marks.
 struct SessionRow: View {
     @Environment(FeedStore.self) private var store
@@ -60,9 +95,7 @@ struct SessionRow: View {
             }
             .frame(minWidth: 56, alignment: .leading)
 
-            RoundedRectangle(cornerRadius: Radius.bar)
-                .fill(ShinnyTokens.color(session.activity))
-                .frame(width: ShinnyTokens.barWidth)
+            ActivityBar(activities: session.activities)
                 .padding(.vertical, 4)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -75,7 +108,7 @@ struct SessionRow: View {
                         Text("\(facility.name) · \(facility.cityName)")
                             .lineLimit(1)
                     } else {
-                        Text(session.activity.label)
+                        Text(session.activitiesLabel)
                     }
                     SessionMarks(session: session)
                 }

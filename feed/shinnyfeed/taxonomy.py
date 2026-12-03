@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
 
@@ -22,6 +23,7 @@ class Classified:
     age_max: int | None
     registration: bool
     matched: bool  # False: fell through to `other`, log it
+    also: list[str] = field(default_factory=list)  # secondary activities, `also` in taxonomy.yaml
 
 
 def normalize(label: str) -> str:
@@ -31,9 +33,36 @@ def normalize(label: str) -> str:
 
 
 @cache
+def _config() -> dict:
+    return yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+
+
+@cache
+def fingerprint() -> str:
+    """Changes whenever taxonomy.yaml does: a cached parse made under another one is redone."""
+    return hashlib.sha256(CONFIG.read_bytes()).hexdigest()[:16]
+
+
+@cache
 def _rules() -> tuple[tuple[re.Pattern[str], dict], ...]:
-    raw = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
-    return tuple((re.compile(r["pattern"]), r) for r in raw["rules"])
+    return tuple((re.compile(r["pattern"]), r) for r in _config()["rules"])
+
+
+@cache
+def _also_rules() -> tuple[tuple[re.Pattern[str], str], ...]:
+    return tuple((re.compile(r["pattern"]), r["activity"]) for r in _config().get("also") or [])
+
+
+def _matches(rx: re.Pattern[str], norm: str) -> bool:
+    # Matching ignores spaces too, for PDFs that lose them ("NOPUBLICACTIVITY").
+    return bool(rx.search(norm) or rx.search(norm.replace(" ", "")))
+
+
+def also_activities(label: str, activity: str) -> list[str]:
+    """Secondary activities for a label: each `also` rule that matches, besides `activity`."""
+    norm = normalize(label)
+    found = [a for rx, a in _also_rules() if a != activity and _matches(rx, norm)]
+    return list(dict.fromkeys(found))
 
 
 def ages(label: str) -> tuple[int | None, int | None]:
@@ -51,8 +80,7 @@ def classify(label: str) -> Classified | None:
     registration = label.lstrip().startswith("*") or "<strong>*" in label
     age_min, age_max = ages(label)
     for rx, rule in _rules():
-        # Matching ignores spaces too, for PDFs that lose them ("NOPUBLICACTIVITY").
-        if rx.search(norm) or rx.search(norm.replace(" ", "")):
+        if _matches(rx, norm):
             if rule.get("skip"):
                 return None
             title = rule["title"]
@@ -67,6 +95,7 @@ def classify(label: str) -> Classified | None:
                 age_max=rule.get("ageMax", age_max),
                 registration=registration,
                 matched=True,
+                also=also_activities(label, rule["activity"]),
             )
     return Classified(
         "other",
@@ -75,4 +104,5 @@ def classify(label: str) -> Classified | None:
         age_max,
         registration,
         matched=False,
+        also=also_activities(label, "other"),
     )

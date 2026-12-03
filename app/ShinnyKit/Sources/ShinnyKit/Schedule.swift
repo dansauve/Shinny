@@ -30,11 +30,12 @@ public enum ScheduleLogic {
         return sessions.filter { $0.start > now && $0.start >= from }.sorted(by: order).first
     }
 
-    /// Sessions that start on `day`, optionally only some activities, by start time.
+    /// Sessions that start on `day`, optionally only some activities (any a session counts as),
+    /// by start time.
     public static func sessions(_ sessions: [Session], on day: Day, activities: Set<Activity>? = nil) -> [Session] {
         let start = day.start, end = day.end
         return sessions.filter { s in
-            s.start >= start && s.start < end && (activities.map { $0.contains(s.activity) } ?? true)
+            s.start >= start && s.start < end && (activities.map { !$0.isDisjoint(with: s.activities) } ?? true)
         }.sorted(by: order)
     }
 

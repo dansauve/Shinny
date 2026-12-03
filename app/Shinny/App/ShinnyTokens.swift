@@ -12,9 +12,14 @@ enum ShinnyTokens {
         case .familyHockey: .coral
         case .shinny: .sea
         case .stickPuck: .seafoam
+        case .ringette: ringette
         case .other: .slate
         }
     }
+
+    /// Ringette's violet: Shinny's own, since none of Horizon's named colours is free for an
+    /// activity (gold is now, red is late). 3.7:1 or better on the page in either appearance.
+    static let ringette = Color(rgb: 0x8C6BD6)
 
     /// Shinny's accent, the sea: on the tab you're in and the text cursor only.
     static let accent = Accent(

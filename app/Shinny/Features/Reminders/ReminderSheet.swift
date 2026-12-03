@@ -103,10 +103,7 @@ struct ReminderSheet: View {
     private func header(_ facility: Facility?) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Circle().fill(ShinnyTokens.color(session.activity)).frame(width: ShinnyTokens.dot, height: ShinnyTokens.dot)
-                    Text(session.activity.label)
-                }
+                ActivityTags(session: session)
                 .font(.horizon(.caption, weight: .semibold))
                 .foregroundStyle(PageInk.secondary)
                 Text(session.title)

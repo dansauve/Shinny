@@ -38,7 +38,11 @@ public struct WeeklySlot: Codable, Sendable, Hashable {
                   weekday: c.weekday!, hour: c.hour!, minute: c.minute!)
     }
 
-    public func matches(_ session: Session) -> Bool { WeeklySlot(session) == self }
+    public func matches(_ session: Session) -> Bool {
+        let slot = WeeklySlot(session)
+        return slot.facilityId == facilityId && session.activity.isSaved(as: activity)
+            && slot.weekday == weekday && slot.hour == hour && slot.minute == minute
+    }
 
     /// "Saturday", "Saturdays".
     public var weekdayName: String { Toronto.calendar.weekdaySymbols[weekday - 1] }
@@ -63,7 +67,7 @@ public struct SessionRef: Codable, Sendable, Hashable {
     /// The same session in a newer feed: same id, or same facility, activity and start.
     public func find(in sessions: [Session]) -> Session? {
         sessions.first { $0.id == sessionId }
-            ?? sessions.first { $0.facilityId == facilityId && $0.activity == activity && $0.start == start }
+            ?? sessions.first { $0.facilityId == facilityId && $0.activity.isSaved(as: activity) && $0.start == start }
     }
 }
 
@@ -95,7 +99,7 @@ public struct ReminderRule: Codable, Sendable, Hashable, Identifiable {
     public func covers(_ session: Session) -> Bool {
         switch kind {
         case .once(let ref): ref.sessionId == session.id
-            || (ref.facilityId == session.facilityId && ref.activity == session.activity && ref.start == session.start)
+            || (ref.facilityId == session.facilityId && session.activity.isSaved(as: ref.activity) && ref.start == session.start)
         case .weekly(let slot): slot.matches(session)
         }
     }

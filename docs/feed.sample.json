@@ -210,6 +210,34 @@
       "end": "2026-12-12T14:20:00-05:00",
       "sourceId": "bob-birnie-monthly-pdf",
       "method": "pdf"
+    },
+    {
+      "id": "e81d07",
+      "facilityId": "dorval-covered-rink",
+      "activity": "ringette",
+      "title": "Ringette",
+      "rawLabel": "Ringuette libre Recreational ringette",
+      "ageMin": null,
+      "ageMax": null,
+      "start": "2026-12-12T16:15:00-05:00",
+      "end": "2026-12-12T17:30:00-05:00",
+      "sourceId": "dorval-covered-season-pdf",
+      "method": "pdf"
+    },
+    {
+      "id": "f2a6c3",
+      "facilityId": "beaconsfield-arena",
+      "activity": "shinny",
+      "alsoActivities": ["ringette"],
+      "title": "Mini Shinny / Ringette (4–7)",
+      "rawLabel": "* MINI SHINNY / RINGUETTE (4-7)",
+      "ageMin": 4,
+      "ageMax": 7,
+      "start": "2026-12-12T17:45:00-05:00",
+      "end": "2026-12-12T18:35:00-05:00",
+      "sourceId": "beaconsfield-weekly-html",
+      "method": "html",
+      "registration": true
     }
   ],
   "notices": [

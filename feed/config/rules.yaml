@@ -56,17 +56,17 @@ kirkland-arena-rule:
        slots: {mon: "11:45-12:45", wed: "11:45-12:45"}}
   # Special Schedule for School Holidays (pedagogical days)
   dates:
-    - {date: 2026-09-25, time: "10:00-10:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: other, ageMin: 6, ageMax: 17}
+    - {date: 2026-09-25, time: "10:00-10:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: ringette, ageMin: 6, ageMax: 17}
     - {date: 2026-09-25, time: "11:00-11:50", label: "Shinny hockey (8 to 17 year olds)", title: "Shinny (8–17)", activity: shinny, ageMin: 8, ageMax: 17}
     - {date: 2026-09-25, time: "12:00-14:15", label: "Public skating (for all)", title: "Public Skate", activity: public_skate}
-    - {date: 2026-11-13, time: "10:00-10:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: other, ageMin: 6, ageMax: 17}
+    - {date: 2026-11-13, time: "10:00-10:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: ringette, ageMin: 6, ageMax: 17}
     - {date: 2026-11-13, time: "11:00-11:50", label: "Shinny hockey (8 to 17 year olds)", title: "Shinny (8–17)", activity: shinny, ageMin: 8, ageMax: 17}
     - {date: 2026-11-13, time: "12:00-14:15", label: "Public skating (for all)", title: "Public Skate", activity: public_skate}
-    - {date: 2027-02-05, time: "10:00-10:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: other, ageMin: 6, ageMax: 17}
+    - {date: 2027-02-05, time: "10:00-10:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: ringette, ageMin: 6, ageMax: 17}
     - {date: 2027-02-05, time: "11:00-11:50", label: "Shinny hockey (8 to 17 year olds)", title: "Shinny (8–17)", activity: shinny, ageMin: 8, ageMax: 17}
     - {date: 2027-02-05, time: "12:00-14:15", label: "Public skating (for all)", title: "Public Skate", activity: public_skate}
     - {date: 2027-02-15, time: "12:00-13:45", label: "Public skating (for all)", title: "Public Skate", activity: public_skate}
-    - {date: 2027-02-15, time: "14:00-14:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: other, ageMin: 6, ageMax: 17}
+    - {date: 2027-02-15, time: "14:00-14:50", label: "Open ringette (6 to 17 year olds)", title: "Ringette (6–17)", activity: ringette, ageMin: 6, ageMax: 17}
     - {date: 2027-02-15, time: "15:00-15:50", label: "Shinny hockey (8 to 17 year olds)", title: "Shinny (8–17)", activity: shinny, ageMin: 8, ageMax: 17}
   # Holiday Skating event page (/culture-and-recreation/events/holiday-skating), read by Dan on
   # Dec 2, 2026: "Sunday, December 20 from 2 to 3:45 pm, Sports Complex Arena, admission:

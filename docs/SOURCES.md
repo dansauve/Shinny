@@ -39,7 +39,7 @@ A source is accepted only if every catalogued facility for it gets exactly one s
 | `kirkland-arena-rule` | `config/rules.yaml`; watcher optional because the page is Cloudflare-blocked | `sources/rules.py` | kirkland-arena |
 | `dorval-outdoor-rule` | `config/rules.yaml`, watching the hours text; only for rinks whose status isn't closed | `sources/rules.py` | the 5 Dorval outdoor surfaces |
 
-Every reader's output is checked against hand-made tables (`feed/tests/test_schedule_readers.py`) and frozen in `feed/tests/golden/`. The extracted tables to confirm once against the PDFs are in `docs/PDF_CHECK.md`. Schedule sources are read when their last read is 11 or more hours old (so twice a day); an unchanged PDF (same sha256) is never re-parsed. Session ids are `sha1(facility|start|activity|title)[:12]`: the title is part of it because Bob-Birnie runs ringette and figure skating at the same time on Dec 22 and 29.
+Every reader's output is checked against hand-made tables (`feed/tests/test_schedule_readers.py`) and frozen in `feed/tests/golden/`. The extracted tables to confirm once against the PDFs are in `docs/PDF_CHECK.md`. Schedule sources are read when their last read is 11 or more hours old (so twice a day); an unchanged PDF (same sha256) is never re-parsed, unless `config/taxonomy.yaml` changed since its last parse. Session ids are `sha1(facility|start|activity|title)[:12]`: the title is part of it because Bob-Birnie runs ringette and figure skating at the same time on Dec 22 and 29.
 
 ## Access from datacenter IPs (M0)
 

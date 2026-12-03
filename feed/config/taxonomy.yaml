@@ -2,6 +2,7 @@
 # Rules are tried in order against the folded label (lowercase, no accents, no '*', single spaces).
 # `skip: true` means the label is not a session (maintenance, closed, no activity).
 # Unmatched labels map to `other` and are written to the build log.
+# `also` (after the rules) adds secondary activities: a session is listed under those too.
 
 rules:
   # ---- not sessions ----
@@ -11,6 +12,7 @@ rules:
   - {pattern: "no ?(public )?skating", skip: true}
 
   # ---- shinny (before hockey familial / public skate, more specific first) ----
+  - {pattern: "mini (shinny|hockey) ?/ ?ringuette", activity: shinny, title: "Mini Shinny / Ringette"}
   - {pattern: "mini (shinny|hockey)", activity: shinny, title: "Mini Shinny"}
   - {pattern: "junior shinny|shinny hockey junior|hockey shinny junior", activity: shinny, title: "Junior Shinny"}
   - {pattern: "shinny (hockey )?35\\+|hockey shinny 35\\+", activity: shinny, title: "Shinny 35+"}
@@ -23,12 +25,15 @@ rules:
   # ---- shinny, generic ----
   - {pattern: "hockey libre|shinny", activity: shinny, title: "Shinny"}
 
-  # ---- stick and puck ----
+  # ---- stick and puck (Dorval's also allows a ringette ring: "Stick and Puck/ Ring") ----
+  - {pattern: "puck ?/ ?ring\\b|rondelle ?/ ?anneau", activity: stick_puck, title: "Stick & Puck / Ring"}
   - {pattern: "stick (and|&) puck|baton[- ]et[- ]rondelle|baton[- ]rondelle", activity: stick_puck, title: "Stick & Puck"}
+
+  # ---- ringette ----
+  - {pattern: "ringuette|ringette", activity: ringette, title: "Ringette"}
 
   # ---- other (checked before public skate so "public figure skating" isn't a public skate) ----
   - {pattern: "figure skat|patin(age)? artistique", activity: other, title: "Figure Skating"}
-  - {pattern: "ringuette|ringette", activity: other, title: "Ringette"}
   - {pattern: "prescolaire|preschool", activity: other, title: "Preschool Skating"}
 
   # ---- public skate ----
@@ -36,3 +41,8 @@ rules:
   - {pattern: "adventuring elves|lutins aventuriers", activity: public_skate, title: "Public Skate: The Adventuring Elves"}
   - {pattern: "adult public skat|patinage libre adulte", activity: public_skate, title: "Adult Public Skate", ageMin: 18}
   - {pattern: "public skat|patin(age)? libre|recreational skating|patinage recreatif", activity: public_skate, title: "Public Skate"}
+
+# Secondary activities, checked against every session label after its rule: a session whose
+# label matches is also listed under `activity` (unless that is already its activity).
+also:
+  - {pattern: "ringuette|ringette|puck ?/ ?ring\\b|rondelle ?/ ?anneau", activity: ringette}

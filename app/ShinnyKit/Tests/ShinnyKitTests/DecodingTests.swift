@@ -7,7 +7,12 @@ import Testing
         let feed = try Fixtures.sample()
         #expect(feed.version == 1)
         #expect(feed.facilities.count == 5)
-        #expect(feed.sessions.count == 4)
+        #expect(feed.sessions.count == 6)
+        let ringette = try #require(feed.sessions.first { $0.id == "e81d07" })
+        #expect(ringette.activity == .ringette && ringette.activities == [.ringette])
+        let mini = try #require(feed.sessions.first { $0.id == "f2a6c3" })
+        #expect(mini.activity == .shinny && mini.activities == [.shinny, .ringette])
+        #expect(mini.activitiesLabel == "Shinny · Ringette")
         #expect(feed.family.favourites == ["dorval-covered-rink", "beaconsfield-arena", "kirkland-arena"])
         let pdf = try #require(feed.sources.first { $0.id == "dorval-covered-season-pdf" })
         #expect(pdf.validFrom == Day(year: 2026, month: 9, day: 1))
@@ -67,6 +72,22 @@ import Testing
         #expect(feed.sessions[0].method == .unknown)
         #expect(feed.sessions[1].method == .unknown)
         #expect(feed.generatedAt == toronto("2026-12-12 09:40"))
+    }
+
+    @Test func alsoActivitiesAreLenient() throws {
+        let json = """
+        {"version":1,"generatedAt":"2026-12-12T14:40:00Z","sessions":[
+          {"id":"a","facilityId":"f","activity":"shinny","title":"Mini","start":"2026-12-12T10:00:00-05:00","end":"2026-12-12T11:00:00-05:00",
+           "alsoActivities":["ringette","curling","other","shinny","ringette"]},
+          {"id":"b","facilityId":"f","activity":"stick_puck","title":"Stick","start":"2026-12-12T10:00:00-05:00","end":"2026-12-12T11:00:00-05:00",
+           "alsoActivities":"ringette"},
+          {"id":"c","facilityId":"f","activity":"public_skate","title":"Skate","start":"2026-12-12T10:00:00-05:00","end":"2026-12-12T11:00:00-05:00"}
+        ]}
+        """
+        let feed = try FeedDecoding.decode(Data(json.utf8))
+        // unknown, "other", the session's own activity and repeats are left out; a non-list is none
+        #expect(feed.sessions.map(\.alsoActivities) == [[.ringette], [], []])
+        #expect(feed.sessions.map(\.activitiesLabel) == ["Shinny · Ringette", "Stick & puck", "Public skate"])
     }
 
     @Test func missingArraysAndFamilyAreEmpty() throws {

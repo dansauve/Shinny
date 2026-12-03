@@ -62,7 +62,7 @@ class SourceResult(Model):
     warnings: list[str] = Field(default_factory=list)
 
 
-Activity = Literal["public_skate", "family_hockey", "shinny", "stick_puck", "other"]
+Activity = Literal["public_skate", "family_hockey", "shinny", "stick_puck", "ringette", "other"]
 Method = Literal["html", "pdf", "llm", "rule", "manual"]
 
 
@@ -80,6 +80,15 @@ class Session(Model):
     method: Method
     stale: bool = False
     registration: bool = False
+    # Other activities the session also counts as (a mixed "mini shinny / ringette").
+    also_activities: list[Activity] = Field(default_factory=list)
+
+    def dump(self) -> dict:
+        """Leaves `alsoActivities` out when there are none, as most sessions have."""
+        data = super().dump()
+        if not data["alsoActivities"]:
+            del data["alsoActivities"]
+        return data
 
 
 class Notice(Model):

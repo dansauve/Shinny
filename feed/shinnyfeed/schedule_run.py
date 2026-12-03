@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from shinnyfeed import taxonomy
 from shinnyfeed.models import ScheduleResult, Session, SourceEntry
 from shinnyfeed.pdf import llm
 from shinnyfeed.sessions import build_sessions
@@ -102,10 +103,15 @@ def _read(src: ScheduleSource, loader, ctx: Context, prev: dict) -> tuple[dict, 
         doc = src.read(Input(html=html, page_url=page_url), ctx)
         return doc, updates, warnings, {}
 
-    fetched: PdfFetch = loader.pdf(src.page, src.pdf_rule, html, page_url, prev.get("validators"))
+    # Some documents keep classified sessions, so a parse made under another taxonomy is redone,
+    # from the whole PDF: no validators, so the server can't answer 304.
+    same_taxonomy = prev.get("taxonomy") == taxonomy.fingerprint()
+    validators = prev.get("validators") if same_taxonomy else None
+    fetched: PdfFetch = loader.pdf(src.page, src.pdf_rule, html, page_url, validators)
     updates.update(url=fetched.url, validators=fetched.validators or prev.get("validators", {}))
+    updates["taxonomy"] = taxonomy.fingerprint()
     same_pdf = fetched.path is None or (fetched.sha256 and fetched.sha256 == prev.get("sha256"))
-    if same_pdf and prev.get("doc") and prev.get("url") == fetched.url:
+    if same_pdf and same_taxonomy and prev.get("doc") and prev.get("url") == fetched.url:
         updates["sha256"] = prev.get("sha256")
         return prev["doc"], updates, ["PDF unchanged: reused last parse"], {}
     if fetched.path is None:  # 304 but nothing cached

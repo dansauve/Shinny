@@ -25,11 +25,7 @@ struct HeroCard: View {
                         .background(Capsule().fill(MeetingFlagStyle.aheadFill))
                 }
                 Spacer()
-                HStack(spacing: 6) {
-                    Circle().fill(ShinnyTokens.color(session.activity))
-                        .frame(width: ShinnyTokens.dot, height: ShinnyTokens.dot)
-                    Text(session.activity.label)
-                }
+                ActivityTags(session: session)
                 .font(.horizon(.caption, weight: .semibold))
                 .foregroundStyle(PageInk.secondary)
             }

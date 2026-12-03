@@ -14,6 +14,7 @@ from shinnyfeed.dates import TZ, iso
 from shinnyfeed.models import Notice, ScheduleResult, Session
 from shinnyfeed.sessions import session_id
 from shinnyfeed.sources.base import ParseError, html
+from shinnyfeed.taxonomy import also_activities
 
 CONFIG = Path(__file__).resolve().parents[2] / "config" / "rules.yaml"
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -60,6 +61,7 @@ def _session(set_id: str, facility_id: str, rule: dict, day: date, a: str, b: st
         source_id=set_id,
         method="rule",
         registration=bool(rule.get("registration", False)),
+        also_activities=also_activities(rule["label"], rule["activity"]),
     )
 
 

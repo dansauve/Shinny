@@ -135,11 +135,12 @@ public final class FeedStore {
 
     private var allSessions: [Session] { feed?.sessions ?? [] }
 
-    /// Now shows the four activities the family goes to; "other" (figure skating, ringette) is
-    /// listed on a rink's own page only.
+    /// Now shows the activities the family goes to; "other" (figure skating, preschool) is
+    /// listed on a rink's own page only. A filter keeps a session that counts as that activity
+    /// at all, so "mini shinny / ringette" is under Shinny and under Ringette.
     private var nowSessions: [Session] {
         guard let nowFilter else { return allSessions.filter { $0.activity != .other } }
-        return allSessions.filter { $0.activity == nowFilter }
+        return allSessions.filter { $0.activities.contains(nowFilter) }
     }
 
     public var hero: Session? {

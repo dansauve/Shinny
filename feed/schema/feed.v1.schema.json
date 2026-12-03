@@ -78,13 +78,14 @@
         "stale": {"type": "boolean"}
       }
     },
+    "activity": {"enum": ["public_skate", "family_hockey", "shinny", "stick_puck", "ringette", "other"]},
     "session": {
       "type": "object",
       "required": ["id", "facilityId", "activity", "title", "rawLabel", "ageMin", "ageMax", "start", "end", "sourceId", "method"],
       "properties": {
         "id": {"type": "string", "minLength": 1},
         "facilityId": {"$ref": "#/$defs/id"},
-        "activity": {"enum": ["public_skate", "family_hockey", "shinny", "stick_puck", "other"]},
+        "activity": {"$ref": "#/$defs/activity"},
         "title": {"type": "string", "minLength": 1},
         "rawLabel": {"type": "string"},
         "ageMin": {"type": ["integer", "null"], "minimum": 0},
@@ -94,7 +95,8 @@
         "sourceId": {"$ref": "#/$defs/id"},
         "method": {"enum": ["html", "pdf", "llm", "rule", "manual"]},
         "stale": {"type": "boolean"},
-        "registration": {"type": "boolean"}
+        "registration": {"type": "boolean"},
+        "alsoActivities": {"description": "Other activities the session also counts as (a mixed mini shinny / ringette). Omitted when none.", "type": "array", "items": {"$ref": "#/$defs/activity"}, "uniqueItems": true}
       }
     },
     "notice": {

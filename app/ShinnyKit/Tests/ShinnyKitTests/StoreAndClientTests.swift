@@ -47,7 +47,7 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
         loader.fail = true
         let third = try await client.refresh()
         #expect(third.origin == .cacheOffline)
-        #expect(third.feed.sessions.count == 4)
+        #expect(third.feed.sessions.count == 6)
     }
 
     @Test func noCacheAndNoNetworkThrows() async {
@@ -65,7 +65,7 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
         let client = FeedClient(url: url, loader: loader, cache: tempCache())
         _ = try await client.refresh()
         #expect(try await client.refresh().origin == .cacheOffline)
-        #expect(try await client.refresh().feed.sessions.count == 4)
+        #expect(try await client.refresh().feed.sessions.count == 6)
     }
 
     @Test @MainActor func storeShowsTheCacheThenRefreshes() async throws {
@@ -76,7 +76,7 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
         let store = FeedStore(client: FeedClient(url: url, loader: loader, cache: cache), store: MemoryKeyValueStore(),
                               now: Frozen(date: toronto("2026-12-12 09:40")).now)
         await store.start()
-        #expect(store.feed?.sessions.count == 4)
+        #expect(store.feed?.sessions.count == 6)
         #expect(store.isOffline)
         #expect(store.hero?.id == "3f1c9a")
     }
@@ -86,10 +86,27 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
     @Test func nowFiltersAndLaterToday() throws {
         let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: toronto("2026-12-12 09:40"))
         #expect(store.hero?.id == "3f1c9a")
-        #expect(store.laterToday.map(\.id) == ["a77e02", "b9d410", "c0e5b7"])
+        #expect(store.laterToday.map(\.id) == ["a77e02", "b9d410", "c0e5b7", "e81d07", "f2a6c3"])
         store.nowFilter = .familyHockey
         #expect(store.hero?.id == "a77e02")
         #expect(store.laterToday.isEmpty)
+    }
+
+    /// Ringette is its own filter, and a mixed "mini shinny / ringette" is under both.
+    @Test func ringetteFilterIncludesMixedSessions() throws {
+        let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: toronto("2026-12-12 09:40"))
+        store.nowFilter = .ringette
+        #expect(store.hero?.id == "e81d07")
+        #expect(store.laterToday.map(\.id) == ["f2a6c3"])
+        store.nowFilter = .shinny
+        #expect(store.hero?.id == "b9d410")
+        #expect(store.laterToday.map(\.id) == ["f2a6c3"])
+
+        let day = Day(year: 2026, month: 12, day: 12)
+        store.scheduleActivities = [.ringette]
+        #expect(store.scheduleSessions(on: day).map(\.id) == ["e81d07", "f2a6c3"])
+        store.scheduleActivities = [.shinny]
+        #expect(store.scheduleSessions(on: day).map(\.id) == ["b9d410", "f2a6c3"])
     }
 
     @Test func nowLeavesOutOtherActivities() {

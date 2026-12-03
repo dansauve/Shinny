@@ -1,6 +1,6 @@
 # CLAUDE.md: Shinny
 
-**Shinny** is a family-only iOS app for West Island (Montreal) rinks: is it open right now, and when is the next public skate, family hockey, shinny or stick & puck session. Not for sale; TestFlight only.
+**Shinny** is a family-only iOS app for West Island (Montreal) rinks: is it open right now, and when is the next public skate, family hockey, shinny, stick & puck or ringette session. Not for sale; TestFlight only.
 
 ## Repo map
 - `docs/PLAN.md`: the build plan, milestones and acceptance criteria. Source of truth for scope.

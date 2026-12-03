@@ -30,6 +30,23 @@ import Testing
         #expect(rule.id == "weekly|dorval-covered-rink|family_hockey|7|9:0")  // the slot, not the session id
     }
 
+    /// Ringette used to be filed as "other": reminders saved on it then still find it, and
+    /// a reminder made now on ringette doesn't take other activities.
+    @Test func remindersSavedOnOtherFindRingette() {
+        let old = s("old-id", "2026-12-11 16:15", "2026-12-11 17:30", activity: .other, title: "Ringette")
+        let now = s("new-id", "2026-12-11 16:15", "2026-12-11 17:30", activity: .ringette, title: "Ringette")
+        let next = s("next", "2026-12-18 16:15", "2026-12-18 17:30", activity: .ringette, title: "Ringette")
+        let weekly = ReminderRule(kind: .weekly(WeeklySlot(old)), lead: .min30)
+        let once = ReminderRule(kind: .once(SessionRef(old)), lead: .min30)
+        let at = toronto("2026-12-10 12:00")
+        #expect(ReminderPlanner.plan(rules: [weekly], sessions: [now, next], now: at).map(\.session.sessionId) == ["new-id", "next"])
+        #expect(ReminderPlanner.plan(rules: [once], sessions: [now, next], now: at).map(\.session.sessionId) == ["new-id"])
+        #expect(SessionRef(old).find(in: [now]) == now)
+        let figure = s("fig", "2026-12-18 16:15", "2026-12-18 17:30", activity: .other, title: "Figure Skating")
+        let ringetteRule = ReminderRule(kind: .weekly(WeeklySlot(now)), lead: .min30)
+        #expect(ReminderPlanner.plan(rules: [ringetteRule], sessions: [figure], now: at).isEmpty)
+    }
+
     /// Mar 14 2027: clocks spring forward. A Saturday 9:00 rule stays 9:00 local on both sides.
     @Test func weeklyAcrossDST() {
         let before = s("x", "2027-03-13 09:00", "2027-03-13 10:00")

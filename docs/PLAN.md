@@ -1,6 +1,6 @@
 # Shinny: build plan
 
-A family-only iOS app that shows, in one place, whether the West Island's arenas and outdoor rinks are open right now and when the next public skate, family hockey, shinny or stick & puck session is. Not for sale. Distributed to family phones through TestFlight.
+A family-only iOS app that shows, in one place, whether the West Island's arenas and outdoor rinks are open right now and when the next public skate, family hockey, shinny, stick & puck or ringette session is. Not for sale. Distributed to family phones through TestFlight.
 
 Name: **Shinny**. Repo: `dansauve/Shinny`.
 Mockup: https://claude.ai/artifact/ND7t1TKgt818NFdpgZk5p8
@@ -111,10 +111,11 @@ Full sample: `feed.sample.json`. Shape:
   ],
   "sessions": [
     { "id": "sha1(facility+start+activity+title)", "facilityId": "beaconsfield-arena",
-      "activity": "shinny",          // public_skate | family_hockey | shinny | stick_puck | other
-      "title": "Junior Shinny (8–14)", "rawLabel": "***** JUNIOR SHINNY HOCKEY (8-14)",
-      "ageMin": 8, "ageMax": 14,
-      "start": "2026-12-12T11:30:00-05:00", "end": "2026-12-12T12:50:00-05:00",
+      "activity": "shinny",          // public_skate | family_hockey | shinny | stick_puck | ringette | other
+      "alsoActivities": ["ringette"],  // optional: other activities it counts as (mixed sessions)
+      "title": "Mini Shinny / Ringette (4–7)", "rawLabel": "* MINI SHINNY / RINGUETTE (4-7)",
+      "ageMin": 4, "ageMax": 7,
+      "start": "2026-12-11T17:00:00-05:00", "end": "2026-12-11T17:50:00-05:00",
       "sourceId": "beaconsfield-weekly-html", "method": "html" }  // html | pdf | llm | rule | manual
   ],
   "notices": [
@@ -138,8 +139,11 @@ Rules
 | `public_skate` | public skate, public skating, patinage libre, adult skating (tag `adult`), recreational skating |
 | `family_hockey` | family hockey, hockey familial, hockey libre famille |
 | `shinny` | shinny, hockey libre, hockey 12+, mini shinny, junior shinny, shinny 35+ |
-| `stick_puck` | stick and puck, stick & puck, bâton-rondelle, stick and puck/ring |
-| `other` | figure skate, ringette, ringuette, preschool skating, anything unmatched (logged) |
+| `stick_puck` | stick and puck, stick & puck, bâton-rondelle, stick and puck/ring (titled "Stick & Puck / Ring", also ringette) |
+| `ringette` | ringette, ringuette |
+| `other` | figure skate, preschool skating, anything unmatched (logged) |
+
+A session can count as more than one activity: `also` in `taxonomy.yaml` adds `alsoActivities` to every session whose label mentions ringette (or Dorval's "puck / ring"), so "Mini shinny / ringuette" is `shinny` with `alsoActivities: ["ringette"]`. The app lists it under both filters. A change to `taxonomy.yaml` makes the next schedule read re-parse every PDF once, since some cached parses hold classified sessions.
 
 Ages are parsed from the label: `(8-14)` → 8..14, `(15+)` / `35+` → min only. Leading asterisks are stripped. Unmatched labels are written to the run log so new activity names get noticed.
 
@@ -190,7 +194,7 @@ Ages are parsed from the label: `(8-14)` → 8..14, `(15+)` / `35+` → min only
 
 **Trust and freshness.** Every status shows its age. Over 24 hours old, the pill turns grey and reads "Not updated since <day>". Facilities with no published status say "No live status, check in person" rather than guessing.
 
-**Horizon.** Use Horizon colours, type and components. Activity colours: public skate = sky, family hockey = coral, shinny = sea, stick & puck = seafoam; status open = green, fair = gold-dark, closed = grey. Colour is never the only signal (labels and dots always accompany it). If a component is useful to other apps (filter chip row, status pill, day strip), add it to Horizon right away instead of keeping it app-local.
+**Horizon.** Use Horizon colours, type and components. Activity colours: public skate = sky, family hockey = coral, shinny = sea, stick & puck = seafoam, ringette = violet (Shinny's own token; a mixed session's bar shows both colours); status open = green, fair = gold-dark, closed = grey. Colour is never the only signal (labels and dots always accompany it). If a component is useful to other apps (filter chip row, status pill, day strip), add it to Horizon right away instead of keeping it app-local.
 
 **Distribution.** TestFlight external group "Family" (first build needs a short Beta App Review). Builds expire after 90 days, so plan one rebuild mid-season. Never submit for App Store release.
 

@@ -12,7 +12,7 @@ This folder turns city web pages and PDFs into one `feed.json` that the Shinny a
 shinnyfeed/
   sources/          one module per source: fetch(client) -> RawPage, parse(raw, today) -> SourceResult
   pdf/              grid readers (weekly template, month calendar, weekly list), LLM fallback, validation
-  taxonomy.py       label -> activity, ages, registration flag
+  taxonomy.py       label -> activity (+ also activities), ages, registration flag
   build.py          run sources, merge, holiday overrides, keep last good, write feed.json
   schedule_run.py   schedule cadence, PDF hash reuse, LLM fallback, stale handling
 config/
