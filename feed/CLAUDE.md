@@ -40,7 +40,7 @@ public/v1/feed.json   build output (not committed; deployed to Pages)
 - **Tests never touch the network.** Parse saved fixtures only. When a site changes, add a new fixture folder and keep the old one.
 - **Golden tests first.** `../docs/SOURCES.md` has a real Beaconsfield arena week (Nov 30 to Dec 6, 2026) and the Dorval status table from Dec 1. Encode those as expected outputs before writing the parsers.
 - **Status from CSS classes, not words** (Dorval `c-state--open|closed`, DDO row class `etat-*`). Dorval prints "Fermée" on its English page.
-- **Never hardcode PDF URLs.** Discover them from the parent page every run by link text. The one exception is `PdfLink.last_known` for a parent page scripts can't load (Kirkland's Cloudflare challenge): used only when the page fails, logged every time (SOURCES.md section 14). Don't add one for a page that loads.
+- **Never hardcode PDF URLs.** Discover them from the parent page every run by link text. The one exception is `PdfLink.last_known` for a parent page scripts can't always load (Kirkland's Cloudflare challenge): used only when the page fails, logged every time (SOURCES.md section 14). Don't add one for a page that loads.
 - **PDFs: use word coordinates, never flattened text.** Flattened text loses grid columns (see Dorval in SOURCES.md). Render page 1 to PNG when designing a reader and look at it.
 - **Never publish half-parsed data.** If a source fails validation, keep its last good data, set `ok: false` on the source and `stale: true` on its records.
 - **The schema is a contract with the app.** Breaking changes bump `version` and publish under `/v2/` while `/v1/` keeps working. Keep `../docs/feed.sample.json` valid against the schema (a test checks it).

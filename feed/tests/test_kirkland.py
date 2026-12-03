@@ -1,6 +1,6 @@
 """Kirkland arena: rules from config/rules.yaml, checked against the page saved from Safari.
 
-GitHub's runners get a Cloudflare challenge, so the page is a hand-saved fixture
+Cloudflare challenged scripts when this was written, so the page is a hand-saved fixture
 (feed/fixtures/2026-12-02/kirkland-arena/page.html) and the rules carry the schedule.
 """
 

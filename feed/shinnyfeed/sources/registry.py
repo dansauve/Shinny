@@ -90,7 +90,7 @@ SOURCES: tuple[Source, ...] = (
         city="kirkland",
         url="https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena",
         kind="pdf-parent",
-        purpose="Arena sessions. Behind a Cloudflare challenge from datacenter IPs.",
+        purpose="Arena sessions. Behind Cloudflare, which sometimes challenges scripts.",
         pdf_links=(PdfLink("schedule", _rx(r"schedule|horaire")),),
     ),
     Source(
@@ -98,8 +98,8 @@ SOURCES: tuple[Source, ...] = (
         city="kirkland",
         url="https://www.ville.kirkland.qc.ca/culture-and-recreation/winter-activities/outdoor-skating-rinks",
         kind="pdf-parent",
-        purpose="Holleuffer refrigerated rink weekly schedule PDF, linked from an image. Behind "
-        "a Cloudflare challenge from scripts, so the build reads the last known PDF URL.",
+        purpose="Holleuffer refrigerated rink weekly schedule PDF, linked from an image. When "
+        "Cloudflare challenges the page, the build reads the last known PDF URL.",
         pdf_links=(
             PdfLink(
                 "holleuffer",
@@ -113,8 +113,8 @@ SOURCES: tuple[Source, ...] = (
         city="kirkland",
         url="https://www.ville.kirkland.qc.ca/rinks-page/api/v1/rinks/",
         kind="json",
-        purpose="Outdoor rink status: the JSON behind the city's status widget. Unlike the "
-        "HTML pages, it answers from datacenter IPs.",
+        purpose="Outdoor rink status: the JSON behind the city's status widget. It has "
+        "answered datacenter IPs every time, even when the HTML pages did not.",
     ),
     Source(
         id="pointe-claire-bob-birnie",

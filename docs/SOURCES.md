@@ -36,7 +36,7 @@ A source is accepted only if every catalogued facility for it gets exactly one s
 | `bob-birnie-monthly-pdf` | "Public Skating Schedule - <Month>" PDF | `pdf/month.py` | bob-birnie-arena |
 | `bob-birnie-holiday-pdf` | "holiday public activities schedule" PDF (added to the monthly skating) | `pdf/month.py` | bob-birnie-arena |
 | `ddo-arenas-rule` | `config/rules.yaml`, watching the arenas page text | `sources/rules.py` | ddo-civic-centre-arenas |
-| `kirkland-arena-rule` | `config/rules.yaml`; watcher optional because the page is Cloudflare-blocked | `sources/rules.py` | kirkland-arena |
+| `kirkland-arena-rule` | `config/rules.yaml`, watching the arena page text (optional: Cloudflare sometimes challenges the page) | `sources/rules.py` | kirkland-arena |
 | `kirkland-holleuffer-pdf` | Holleuffer "Skating Rink Schedule" PDF (weekly template, colour-coded); only while the rink's status is open (section 14) | `pdf/color_grid.py` | kirkland-holleuffer-park |
 | `dorval-outdoor-rule` | `config/rules.yaml`, watching the hours text; only for rinks whose status isn't closed | `sources/rules.py` | the 5 Dorval outdoor surfaces |
 
@@ -49,11 +49,12 @@ Fetched from a cloud container (not a home connection) with `User-Agent: ShinnyF
 | Source | Result |
 |---|---|
 | Dorval, Beaconsfield, Pointe-Claire, DDO (city + Soluqual), montreal.ca | 200 |
-| Kirkland (`ville.kirkland.qc.ca`) | **403 Cloudflare challenge** (`cf-mitigated: challenge`). Expect the same on GitHub runners. |
-| Kirkland outdoor status JSON (`/rinks-page/api/v1/rinks/`), Dec 2 | **200 JSON** from a cloud fetch tool (not the ShinnyFeed User-Agent), while the outdoor rinks HTML page got 403 in the same run. Not yet confirmed on a GitHub runner. |
-| Kirkland outdoor rinks page and `/client_file/upload/` PDF, Dec 3, home connection | Page: **403 challenge to curl, 200 to httpx** (the snapshot script), same User-Agent, minutes apart: Cloudflare filters on the client, not only the IP. PDF: **200** to both, with `Last-Modified`. Not yet confirmed on a GitHub runner. |
+| Kirkland (`ville.kirkland.qc.ca`) | **403 Cloudflare challenge** (`cf-mitigated: challenge`). GitHub's runner got 200 on Dec 3 (last row). |
+| Kirkland outdoor status JSON (`/rinks-page/api/v1/rinks/`), Dec 2 | **200 JSON** from a cloud fetch tool (not the ShinnyFeed User-Agent), while the outdoor rinks HTML page got 403 in the same run. 200 on GitHub's runner on Dec 3. |
+| Kirkland outdoor rinks page and `/client_file/upload/` PDF, Dec 3, home connection | Page: **403 challenge to curl, 200 to httpx** (the snapshot script), same User-Agent, minutes apart: Cloudflare filters on the client, not only the IP. PDF: **200** to both, with `Last-Modified`. |
+| Every source, GitHub runner (`snapshot.yml` run 47173976552), Dec 3 | **200**, all four Kirkland URLs included: the arena page, the outdoor rinks page, the status JSON and the Holleuffer PDF. Both pages were the real pages, not challenge pages. The Holleuffer PDF was found from its image link (no `last_known` needed) and is byte for byte the Dec 3 fixture; the arena page's watched text matches the `sha` in `rules.yaml`. |
 
-GitHub runners themselves are checked with `snapshot.yml` (see the end of this file).
+So Cloudflare's filtering on Kirkland depends on the client and the day, not just datacenter versus home: 403 to a cloud container on Dec 1 and to curl at home on Dec 3, 200 to httpx at home and on GitHub on Dec 3. The build reads Kirkland's pages when they answer and treats them as optional when they don't (sections 11 and 14), so a challenge on some later day degrades to warnings, not missing data. GitHub runners themselves are checked with `snapshot.yml` (see the end of this file).
 
 ---
 
@@ -319,7 +320,7 @@ Parser plan for M1: look for a table with Location | Facility | Status (the 2023
 
 `https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena` · fixture `feed/fixtures/2026-12-02/kirkland-arena/page.html` (saved from Safari by Dan)
 
-**Blocked from datacenter IPs.** Cloudflare answers 403 with `cf-mitigated: challenge` to plain HTTP clients, GitHub's runners included. We don't try to get past it. (The outdoor rink status JSON on the same host is not blocked: section 13.)
+**Cloudflare, sometimes.** Cloudflare answered 403 with `cf-mitigated: challenge` to a cloud container on Dec 1, but GitHub's runner got the real page on Dec 3 (access table). We don't try to get past a challenge. (The outdoor rink status JSON on the same host has answered every time: section 13.)
 
 Confirmed from the saved page: plain text, no PDF, no table of sessions. Each activity has a Fall and a Winter session with weekdays, times and dated exceptions, plus a "Special Schedule for School Holidays":
 
@@ -331,7 +332,7 @@ Confirmed from the saved page: plain text, no PDF, no table of sessions. Each ac
 
 School holidays: Sep 25, Nov 13 and Feb 5 (ringette 6 to 17 at 10:00, shinny 8 to 17 at 11:00, public skating 12:00 to 14:15); Feb 15 (public skating 12:00 to 13:45, ringette 14:00, shinny 15:00). Every date was checked against its printed weekday, which fixes Fall as 2026 and Winter as 2027.
 
-Feed: `kirkland-arena-rule` in `config/rules.yaml` (weekly slots with `except` dates, one-off `dates`). Its watcher hashes the text from "Special Schedule for School Holidays" to the winter shinny exceptions (`sha` in rules.yaml, checked against the fixture by `tests/test_kirkland.py`). The watch is `optional`: when the page can't be fetched (always, from GitHub) the rules still publish and the build log says they weren't checked. To re-check: save the page again from a browser into a new fixture folder and run the test.
+Feed: `kirkland-arena-rule` in `config/rules.yaml` (weekly slots with `except` dates, one-off `dates`). Its watcher hashes the text from "Special Schedule for School Holidays" to the winter shinny exceptions (`sha` in rules.yaml, checked against the fixture by `tests/test_kirkland.py`). When the page answers, every schedule read checks the hash and the build log warns if the watched text changed. The watch is `optional`: when Cloudflare challenges the build, the rules still publish and the build log says they weren't checked. To re-check by hand: save the page again from a browser (or `snapshot.py --only kirkland-arena`) into a new fixture folder and run the test.
 
 Holiday Skating (`/culture-and-recreation/events/holiday-skating`) is a single event this season: Sunday Dec 20, 14:00 to 15:45, Sports Complex Arena, admission a non-perishable food item, no registration. It is a one-off entry in `rules.yaml` (not watched; add next season's by hand). Kirkland has no other sessions from Dec 20 to Jan 4. The "Winter Skate Party" event is not covered.
 
@@ -364,7 +365,7 @@ Page people see: `https://www.ville.kirkland.qc.ca/culture-and-recreation/winter
 
 The feed reads that JSON: `https://www.ville.kirkland.qc.ca/rinks-page/api/v1/rinks/` · registry id `kirkland-outdoor` (kind `json`, saved as `page.json`) · fixture `feed/fixtures/2026-12-02/kirkland-outdoor/page.json` · parser `sources/kirkland.py` · feed source `kirkland-outdoor-status`.
 
-- **Access.** Unlike the city's HTML pages, the JSON answered 200 from a datacenter on Dec 2 (see the access table). Confirm once on a GitHub runner with `snapshot.yml`. If it is blocked there too, the source simply goes stale and the app greys the 5 rinks out after 24 hours.
+- **Access.** The JSON answered 200 from a datacenter on Dec 2 and from GitHub's runner on Dec 3 (see the access table). If it is ever blocked, the source simply goes stale and the app greys the 5 rinks out after 24 hours.
 - robots.txt allows `/rinks-page/`. Response headers: `content-type: application/json`, `cache-control: public, max-age=0, s-maxage=300`, no ETag or Last-Modified.
 
 ```json
@@ -404,7 +405,7 @@ Page: the outdoor rinks page above · registry id `kirkland-outdoor-page` (kind 
 
 `links.find_pdf_links` matches an image link with no words on the image's alt text and file name, so the rule is `horaire.?patinoire|skating rink schedule`.
 
-**Blocked page, last known URL.** The page is behind the same Cloudflare challenge as the arena page (section 11) for most scripts, and GitHub's runners are expected to get 403. The PDF itself answers. So the link rule carries `last_known` (the URL above): the build discovers the link when the page loads and reads `last_known` only when the page can't be fetched, with a build-log warning every time. When the page does load and links a different file, the build reads that file and warns that `last_known` is out of date. A schedule posted under a new name while the page stays blocked would be missed: open the page in a browser now and then, and run `snapshot.py --only kirkland-outdoor-page` from home (httpx got through on Dec 3). `tests/test_holleuffer.py` fails if the saved page links somewhere other than `last_known`.
+**Last known URL, in case the page is blocked.** The page is behind the same Cloudflare as the arena page (section 11): it challenged curl from home on Dec 3 but let httpx through, at home and on GitHub's runner the same day (access table). The PDF itself answers. So the link rule carries `last_known` (the URL above): the build discovers the link when the page loads and reads `last_known` only when the page can't be fetched, with a build-log warning every time. When the page does load and links a different file, the build reads that file and warns that `last_known` is out of date. A schedule posted under a new name while the page stays blocked would be missed: open the page in a browser now and then, and run `snapshot.py --only kirkland-outdoor-page` from home (httpx got through on Dec 3). `tests/test_holleuffer.py` fails if the saved page links somewhere other than `last_known`.
 
 **The PDF.** One landscape page, "Horaire de la patinoire / Skating Rink Schedule", `Last-Modified` Dec 1, 2026. A weekly template with **no dates**: 7 day columns (grey header boxes, letter-spaced "L U N D I / M O N D A Y"), time labels 9:00 to 22:00 on the left, and coloured cells with only their times printed in them (plus an icon). The activity is the cell's **fill colour**, explained by the legend under the grid:
 
@@ -416,7 +417,7 @@ Page: the outdoor rinks page above · registry id `kirkland-outdoor-page` (kind 
 
 The reader takes colours and labels from the legend swatches, not from a fixed table, so a recoloured PDF still reads. Times come from the printed text: the cells are **not drawn to scale** (Monday's 9:00 to 13:00 cell is 126 pt per hour, 19:15 to 22:30 is 144). Validation: exactly one time range in each coloured cell, no time printed outside one, each day's cells in order without overlaps, every day has a cell.
 
-**When it applies.** Nothing on the page or the PDF says when the schedule starts or ends, so, like Dorval's outdoor hours, sessions are published **only while Holleuffer's live status is open** (`open`, `good`, `fair` or `poor`; Kirkland's poor is an open rink with poor ice). Closed, unknown or stale status: no sessions, and the build log says why. If the status JSON is blocked on GitHub, the sessions go with it.
+**When it applies.** Nothing on the page or the PDF says when the schedule starts or ends, so, like Dorval's outdoor hours, sessions are published **only while Holleuffer's live status is open** (`open`, `good`, `fair` or `poor`; Kirkland's poor is an open rink with poor ice). Closed, unknown or stale status: no sessions, and the build log says why. If the status JSON is ever blocked, the sessions go with it.
 
 Golden data (the PDF of Dec 1, 2026; `H` Shinny & Ringette, `S` Public Skate), 33 sessions a week:
 
@@ -432,10 +433,12 @@ Golden data (the PDF of Dec 1, 2026; `H` Shinny & Ringette, `S` Public Skate), 3
 
 ## Checking GitHub's runners
 
-`snapshot.yml` runs the same snapshot on a GitHub runner and uploads the files as an artifact (nothing is committed), with a status table in the run summary. GitHub only offers manual workflows that exist on the default branch, so merge `.github/workflows/snapshot.yml` into `main` first, then:
+`snapshot.yml` runs the same snapshot on a GitHub runner and uploads the files as an artifact (nothing is committed), with a status table in the run summary. GitHub only offers manual workflows that exist on the default branch (`main-rwnxzb`), so push `.github/workflows/snapshot.yml` there first, then:
 
 ```
-gh workflow run snapshot.yml --ref main
+gh workflow run snapshot.yml --ref main-rwnxzb
 gh run watch
 gh run download --name runner-fixtures
 ```
+
+Last run: Dec 3, 2026 (run 47173976552), every source 200 (access table).

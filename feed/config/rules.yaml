@@ -28,10 +28,11 @@ dorval-outdoor-rule:
        slots: {mon: "17:00-21:00", tue: "17:00-21:00", wed: "17:00-21:00", thu: "17:00-21:00",
                fri: "17:00-21:00", sat: "09:00-21:00", sun: "09:00-21:00"}}
 
-# Kirkland answers datacenter IPs with a Cloudflare challenge, so GitHub's runners can't read
-# the page. `optional: true` keeps the rules publishing when the watched page can't be fetched
-# (the build log says so). Re-save the page from a browser into feed/fixtures/<date>/kirkland-arena/
-# a few times a season and run the watcher test to catch edits.
+# Kirkland's pages sit behind Cloudflare, which challenged a cloud container on Dec 1 but let
+# GitHub's runner through on Dec 3. When the page answers, the build checks the sha below.
+# `optional: true` keeps the rules publishing when the watched page can't be fetched (the build
+# log says so). If that keeps happening, re-save the page from a browser into
+# feed/fixtures/<date>/kirkland-arena/ and run the watcher test to catch edits.
 kirkland-arena-rule:
   url: https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena
   watch: {page: kirkland-arena, from: "Special Schedule for School Holidays", to: "March 1, 3 and 29", sha: 18178d3aa2dc468b, optional: true}

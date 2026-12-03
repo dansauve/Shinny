@@ -167,7 +167,8 @@ def test_dst_offsets():
 
 
 def test_build_reads_the_last_known_pdf_when_the_page_is_blocked(catalogue, tmp_path):
-    """No saved page (as on GitHub's runners): the source still publishes, and says why."""
+    """No saved page (as when Cloudflare challenges the build): the source still publishes,
+    and says why."""
     blocked = tmp_path / "2026-12-03"
     shutil.copytree(DEC3, blocked)
     manifest = json.loads((blocked / "manifest.json").read_text())
