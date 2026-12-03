@@ -2,7 +2,7 @@
   "version": 1,
   "sources": {
     "dorval-conditions": {
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
       "fingerprint": "4443957be7e020f3",
       "validators": {
         "dorval-conditions": {
@@ -16,7 +16,7 @@
           "state": "open",
           "rawLabel": "Open",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -25,7 +25,7 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -34,7 +34,7 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -43,7 +43,7 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -52,7 +52,7 @@
           "state": "closed",
           "rawLabel": "Fermée",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -61,14 +61,14 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         }
       ]
     },
     "ddo-outdoor-status": {
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
       "fingerprint": "1776865667113dd7",
       "validators": {
         "ddo-outdoor-en": {
@@ -82,7 +82,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -91,7 +91,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-26T07:41:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -100,7 +100,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -109,7 +109,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -118,7 +118,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -127,7 +127,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -136,7 +136,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -145,7 +145,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Skating rink: Closed",
           "cityUpdatedAt": "2026-03-26T07:41:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -154,7 +154,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -163,7 +163,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -172,7 +172,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -181,7 +181,7 @@
           "state": "closed",
           "rawLabel": "Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -190,7 +190,7 @@
           "state": "closed",
           "rawLabel": "Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -199,19 +199,19 @@
           "state": "closed",
           "rawLabel": "Skating rink: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         }
       ]
     },
     "pointe-claire-outdoor-status": {
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
       "fingerprint": "4e7030ed0b90f8d8",
       "validators": {
         "pointe-claire-outdoor": {
           "etag": null,
-          "lastModified": "Mon, 30 Nov 2026 16:29:59 GMT"
+          "lastModified": "Wed, 02 Dec 2026 14:20:35 GMT"
         }
       },
       "status": [
@@ -220,7 +220,7 @@
           "state": "unknown",
           "rawLabel": "Not yet published",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:13:12Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "pointe-claire-outdoor-status",
           "stale": false
         },
@@ -229,7 +229,7 @@
           "state": "unknown",
           "rawLabel": "Not yet published",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:13:12Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "pointe-claire-outdoor-status",
           "stale": false
         },
@@ -238,7 +238,7 @@
           "state": "unknown",
           "rawLabel": "Not yet published",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:13:12Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "pointe-claire-outdoor-status",
           "stale": false
         },
@@ -247,7 +247,7 @@
           "state": "unknown",
           "rawLabel": "Not yet published",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:13:12Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "pointe-claire-outdoor-status",
           "stale": false
         },
@@ -256,7 +256,7 @@
           "state": "unknown",
           "rawLabel": "Not yet published",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:13:12Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "pointe-claire-outdoor-status",
           "stale": false
         },
@@ -265,7 +265,7 @@
           "state": "unknown",
           "rawLabel": "Not yet published",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:13:12Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "pointe-claire-outdoor-status",
           "stale": false
         },
@@ -274,7 +274,7 @@
           "state": "unknown",
           "rawLabel": "Not yet published",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:13:12Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "pointe-claire-outdoor-status",
           "stale": false
         },
@@ -283,7 +283,7 @@
           "state": "unknown",
           "rawLabel": "Not yet published",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:13:12Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "pointe-claire-outdoor-status",
           "stale": false
         },
@@ -292,7 +292,7 @@
           "state": "unknown",
           "rawLabel": "Not yet published",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:13:12Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "pointe-claire-outdoor-status",
           "stale": false
         },
@@ -301,14 +301,71 @@
           "state": "unknown",
           "rawLabel": "Not yet published",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-01T22:13:12Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "pointe-claire-outdoor-status",
           "stale": false
         }
       ]
     },
+    "kirkland-outdoor-status": {
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
+      "fingerprint": "56503d6a0f992a19",
+      "validators": {
+        "kirkland-outdoor": {
+          "etag": null,
+          "lastModified": null
+        }
+      },
+      "status": [
+        {
+          "facilityId": "kirkland-canvin-park",
+          "state": "closed",
+          "rawLabel": "Rink with boards: Closed · Small rink: Closed",
+          "cityUpdatedAt": "2026-12-03T00:10:26-05:00",
+          "observedAt": "2026-12-03T05:11:11Z",
+          "sourceId": "kirkland-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "kirkland-ecclestone-park",
+          "state": "closed",
+          "rawLabel": "Rink with boards: Closed · Small rink: Closed",
+          "cityUpdatedAt": "2026-12-03T00:10:26-05:00",
+          "observedAt": "2026-12-03T05:11:11Z",
+          "sourceId": "kirkland-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "kirkland-park",
+          "state": "closed",
+          "rawLabel": "Rink with boards: Closed · Small rink: Closed",
+          "cityUpdatedAt": "2026-12-03T00:10:26-05:00",
+          "observedAt": "2026-12-03T05:11:11Z",
+          "sourceId": "kirkland-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "kirkland-holleuffer-park",
+          "state": "good",
+          "rawLabel": "Rink with boards: Open, good ice",
+          "cityUpdatedAt": "2026-12-03T00:10:26-05:00",
+          "observedAt": "2026-12-03T05:11:11Z",
+          "sourceId": "kirkland-outdoor-status",
+          "stale": false
+        },
+        {
+          "facilityId": "kirkland-heritage-park",
+          "state": "closed",
+          "rawLabel": "Rink with boards: Closed · Small rink: Closed",
+          "cityUpdatedAt": "2026-12-03T00:10:26-05:00",
+          "observedAt": "2026-12-03T05:11:11Z",
+          "sourceId": "kirkland-outdoor-status",
+          "stale": false
+        }
+      ]
+    },
     "montreal-pfdrox-status": {
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
       "fingerprint": "46ecb9f66018717c",
       "validators": {
         "montreal-lieu-parc-grier": {
@@ -342,7 +399,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -351,7 +408,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -360,7 +417,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -369,7 +426,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -378,7 +435,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -387,15 +444,15 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-01T22:36:17Z",
+          "observedAt": "2026-12-03T05:11:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         }
       ]
     },
     "beaconsfield-weekly-html": {
-      "lastAttemptAt": "2026-12-01T22:36:17Z",
-      "fetchedAt": "2026-12-01T22:36:17Z",
+      "lastAttemptAt": "2026-12-03T05:11:11Z",
+      "fetchedAt": "2026-12-03T05:11:11Z",
       "url": "https://www.beaconsfield.ca/en/culture-and-leisure/leisure-and-community-life/public-activities-schedule",
       "doc": {
         "validFrom": "2026-11-30",
@@ -507,10 +564,10 @@
             "registration": true
           },
           {
-            "id": "d07a523ef668",
+            "id": "cbc0ad25ff47",
             "facilityId": "beaconsfield-arena",
             "activity": "shinny",
-            "title": "Mini Shinny (4–7)",
+            "title": "Mini Shinny / Ringette (4–7)",
             "rawLabel": "* MINI SHINNY / RINGUETTE (4-7)",
             "ageMin": 4,
             "ageMax": 7,
@@ -519,7 +576,10 @@
             "sourceId": "beaconsfield-weekly-html",
             "method": "html",
             "stale": false,
-            "registration": true
+            "registration": true,
+            "alsoActivities": [
+              "ringette"
+            ]
           },
           {
             "id": "f8f9b7b39f7a",
@@ -587,12 +647,12 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
-      "fingerprint": "ac39c347868175fc"
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
+      "fingerprint": "241ae2942bf45e37"
     },
     "beaconsfield-next-week-pdf": {
-      "lastAttemptAt": "2026-12-01T22:36:17Z",
-      "fetchedAt": "2026-12-01T22:36:17Z",
+      "lastAttemptAt": "2026-12-03T05:11:11Z",
+      "fetchedAt": "2026-12-03T05:11:11Z",
       "url": "https://www.beaconsfield.ca/storage/app/media/culture-et-loisirs/loisirs-et-vie-communautaire/horaire-des-activites-libres/activites-libres/44-%207DE-13DE.pdf",
       "validators": {
         "https://www.beaconsfield.ca/storage/app/media/culture-et-loisirs/loisirs-et-vie-communautaire/horaire-des-activites-libres/activites-libres/44-%207DE-13DE.pdf": {
@@ -741,10 +801,10 @@
             "registration": true
           },
           {
-            "id": "1436a9a91460",
+            "id": "eb994102f878",
             "facilityId": "beaconsfield-arena",
             "activity": "shinny",
-            "title": "Mini Shinny (4–7)",
+            "title": "Mini Shinny / Ringette (4–7)",
             "rawLabel": "* MINI HOCKEY/RINGUETTE (4-7)",
             "ageMin": 4,
             "ageMax": 7,
@@ -753,7 +813,10 @@
             "sourceId": "beaconsfield-next-week-pdf",
             "method": "pdf",
             "stale": false,
-            "registration": true
+            "registration": true,
+            "alsoActivities": [
+              "ringette"
+            ]
           },
           {
             "id": "e360ae92c1bb",
@@ -836,12 +899,13 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
-      "fingerprint": "c09f48bd13cf5651"
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
+      "fingerprint": "952a2364f373e1b0",
+      "taxonomy": "2b901b78aca50526"
     },
     "dorval-covered-season-pdf": {
-      "lastAttemptAt": "2026-12-01T22:36:17Z",
-      "fetchedAt": "2026-12-01T22:36:17Z",
+      "lastAttemptAt": "2026-12-03T05:11:11Z",
+      "fetchedAt": "2026-12-03T05:11:11Z",
       "url": "https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/horaire_covered_rink_winter_2026-2027-web.pdf",
       "validators": {
         "https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/horaire_covered_rink_winter_2026-2027-web.pdf": {
@@ -1142,12 +1206,13 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
-      "fingerprint": "ab7e0673000bbaed"
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
+      "fingerprint": "ab7e0673000bbaed",
+      "taxonomy": "2b901b78aca50526"
     },
     "dorval-covered-holiday-pdf": {
-      "lastAttemptAt": "2026-12-01T22:36:17Z",
-      "fetchedAt": "2026-12-01T22:36:17Z",
+      "lastAttemptAt": "2026-12-03T05:11:11Z",
+      "fetchedAt": "2026-12-03T05:11:11Z",
       "url": "https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/horaire_covered_rink_holiday2026-2027-web.pdf",
       "validators": {
         "https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/horaire_covered_rink_holiday2026-2027-web.pdf": {
@@ -1334,12 +1399,13 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
-      "fingerprint": "7a3141beca5cbb2f"
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
+      "fingerprint": "7a3141beca5cbb2f",
+      "taxonomy": "2b901b78aca50526"
     },
     "bob-birnie-monthly-pdf": {
-      "lastAttemptAt": "2026-12-01T22:36:17Z",
-      "fetchedAt": "2026-12-01T22:36:17Z",
+      "lastAttemptAt": "2026-12-03T05:11:11Z",
+      "fetchedAt": "2026-12-03T05:11:11Z",
       "url": "https://www.pointe-claire.ca/assets/images/Documents/1226_Horaire_EN.pdf",
       "validators": {
         "https://www.pointe-claire.ca/assets/images/Documents/1226_Horaire_EN.pdf": {
@@ -1958,12 +2024,13 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
-      "fingerprint": "732edaa8ab129bed"
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
+      "fingerprint": "732edaa8ab129bed",
+      "taxonomy": "2b901b78aca50526"
     },
     "bob-birnie-holiday-pdf": {
-      "lastAttemptAt": "2026-12-01T22:36:17Z",
-      "fetchedAt": "2026-12-01T22:36:17Z",
+      "lastAttemptAt": "2026-12-03T05:11:11Z",
+      "fetchedAt": "2026-12-03T05:11:11Z",
       "url": "https://www.pointe-claire.ca/assets/images/Documents/Holiday_Public-Activities_2627_EN.pdf",
       "validators": {
         "https://www.pointe-claire.ca/assets/images/Documents/Holiday_Public-Activities_2627_EN.pdf": {
@@ -2037,9 +2104,9 @@
             "registration": false
           },
           {
-            "id": "c9386a48bc23",
+            "id": "d5a7adee3599",
             "facilityId": "bob-birnie-arena",
-            "activity": "other",
+            "activity": "ringette",
             "title": "Ringette",
             "rawLabel": "OPEN RINGETTE",
             "ageMin": null,
@@ -2097,9 +2164,9 @@
             "registration": false
           },
           {
-            "id": "35ce1b16511b",
+            "id": "bbb9c654c860",
             "facilityId": "bob-birnie-arena",
-            "activity": "other",
+            "activity": "ringette",
             "title": "Ringette",
             "rawLabel": "OPEN RINGETTE",
             "ageMin": null,
@@ -2217,9 +2284,9 @@
             "registration": false
           },
           {
-            "id": "ca5584571959",
+            "id": "6d8e9274deb3",
             "facilityId": "bob-birnie-arena",
-            "activity": "other",
+            "activity": "ringette",
             "title": "Ringette",
             "rawLabel": "OPEN RINGETTE",
             "ageMin": null,
@@ -2277,9 +2344,9 @@
             "registration": false
           },
           {
-            "id": "f91878cfc371",
+            "id": "a487d06faeb7",
             "facilityId": "bob-birnie-arena",
-            "activity": "other",
+            "activity": "ringette",
             "title": "Ringette",
             "rawLabel": "OPEN RINGETTE",
             "ageMin": null,
@@ -2352,12 +2419,13 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
-      "fingerprint": "fd295a79ae295bd6"
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
+      "fingerprint": "5c3f463174d11b7b",
+      "taxonomy": "2b901b78aca50526"
     },
     "ddo-arenas-rule": {
-      "lastAttemptAt": "2026-12-01T22:36:17Z",
-      "fetchedAt": "2026-12-01T22:36:17Z",
+      "lastAttemptAt": "2026-12-03T05:11:11Z",
+      "fetchedAt": "2026-12-03T05:11:11Z",
       "url": "https://ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/",
       "doc": {
         "watch": "faf1d347a292f71f",
@@ -2365,12 +2433,25 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
       "fingerprint": "4619161d37fc2b72"
     },
+    "kirkland-arena-rule": {
+      "lastAttemptAt": "2026-12-03T05:11:11Z",
+      "fetchedAt": "2026-12-03T05:11:11Z",
+      "url": "https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena",
+      "doc": {
+        "watch": "18178d3aa2dc468b",
+        "expected": "18178d3aa2dc468b"
+      },
+      "ok": true,
+      "error": null,
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
+      "fingerprint": "363bd1529d5e5315"
+    },
     "dorval-outdoor-rule": {
-      "lastAttemptAt": "2026-12-01T22:36:17Z",
-      "fetchedAt": "2026-12-01T22:36:17Z",
+      "lastAttemptAt": "2026-12-03T05:11:11Z",
+      "fetchedAt": "2026-12-03T05:11:11Z",
       "url": "https://www.ville.dorval.qc.ca/en/leisure-and-culture/sport-and-leisure-activities/winter-facilities-conditions",
       "doc": {
         "watch": "96f92014d4421dc8",
@@ -2378,7 +2459,7 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-01T22:36:17Z",
+      "lastSuccessAt": "2026-12-03T05:11:11Z",
       "fingerprint": "feb66a1f344d3fa8"
     }
   }
