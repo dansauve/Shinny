@@ -3,13 +3,19 @@ name: feed
 # Builds feed.json and deploys it to GitHub Pages:
 #   https://dansauve.github.io/Shinny/v1/feed.json
 # Status pages every run; schedule pages and PDFs when their last read is 11+ hours old.
-# Every 30 minutes from 6:00 to 23:00 Toronto time. GitHub cron is UTC, so the schedule
-# covers both EST and EDT and build.py skips the runs outside Toronto hours.
-# A manual run (Run workflow) always builds, whatever the hour.
-# Cron and Pages only run from the default branch.
-# GitHub starts scheduled runs late or not at all when it's busy, most of all at the top
-# of the hour: only 2 of about 120 ran from Dec 1 to Dec 3, 2026 under "*/20". Hence the
-# odd minutes (:17 and :47). See docs/PLAN.md section 8.
+#
+# What starts it:
+# 1. cron-job.org (the main trigger), every 30 minutes at :17 and :47 from 6:00 to 22:47
+#    America/Toronto. It POSTs {"ref":"main-rwnxzb"} to
+#      https://api.github.com/repos/dansauve/Shinny/actions/workflows/feed.yml/dispatches
+#    with a fine-grained token: this repo only, "Actions: read and write", nothing else.
+#    The token expires at the end of the season; renew it there.
+# 2. The GitHub cron below, as a backup. GitHub starts scheduled runs late or not at all:
+#    2 of about 120 "*/20" runs from Dec 1 to 3, 2026, and none of the :17/:47 runs that
+#    evening. Its cron is UTC, so it covers both EST and EDT and build.py skips the runs
+#    outside Toronto hours.
+# 3. A manual run (Run workflow). Like cron-job.org, it always builds, whatever the hour.
+# Cron, dispatch and Pages only run from the default branch. See docs/PLAN.md section 8.
 
 on:
   schedule:
