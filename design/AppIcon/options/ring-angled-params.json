@@ -1,0 +1,28 @@
+{
+  "H (leaned back, lowered)": {
+    "puck_x": 610,
+    "puck_s": 0.85,
+    "ring_x": 455,
+    "ring_z": 70,
+    "yaw": 15,
+    "pitch": 23,
+    "roll": 20,
+    "R": 145,
+    "r": 30,
+    "baseline": true,
+    "baseline_off": 10
+  },
+  "H2 (leaned back more, resting on the puck rim)": {
+    "puck_x": 643.0,
+    "puck_s": 0.85,
+    "ring_x": 413.0,
+    "ring_z": 70,
+    "yaw": 15,
+    "pitch": 14,
+    "roll": 20,
+    "R": 145,
+    "r": 30,
+    "baseline": true,
+    "baseline_off": 16
+  }
+}

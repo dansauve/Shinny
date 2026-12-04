@@ -1,0 +1,26 @@
+{
+  "F": {
+    "puck_x": 630,
+    "puck_s": 0.85,
+    "ring_x": 425,
+    "ring_z": 50,
+    "yaw": 26,
+    "pitch": 0,
+    "roll": -30,
+    "R": 134,
+    "r": 22,
+    "ring_order": "front"
+  },
+  "G": {
+    "puck_x": 625,
+    "puck_s": 0.88,
+    "ring_x": 415,
+    "ring_z": 55,
+    "yaw": 28,
+    "pitch": 0,
+    "roll": -24,
+    "R": 128,
+    "r": 23,
+    "ring_order": "front"
+  }
+}
