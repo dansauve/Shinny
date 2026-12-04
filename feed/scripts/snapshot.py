@@ -5,6 +5,9 @@ Usage: uv run python scripts/snapshot.py [--out fixtures] [--date YYYY-MM-DD]
 One request per page, descriptive User-Agent, robots.txt respected, one retry with
 backoff. Failures are recorded in manifest.json instead of stopping the run, so a
 GitHub Actions run still uploads whatever it could reach.
+
+Saved pages have Google API keys blanked out (see redact_keys). The manifest's bytes
+and sha256 still describe what the server sent; `redacted_keys` counts the changes.
 """
 
 from __future__ import annotations
@@ -28,6 +31,16 @@ from shinnyfeed.sources.links import FoundLink, find_pdf_links
 from shinnyfeed.sources.registry import SOURCES, Source
 
 FEED_DIR = Path(__file__).resolve().parent.parent
+
+# City pages embed their own Google Maps browser keys. They're public (every visitor's
+# browser loads them) and not ours, but GitHub's secret scanning flags them in fixtures.
+GOOGLE_API_KEY = re.compile(rb"AIza[0-9A-Za-z_-]{35}")
+REDACTED_KEY = b"REDACTED_GOOGLE_API_KEY"
+
+
+def redact_keys(content: bytes) -> tuple[bytes, int]:
+    """Blank out Google API keys in a saved page. Returns the new bytes and the count."""
+    return GOOGLE_API_KEY.subn(REDACTED_KEY, content)
 
 
 def safe_name(url: str, default: str) -> str:
@@ -71,11 +84,19 @@ def snapshot_source(fetcher: Fetcher, source: Source, root: Path) -> list[dict]:
 
     ok = resp.status_code == 200
     path = folder / ("page.json" if source.kind == "json" else "page.html")
+    redacted = 0
     if ok:  # error pages (404s, Cloudflare challenges) are recorded, not saved
-        write_atomic(path, resp.content)
+        content, redacted = redact_keys(resp.content)
+        write_atomic(path, content)
     entries.append(
         record(
-            source.id, source.url, resp, path if ok else None, root, error=None if ok else "non-200"
+            source.id,
+            source.url,
+            resp,
+            path if ok else None,
+            root,
+            error=None if ok else "non-200",
+            redacted_keys=redacted or None,
         )
     )
     if not source.pdf_links:

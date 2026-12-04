@@ -14,7 +14,8 @@
       "etag": null,
       "last_modified": null,
       "file": "dorval-conditions/page.html",
-      "fetched_at": "2026-12-01T21:55:42+00:00"
+      "fetched_at": "2026-12-01T21:55:42+00:00",
+      "redacted_keys": 1
     },
     {
       "source_id": "dorval-conditions",
@@ -137,7 +138,8 @@
       "etag": null,
       "last_modified": null,
       "file": "beaconsfield-schedule/page.html",
-      "fetched_at": "2026-12-01T21:55:44+00:00"
+      "fetched_at": "2026-12-01T21:55:44+00:00",
+      "redacted_keys": 1
     },
     {
       "source_id": "beaconsfield-schedule",
@@ -180,7 +182,8 @@
       "etag": null,
       "last_modified": null,
       "file": "beaconsfield-outdoor/page.html",
-      "fetched_at": "2026-12-01T21:55:45+00:00"
+      "fetched_at": "2026-12-01T21:55:45+00:00",
+      "redacted_keys": 1
     },
     {
       "source_id": "kirkland-arena",

@@ -42,7 +42,8 @@
       "etag": null,
       "last_modified": null,
       "file": "sainte-anne-parks/page.html",
-      "fetched_at": "2026-12-03T21:28:49+00:00"
+      "fetched_at": "2026-12-03T21:28:49+00:00",
+      "redacted_keys": 1
     },
     {
       "source_id": "baie-durfe-rinks",

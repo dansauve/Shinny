@@ -1,6 +1,6 @@
 # Shinny sources: what each city page actually contains
 
-First checked live on **Dec 1, 2026** (DOM inspected in a real browser). Every item below was then confirmed against the M0 fixtures in `feed/fixtures/2026-12-01/` (index in `manifest.json`: URL, status, sha256, content type). Re-capture with `uv run python scripts/snapshot.py` from `feed/`.
+First checked live on **Dec 1, 2026** (DOM inspected in a real browser). Every item below was then confirmed against the M0 fixtures in `feed/fixtures/2026-12-01/` (index in `manifest.json`: URL, status, sha256, content type). Re-capture with `uv run python scripts/snapshot.py` from `feed/`. Saved pages have the cities' Google Maps keys replaced with `REDACTED_GOOGLE_API_KEY` so GitHub's secret scanning stays quiet; the manifest's sha256 is still the server's original, and `redacted_keys` says how many were replaced.
 
 General rules for every source:
 - Discover PDF links from the parent page on every run (match link text). File names change weekly or monthly. The link rules live in `feed/shinnyfeed/sources/registry.py`.

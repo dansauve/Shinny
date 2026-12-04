@@ -3,8 +3,9 @@
 import json
 from pathlib import Path
 
+import httpx
 import pytest
-from snapshot import find_pdf_links
+from snapshot import GOOGLE_API_KEY, find_pdf_links, redact_keys, snapshot_source
 
 from shinnyfeed import USER_AGENT
 from shinnyfeed.sources.registry import SOURCES, by_id
@@ -96,3 +97,41 @@ def test_json_source_saved_as_page_json():
     (entry,) = json.loads((DEC2 / "manifest.json").read_text())["entries"]
     assert entry["file"] == "kirkland-outdoor/page.json"
     assert entry["content_type"] == "application/json"
+
+
+FAKE_KEY = b"AIza" + b"x" * 35  # built, not written out, so this file isn't flagged either
+MAPS_PAGE = b'<script src="https://maps.googleapis.com/maps/api/js?key=' + FAKE_KEY + b'"></script>'
+
+
+def test_redact_keys():
+    out, n = redact_keys(MAPS_PAGE + MAPS_PAGE)
+    assert n == 2
+    assert FAKE_KEY not in out
+    assert out.count(b"key=REDACTED_GOOGLE_API_KEY") == 2
+    assert redact_keys(b"<p>no keys</p>") == (b"<p>no keys</p>", 0)
+
+
+class FakeFetcher:
+    def allowed(self, url):
+        return True
+
+    def get(self, url):
+        return httpx.Response(200, content=MAPS_PAGE, request=httpx.Request("GET", url))
+
+
+def test_snapshot_saves_page_without_keys(tmp_path):
+    (entry,) = snapshot_source(FakeFetcher(), by_id("sainte-anne-parks"), tmp_path)
+    saved = (tmp_path / entry["file"]).read_bytes()
+    assert FAKE_KEY not in saved
+    assert entry["redacted_keys"] == 1
+    assert entry["bytes"] == len(MAPS_PAGE)  # the manifest still describes the response
+
+
+def test_no_google_keys_in_fixtures():
+    """City pages carry their own Maps keys; GitHub's secret scanning flags them if committed."""
+    found = [
+        str(p.relative_to(FIXTURES))
+        for p in FIXTURES.rglob("*")
+        if p.is_file() and GOOGLE_API_KEY.search(p.read_bytes())
+    ]
+    assert not found
