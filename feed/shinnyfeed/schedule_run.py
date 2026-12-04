@@ -22,7 +22,7 @@ from shinnyfeed.sources.schedules import (
 )
 from shinnyfeed.validate import check_sessions
 
-SCHEDULE_EVERY = timedelta(hours=11)  # twice a day under the 20-minute status cron
+SCHEDULE_EVERY = timedelta(hours=11)  # twice a day under the 30-minute status cron
 
 
 @dataclass

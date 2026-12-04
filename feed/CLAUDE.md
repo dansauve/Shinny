@@ -44,7 +44,7 @@ public/v1/feed.json   build output (not committed; deployed to Pages)
 - **PDFs: use word coordinates, never flattened text.** Flattened text loses grid columns (see Dorval in SOURCES.md). Render page 1 to PNG when designing a reader and look at it.
 - **Never publish half-parsed data.** If a source fails validation, keep its last good data, set `ok: false` on the source and `stale: true` on its records.
 - **The schema is a contract with the app.** Breaking changes bump `version` and publish under `/v2/` while `/v1/` keeps working. Keep `../docs/feed.sample.json` valid against the schema (a test checks it).
-- **Be polite to city sites.** User-Agent `ShinnyFeed/1.0 (+https://github.com/dansauve/Shinny)`, one request per source per run, honor ETag / Last-Modified, respect robots.txt, back off on errors. Status every 20 min (6:00 to 23:00 America/Toronto), schedules twice a day.
+- **Be polite to city sites.** User-Agent `ShinnyFeed/1.0 (+https://github.com/dansauve/Shinny)`, one request per source per run, honor ETag / Last-Modified, respect robots.txt, back off on errors. Status every 30 min at :17 and :47 (6:00 to 23:00 America/Toronto), schedules twice a day.
 - **LLM fallback is last resort and optional.** Only for PDFs, only when the PDF hash changed and the coordinate reader failed validation, only if `ANTHROPIC_API_KEY` is set. Model from `SHINNY_LLM_MODEL`. Cache by hash. Log token usage. Never commit keys.
 - **Times** are `America/Toronto` with offsets in the output. Test across the DST change.
 - Unknown activity labels go to the run log and map to `other`; never drop them silently.

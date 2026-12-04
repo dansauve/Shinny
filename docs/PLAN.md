@@ -24,7 +24,7 @@ One repo, `dansauve/Shinny`, with two parts that only talk through `feed.json`:
 
 ```
  city websites (HTML + PDF)               GitHub repo: dansauve/Shinny
- ┌──────────────────────┐  every 20 min   ┌──────────────────────────────────┐
+ ┌──────────────────────┐  every 30 min   ┌──────────────────────────────────┐
  │ Dorval, DDO, PC, ... │ ◄────────────── │ .github/workflows/feed.yml       │
  └──────────────────────┘  (status)       │   uv run python -m shinnyfeed... │
                            2x a day       │   fetch → parse → validate       │
@@ -50,12 +50,12 @@ Shinny/
 
 **Public or private repo**
 - **Public (recommended):** free unlimited Actions minutes and free GitHub Pages. Nothing in the repo is secret: public municipal data plus the family favourites list (rink IDs). The Claude API key lives in Actions secrets.
-- **Private:** works if your GitHub plan includes Pages for private repos (Pro). Free private minutes (2,000/month) cover a 20-minute cron limited to 6:00 to 23:00.
+- **Private:** works if your GitHub plan includes Pages for private repos (Pro). Free private minutes (2,000/month) cover a 30-minute cron limited to 6:00 to 23:00.
 
 The contract is `feed/schema/feed.v1.schema.json`. `docs/feed.sample.json` must always validate against it, and the app decodes it in a unit test.
 
 **Refresh cadence**
-- Status pages: every 20 minutes, 6:00 to 23:00 Montreal time. City staff update these a few times a day, so this is effectively live.
+- Status pages: every 30 minutes (at :17 and :47, away from the top of the hour), 6:00 to 23:00 Montreal time. City staff update these a few times a day, so this is effectively live.
 - Schedule pages and PDFs: twice a day. A PDF is only re-parsed when its SHA-256 changes.
 - The app refreshes on launch, on pull-to-refresh, when returning to the foreground after 10 minutes, and in a `BGAppRefreshTask`. It sends `If-None-Match` so unchanged feeds cost nothing.
 
@@ -250,6 +250,7 @@ Home Screen widget (next family skate, favourite rink status) · push alert when
 |---|---|
 | Cities change markup, URLs and PDF names each season | Discover links from parent pages; fixture tests; per-source `ok` flags; unmatched-label log. |
 | City sites block GitHub's IPs | M0 checks it. Fallback: run the job on your Mac with `launchd`. |
+| GitHub skips scheduled runs | Seen Dec 1 to 3, 2026: 2 of about 120 `*/20` runs started, both late. GitHub delays or drops scheduled runs under load, worst at the top of the hour. The cron now runs every 30 minutes at :17 and :47. A manual Run workflow always builds. If runs are still sparse, start the workflow from outside GitHub's scheduler. |
 | PDF extraction mistakes | Validation, golden tests, `PDF` badge in the app, "View original" link everywhere. |
 | Status pages go stale (Pointe-Claire still shows 2023-24) | Show the city's own timestamp when published; grey out after 24 h. |
 | iOS background refresh is not guaranteed | Reminders are rebuilt on every foreground refresh too; "cancelled" alerts are best effort and the UI says so. |
