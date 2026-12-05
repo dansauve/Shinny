@@ -40,8 +40,8 @@ extension View {
         background(ShinnyTokens.page.ignoresSafeArea())
     }
 
-    /// A tab's first page: its name centred in the bar, and Settings behind the gear on the left,
-    /// where Float and Daylight keep theirs.
+    /// A tab's first page: its name centred in the bar, Settings behind the gear on the left,
+    /// where Float and Daylight keep theirs, and Reminders behind the bell on the right.
     func tabPage(_ title: String) -> some View {
         modifier(TabPage(title: title))
     }
@@ -50,6 +50,7 @@ extension View {
 private struct TabPage: ViewModifier {
     let title: String
     @State private var showsSettings = false
+    @State private var showsReminders = false
 
     func body(content: Content) -> some View {
         content
@@ -60,8 +61,13 @@ private struct TabPage: ViewModifier {
                     Button { showsSettings = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showsReminders = true } label: { Image(systemName: "bell") }
+                        .accessibilityLabel("Reminders")
+                }
             }
             .sheet(isPresented: $showsSettings) { SettingsView() }
+            .sheet(isPresented: $showsReminders) { RemindersView() }
     }
 }
 
