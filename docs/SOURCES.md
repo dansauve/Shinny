@@ -462,10 +462,10 @@ A search engine's cached copy of the page gave 8 a.m. to 7 p.m., so recheck the 
 
 ## Checking GitHub's runners
 
-`snapshot.yml` runs the same snapshot on a GitHub runner and uploads the files as an artifact (nothing is committed), with a status table in the run summary. GitHub only offers manual workflows that exist on the default branch (`main-rwnxzb`), so push `.github/workflows/snapshot.yml` there first, then:
+`snapshot.yml` runs the same snapshot on a GitHub runner and uploads the files as an artifact (nothing is committed), with a status table in the run summary. GitHub only offers manual workflows that exist on the default branch (`main`), so push `.github/workflows/snapshot.yml` there first, then:
 
 ```
-gh workflow run snapshot.yml --ref main-rwnxzb
+gh workflow run snapshot.yml --ref main
 gh run watch
 gh run download --name runner-fixtures
 ```

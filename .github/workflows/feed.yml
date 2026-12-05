@@ -6,7 +6,7 @@ name: feed
 #
 # What starts it:
 # 1. cron-job.org (the main trigger), every 30 minutes at :17 and :47 from 6:00 to 22:47
-#    America/Toronto. It POSTs {"ref":"main-rwnxzb"} to
+#    America/Toronto. It POSTs {"ref":"main"} to
 #      https://api.github.com/repos/dansauve/Shinny/actions/workflows/feed.yml/dispatches
 #    with a fine-grained token: this repo only, "Actions: read and write", nothing else.
 #    The token expires at the end of the season; renew it there.
