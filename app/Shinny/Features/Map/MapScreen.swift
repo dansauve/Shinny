@@ -35,7 +35,7 @@ struct MapScreen: View {
                     if let home = store.home {
                         Annotation("Home", coordinate: CLLocationCoordinate2D(home)) {
                             Image(systemName: "house.fill")
-                                .font(.horizon(.caption, weight: .bold))
+                                .font(.horizon(Font.TextStyle.caption, weight: .bold))
                                 .foregroundStyle(ShinnyTokens.onInk)
                                 .padding(7)
                                 .background(Circle().fill(PageInk.primary))
@@ -88,7 +88,7 @@ struct MapMarker: View {
                     HStack(spacing: 5) {
                         Circle().fill(open ? Color.seafoam : PageInk.quiet).frame(width: 7, height: 7)
                         Text(Self.shortName(facility.name))
-                            .font(.horizon(.caption, weight: .bold))
+                            .font(.horizon(Font.TextStyle.caption, weight: .bold))
                             .foregroundStyle(ShinnyTokens.onInk)
                     }
                     .padding(.horizontal, 9)

@@ -94,7 +94,7 @@ nonisolated enum StatusPillStyle {
     static let dot: CGFloat = 7
     static let dotGap: CGFloat = 5
     static let edge: CGFloat = 1
-    static let font = Font.horizon(.caption, weight: .bold)
+    static let font = Font.horizon(Font.TextStyle.caption, weight: .bold)
     static let largeFont = Font.horizon(.subheadline, weight: .bold)
 
     /// Open: a deep green over seafoam's tint, 5.6:1 on it.

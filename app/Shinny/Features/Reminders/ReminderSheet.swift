@@ -105,7 +105,7 @@ struct ReminderSheet: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
                 ActivityTags(session: session)
-                .font(.horizon(.caption, weight: .semibold))
+                .font(.horizon(Font.TextStyle.caption, weight: .semibold))
                 .foregroundStyle(PageInk.secondary)
                 Text(session.title)
                     .font(.horizon(.title2, weight: .bold))
@@ -129,7 +129,7 @@ struct ReminderSheet: View {
     private func toggleRow(_ title: String, detail: String, isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.horizon(.body, weight: .semibold)).foregroundStyle(PageInk.primary)
+                Text(title).font(.horizon(.subheadline, weight: .semibold)).foregroundStyle(PageInk.primary)
                 Text(detail).font(.horizon(.caption)).foregroundStyle(PageInk.secondary)
             }
         }

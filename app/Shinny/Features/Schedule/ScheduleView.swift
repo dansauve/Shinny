@@ -63,7 +63,7 @@ struct ScheduleView: View {
                                 .buttonStyle(PressDimStyle())
                                 SessionRowEnd(session: session, now: now)
                             }
-                            Rule(weight: Rule.hairline).padding(.leading, 68)
+                            SessionRowRule()
                         }
                     }
                 }

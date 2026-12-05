@@ -26,7 +26,7 @@ struct HeroCard: View {
                 }
                 Spacer()
                 ActivityTags(session: session)
-                .font(.horizon(.caption, weight: .semibold))
+                .font(.horizon(Font.TextStyle.caption, weight: .semibold))
                 .foregroundStyle(PageInk.secondary)
             }
 

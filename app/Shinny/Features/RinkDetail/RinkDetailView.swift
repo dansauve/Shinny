@@ -162,7 +162,7 @@ struct RinkDetailView: View {
                         SessionRow(session: session, showsRink: false, showsEnd: true, now: now)
                         SessionRowEnd(session: session, now: now)
                     }
-                    Rule(weight: Rule.hairline).padding(.leading, 68)
+                    SessionRowRule()
                 }
             }
             .padding(.top, 8)

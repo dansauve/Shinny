@@ -72,7 +72,7 @@ struct NowView: View {
                         .buttonStyle(PressDimStyle())
                         SessionRowEnd(session: session, now: now)
                     }
-                    Rule(weight: Rule.hairline).padding(.leading, 68)
+                    SessionRowRule()
                 }
             }
             .padding(.horizontal, ShinnyTokens.margin)
@@ -100,7 +100,7 @@ struct NowView: View {
                         .buttonStyle(PressDimStyle())
                         BellButton(session: session)
                     }
-                    Rule(weight: Rule.hairline).padding(.leading, 68)
+                    SessionRowRule()
                 }
             }
         }
@@ -129,7 +129,7 @@ struct FeedFreshnessLine: View {
     var body: some View {
         HStack(spacing: 6) {
             Text(Format.longDay(now).uppercased())
-                .font(.horizon(.caption, weight: .semibold))
+                .font(.horizon(Font.TextStyle.caption, weight: .semibold))
                 .tracking(0.4)
             Spacer()
             if store.isOffline {

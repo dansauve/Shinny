@@ -96,7 +96,7 @@ struct RinkRow: View {
             NavigationLink(value: Route.rink(facility.id)) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(facility.name)
-                        .font(.horizon(.body, weight: .semibold))
+                        .font(.horizon(.subheadline, weight: .semibold))
                         .foregroundStyle(PageInk.primary)
                         .multilineTextAlignment(.leading)
                     HStack(spacing: 6) {

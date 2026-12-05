@@ -73,8 +73,53 @@ struct ActivityTags: View {
     }
 }
 
+/// A session's times in its row: the start, and under it "to" the end. No AM or PM: a list runs
+/// in time order through one day, Schedule's sections say morning, afternoon or evening, and
+/// VoiceOver still says them (the row's label reads `Format.range`).
+struct SessionTimes: View {
+    let start: String
+    let end: String
+
+    /// The widest times the clock can show. Every row's time column is this wide, whatever its
+    /// own times, so the bars and titles stand in one line down the list (Horizon's `DayList`
+    /// sizes its column the same way).
+    static let widest = SessionTimes(start: "12:00", end: "to 12:00")
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: start)
+                .font(.horizon(.subheadline, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(PageInk.primary)
+            Text(verbatim: end)
+                .font(.horizon(.caption))
+                .monospacedDigit()
+                .foregroundStyle(PageInk.tertiary)
+        }
+        .lineLimit(1)
+    }
+}
+
+/// The line under a session row, from where every row's bar stands to the edge. Its inset is the
+/// time column's own width, so it holds at every text size.
+struct SessionRowRule: View {
+    var body: some View {
+        HStack(spacing: SessionRow.gap) {
+            SessionTimes.widest
+                .fixedSize()
+                .frame(height: 0)
+                .hidden()
+                .accessibilityHidden(true)
+            Rule(weight: Rule.hairline)
+        }
+    }
+}
+
 /// One session in a list: start time, its activity's bar, title and rink, marks.
 struct SessionRow: View {
+    /// Between the time column and the bar, and the bar and the title.
+    static let gap: CGFloat = 12
+
     @Environment(FeedStore.self) private var store
     let session: Session
     var showsRink = true
@@ -86,25 +131,21 @@ struct SessionRow: View {
 
     var body: some View {
         let facility = store.facility(session.facilityId)
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(Format.clock(session.start))
-                    .font(.horizon(.subheadline, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(PageInk.primary)
-                Text(showsEnd ? "to \(Format.clock(session.end)) \(Format.ampm(session.end))" : Format.ampm(session.start))
-                    .font(.horizon(.caption))
-                    .monospacedDigit()
-                    .foregroundStyle(PageInk.tertiary)
+        HStack(alignment: .center, spacing: Self.gap) {
+            ZStack(alignment: .leading) {
+                SessionTimes.widest.hidden()
+                SessionTimes(
+                    start: Format.clock(session.start),
+                    end: showsEnd ? "to \(Format.clock(session.end))" : Format.ampm(session.start))
             }
-            .frame(minWidth: 56, alignment: .leading)
+            .fixedSize(horizontal: true, vertical: false)
 
             ActivityBar(activities: session.activities)
                 .padding(.vertical, 4)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.title)
-                    .font(.horizon(.body, weight: .semibold))
+                    .font(.horizon(.subheadline, weight: .semibold))
                     .foregroundStyle(PageInk.primary)
                     .lineLimit(2)
                 HStack(spacing: 6) {
@@ -216,7 +257,7 @@ struct ListSectionTitle: View {
     let title: String
     var body: some View {
         Text(title.uppercased())
-            .font(.horizon(.caption, weight: .bold))
+            .font(.horizon(Font.TextStyle.caption, weight: .bold))
             .tracking(0.8)
             .foregroundStyle(PageInk.tertiary)
             .padding(.top, 14)
