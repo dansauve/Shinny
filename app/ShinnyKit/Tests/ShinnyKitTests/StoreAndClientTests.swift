@@ -140,12 +140,19 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
             session("eve", "2026-12-06 18:00", "2026-12-06 19:00"),
         ])
         let store = FeedStoreHarness.make(feed: feed, now: toronto("2026-12-06 14:15"))
-        #expect(store.hero?.id == "bob")
-        #expect(store.alsoOnNow.map(\.id) == ["ddo", "bea", "dor"])  // no "other", not the hero
+        // Most time left first; Bob-Birnie ends in 5 minutes, so it goes last. No "other".
+        #expect(store.hero?.id == "bea")
+        #expect(store.alsoOnNow.map(\.id) == ["dor", "ddo", "bob"])
         #expect(store.laterToday.map(\.id) == ["eve"])
         store.nowFilter = .shinny
         #expect(store.hero?.id == "dor")
         #expect(store.alsoOnNow.isEmpty)
+        // A favourite comes first, card included.
+        var starred = feed
+        starred.family = Family(favourites: ["ddo-civic-centre-arenas"])
+        let family = FeedStoreHarness.make(feed: starred, now: toronto("2026-12-06 14:15"))
+        #expect(family.hero?.id == "ddo")
+        #expect(family.alsoOnNow.map(\.id) == ["bea", "dor", "bob"])
     }
 
     @Test func nowLeavesOutOtherActivities() {

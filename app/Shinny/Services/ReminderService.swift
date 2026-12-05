@@ -16,12 +16,20 @@ final class ReminderService: NSObject, UNUserNotificationCenterDelegate {
 
     /// Asks once, the first time a reminder is set.
     func requestPermission() async -> Bool {
-        let settings = await center.notificationSettings()
-        switch settings.authorizationStatus {
-        case .authorized, .provisional, .ephemeral: return true
-        case .denied: return false
-        default: return (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
-        }
+        let status = await center.notificationSettings().authorizationStatus
+        if Self.delivers(status) { return true }
+        if status == .denied { return false }
+        return (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+    }
+
+    /// Whether iOS will show Shinny's notifications. Turned off in Settings, every bell and every
+    /// "upcoming reminder" is silent, so the screens say so.
+    func notificationsAreOff() async -> Bool {
+        await center.notificationSettings().authorizationStatus == .denied
+    }
+
+    private static func delivers(_ status: UNAuthorizationStatus) -> Bool {
+        status == .authorized || status == .provisional || status == .ephemeral
     }
 
     func rebuild(_ store: FeedStore) async {
@@ -30,7 +38,7 @@ final class ReminderService: NSObject, UNUserNotificationCenterDelegate {
         let cancelled = store.takeCancellationsAndRecord(planned)
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.prefix) }
         center.removePendingNotificationRequests(withIdentifiers: pending)
-        guard await center.notificationSettings().authorizationStatus == .authorized else { return }
+        guard Self.delivers(await center.notificationSettings().authorizationStatus) else { return }
         for reminder in planned {
             let content = UNMutableNotificationContent()
             content.title = reminder.title

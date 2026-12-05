@@ -91,6 +91,7 @@ struct ReminderSheet: View {
             .padding(ShinnyTokens.margin)
         }
         .background(ShinnyTokens.page.ignoresSafeArea())
+        .task { if await AppEnvironment.reminders.notificationsAreOff() { permissionDenied = true } }
         .onAppear {
             if let existing {
                 lead = existing.lead
@@ -112,6 +113,11 @@ struct ReminderSheet: View {
                 Text("\(facility?.name ?? "") · \(Format.weekday(session.start)), \(Format.monthDay(session.start)) · \(Format.range(session.start, session.end))")
                     .font(.horizon(.subheadline))
                     .foregroundStyle(PageInk.secondary)
+                if session.stale {
+                    Label("From an earlier check: the city site didn't answer", systemImage: "clock.arrow.circlepath")
+                        .font(.horizon(.footnote))
+                        .foregroundStyle(PageInk.tertiary)
+                }
             }
             Spacer()
             Button { dismiss() } label: { Image(systemName: "xmark").frame(width: PillButtonStyle.Height.large, height: PillButtonStyle.Height.large) }
@@ -131,10 +137,10 @@ struct ReminderSheet: View {
         .padding(.vertical, 10)
     }
 
-    /// "Remind me Saturdays at 10:00", "Remind me at 10:15", "Remind me at the start".
+    /// "Remind me Saturdays at 10:00 AM", "Remind me at 10:15 AM".
     private var callToAction: String {
         let fire = session.start.addingTimeInterval(-lead.seconds)
-        let when = "at \(Format.clock(fire))"
+        let when = "at \(Format.clock(fire)) \(Format.ampm(fire))"
         return weekly ? "Remind me \(WeeklySlot(session).weekdayName)s \(when)" : "Remind me \(when)"
     }
 

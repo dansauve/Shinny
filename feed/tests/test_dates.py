@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from shinnyfeed.dates import infer_year, iso, parse_stamp
+from shinnyfeed.dates import infer_year, iso, parse_date_range, parse_stamp
 
 DEC1 = date(2026, 12, 1)
 
@@ -42,3 +42,14 @@ def test_weekday_disambiguates_year():
 
 def test_unparseable_stamp_returns_none():
     assert parse_stamp("Last update: soon", DEC1) is None
+
+
+@pytest.mark.parametrize("today", [date(2026, 12, 1), date(2026, 12, 26), date(2027, 1, 2)])
+def test_week_ranges_cross_new_year(today):
+    """Beaconsfield's Dec 28 week ends in January, and January's first week is next year,
+    whether the page is read early in December or on Jan 2."""
+    assert parse_date_range("Arena schedule from December 28 to January 3", today) == (
+        date(2026, 12, 28),
+        date(2027, 1, 3),
+    )
+    assert parse_date_range("from January 4 to 10", today) == (date(2027, 1, 4), date(2027, 1, 10))

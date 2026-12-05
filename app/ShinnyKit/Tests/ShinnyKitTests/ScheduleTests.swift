@@ -36,6 +36,26 @@ import Testing
         #expect(ScheduleLogic.hero(tie, now: toronto("2026-12-12 09:10"), favourites: ["z-rink"])?.id == "y")
     }
 
+    /// Fri Dec 4, 7:35 PM in the live feed: two favourites and two others on at once.
+    @Test func whatsOnNowIsRankedByUsefulness() {
+        let on = [
+            session("bea", "2026-12-04 19:00", "2026-12-04 20:20", facility: "beaconsfield-arena"),
+            session("bob", "2026-12-04 19:00", "2026-12-04 20:20", facility: "bob-birnie-arena"),
+            session("hol", "2026-12-04 19:15", "2026-12-04 21:30", facility: "kirkland-holleuffer-park"),
+            session("dor", "2026-12-04 19:30", "2026-12-04 21:00", activity: .shinny),
+            session("end", "2026-12-04 18:00", "2026-12-04 19:50", facility: "kirkland-arena"),
+        ]
+        let favourites: Set = ["dorval-covered-rink", "beaconsfield-arena", "kirkland-arena"]
+        let now = toronto("2026-12-04 19:35")
+        // Favourites with time to go, most time left first; then the others; a favourite with
+        // 15 minutes left after everything worth going to.
+        #expect(ScheduleLogic.onNow(on, now: now, favourites: favourites).map(\.id) == ["dor", "bea", "hol", "bob", "end"])
+        #expect(ScheduleLogic.hero(on, now: now, favourites: favourites)?.id == "dor")
+        // Nothing worth going to: the nearly-over session is still the card, not tomorrow's.
+        let late = [session("x", "2026-12-04 21:00", "2026-12-04 22:00")]
+        #expect(ScheduleLogic.hero(late, now: toronto("2026-12-04 21:50"))?.id == "x")
+    }
+
     @Test func after23LaterTodayIsOverAndTheHeroIsTomorrow() {
         let now = toronto("2026-12-12 23:05")
         #expect(ScheduleLogic.laterToday(day, now: now).isEmpty)

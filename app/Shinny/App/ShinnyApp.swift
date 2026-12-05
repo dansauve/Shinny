@@ -20,7 +20,13 @@ struct ShinnyApp: App {
                     await store.start()
                 }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { Task { await store.refreshIfDue() } }
+                    if phase == .active {
+                        Task {
+                            await store.refreshIfDue()
+                            // Notifications may have just been turned on in Settings.
+                            await AppEnvironment.reminders.rebuild(store)
+                        }
+                    }
                     if phase == .background { BackgroundRefresh.schedule() }
                 }
                 .onReceive(NotificationCenter.default.publisher(

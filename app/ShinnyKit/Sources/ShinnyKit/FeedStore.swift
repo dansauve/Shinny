@@ -147,11 +147,11 @@ public final class FeedStore {
         ScheduleLogic.hero(nowSessions, now: now(), favourites: Set(favouriteIds))
     }
 
-    /// The other sessions on right now, beside the hero: on a Sunday afternoon five or six run
-    /// at once, and "Later today" only lists what hasn't started.
+    /// The other sessions on right now, beside the hero, in the same order: on a Sunday
+    /// afternoon five or six run at once, and "Later today" only lists what hasn't started.
     public var alsoOnNow: [Session] {
         let hero = self.hero
-        return ScheduleLogic.inProgress(nowSessions, now: now()).filter { $0.id != hero?.id }
+        return ScheduleLogic.onNow(nowSessions, now: now(), favourites: Set(favouriteIds)).filter { $0.id != hero?.id }
     }
 
     public var laterToday: [Session] {

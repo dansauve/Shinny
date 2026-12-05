@@ -18,14 +18,27 @@ public enum ScheduleLogic {
         return sessions.filter { $0.start > now && $0.start < endOfToday }.sorted(by: order)
     }
 
-    /// What the Now card shows: the earliest session on now (favourites win a tie), else the
-    /// next one to start. After the cutoff, the next one tomorrow or later.
-    public static func hero(_ sessions: [Session], now: Date, favourites: Set<String> = []) -> Session? {
-        let on = inProgress(sessions, now: now)
-        if let first = on.first {
-            let tied = on.filter { $0.start == first.start }
-            return tied.first { favourites.contains($0.facilityId) } ?? first
+    /// Long enough left to be worth heading out for.
+    public static let worthGoingFor: TimeInterval = 30 * 60
+
+    /// Sessions on now, most useful first: those with half an hour or more left before ones
+    /// nearly over, then the family's favourites, then the most time left (a session that just
+    /// started beats one that's winding down).
+    public static func onNow(_ sessions: [Session], now: Date, favourites: Set<String> = []) -> [Session] {
+        inProgress(sessions, now: now).sorted { a, b in
+            let aWorth = a.end.timeIntervalSince(now) >= worthGoingFor
+            let bWorth = b.end.timeIntervalSince(now) >= worthGoingFor
+            if aWorth != bWorth { return aWorth }
+            let aFavourite = favourites.contains(a.facilityId), bFavourite = favourites.contains(b.facilityId)
+            if aFavourite != bFavourite { return aFavourite }
+            return a.end != b.end ? a.end > b.end : order(a, b)
         }
+    }
+
+    /// What the Now card shows: the most useful session on now (see `onNow`), else the next one
+    /// to start. After the cutoff, the next one tomorrow or later.
+    public static func hero(_ sessions: [Session], now: Date, favourites: Set<String> = []) -> Session? {
+        if let first = onNow(sessions, now: now, favourites: favourites).first { return first }
         let from = Toronto.hour(now) < cutoffHour ? now : Day(now).end
         return sessions.filter { $0.start > now && $0.start >= from }.sorted(by: order).first
     }
