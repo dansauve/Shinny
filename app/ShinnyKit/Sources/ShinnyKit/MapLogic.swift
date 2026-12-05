@@ -76,6 +76,16 @@ public enum MapLogic {
     /// shorter than the straight line, so this covers the closest by road with room to spare.
     public static let driveCandidates = 20
 
+    /// When drives are measured for: the next 3 a.m. in Toronto. Apple Maps answers with the
+    /// fastest route for the departure time, so asking for now lets a jam reorder the list: on
+    /// Dec 5, 2026 a slow Boulevard Saint-Charles turned the 4.5 km drive from Beaconsfield
+    /// Heights to Kirkland's Ecclestone Park into a 10 km loop on Highway 40. At 3 a.m. the
+    /// roads are empty, so the answer is the usual way there, and the same every time.
+    public static func quietDeparture(after now: Date) -> Date {
+        Toronto.calendar.nextDate(after: now, matching: DateComponents(hour: 3, minute: 0, second: 0),
+                                  matchingPolicy: .nextTime)!
+    }
+
     /// Facilities nearest `home` first: by road where `drives` (metres by facility id) has the
     /// place, else in a straight line.
     public static func closest(to home: Coordinate, facilities: [Facility], drives: [String: Double] = [:],
@@ -115,10 +125,11 @@ public struct NearbyFacility: Sendable {
     }
 }
 
-/// Measures the drive between two points. The app's is Apple Maps (MapKit); tests use a fake.
+/// Measures the drive between two points, leaving at `departing` (`MapLogic.quietDeparture`).
+/// The app's is Apple Maps (MapKit); tests use a fake.
 @MainActor
 public protocol DrivingRouter {
-    func drivingMetres(from: Coordinate, to: Coordinate) async throws -> Double
+    func drivingMetres(from: Coordinate, to: Coordinate, departing: Date) async throws -> Double
 }
 
 /// Drives from Home, in metres, kept on this phone so each place is measured once per Home.
@@ -126,7 +137,9 @@ public protocol DrivingRouter {
 public struct DriveStore: Sendable {
     let store: KeyValueStore
     public init(store: KeyValueStore) { self.store = store }
-    static let key = "home.drives"
+    static let key = "home.drives.quiet"
+    /// Drives measured in live traffic (before Dec 2026). Never read; emptied on the next save.
+    static let retiredKeys = ["home.drives"]
 
     public static func key(from: Coordinate, to: Coordinate) -> String {
         String(format: "%.5f,%.5f|%.5f,%.5f", from.latitude, from.longitude, to.latitude, to.longitude)
@@ -143,6 +156,7 @@ public struct DriveStore: Sendable {
 
     /// Saves the drives from `home` only: the old Home's are dropped.
     public func save(_ drives: [String: Double], home: Coordinate?) {
+        for old in Self.retiredKeys where store.stringArray(forKey: old)?.isEmpty == false { store.set([], forKey: old) }
         guard let home else { store.set([], forKey: Self.key); return }
         let prefix = Self.key(from: home, to: home).split(separator: "|")[0] + "|"
         store.set(drives.filter { $0.key.hasPrefix(prefix) }.sorted { $0.key < $1.key }.map { "\($0.key)=\(Int($0.value.rounded()))" },

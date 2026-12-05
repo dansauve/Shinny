@@ -84,7 +84,8 @@ import Testing
     /// park on Home's side is the shorter drive, so it comes first, marked by road.
     @Test func closestGoesByRoad() async throws {
         let kv = MemoryKeyValueStore()
-        let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: Date(), store: kv)
+        let now = Date()
+        let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: now, store: kv)
         let home = Coordinate(latitude: 45.445, longitude: -73.75)
         store.setHome(home)
         let straight = store.closestToHome(limit: 2)
@@ -99,6 +100,9 @@ import Testing
         #expect(byRoad.map(\.facility.id) == [second.facility.id, first.facility.id])
         #expect(byRoad.allSatisfy { $0.byRoad })
         #expect(byRoad.map(\.metres) == [1_200, 3_900])
+
+        // Every drive leaves at the next quiet hour, not now, so live traffic can't reorder them.
+        #expect(Set(router.departures) == [MapLogic.quietDeparture(after: now)])
 
         // Kept on the phone: asked once per Home, even after a relaunch.
         let asked = router.asked.count
@@ -142,6 +146,37 @@ import Testing
         #expect(DriveStore(store: kv).load().isEmpty)
     }
 
+    /// Drives measured in live traffic (before Dec 2026) are never shown: each place is measured
+    /// again for 3 a.m., and the old list is emptied.
+    @Test func liveTrafficDrivesAreRetired() async throws {
+        let kv = MemoryKeyValueStore()
+        let home = Coordinate(latitude: 45.4353, longitude: -73.8616)
+        HomeStore(store: kv).save(home)
+        let ecclestone = Coordinate(latitude: 45.4632, longitude: -73.8574)
+        kv.set(["\(DriveStore.key(from: home, to: ecclestone))=10016"], forKey: "home.drives")
+
+        let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: Date(), store: kv)
+        #expect(store.drives.isEmpty)
+        store.router = FakeRouter(metres: [:], store: store)
+        await store.measureDrives()
+        #expect(!store.drives.isEmpty)
+        #expect(kv.stringArray(forKey: "home.drives") == [])
+    }
+
+    /// The next 3 a.m. in Toronto, strictly after now, on either side of both DST changes.
+    @Test func drivesLeaveAtTheNextQuietHour() {
+        func toronto(_ y: Int, _ mo: Int, _ d: Int, _ h: Int, _ mi: Int = 0) -> Date {
+            Toronto.calendar.date(from: DateComponents(year: y, month: mo, day: d, hour: h, minute: mi))!
+        }
+        #expect(MapLogic.quietDeparture(after: toronto(2026, 12, 5, 11, 50)) == toronto(2026, 12, 6, 3))
+        #expect(MapLogic.quietDeparture(after: toronto(2026, 12, 6, 2, 30)) == toronto(2026, 12, 6, 3))
+        #expect(MapLogic.quietDeparture(after: toronto(2026, 12, 6, 3)) == toronto(2026, 12, 7, 3))
+        // Spring forward (Mar 14, 2027, 2 a.m. skipped) and fall back (Nov 7, 2027, 1 a.m. twice).
+        // 3 a.m. EDT is 07:00 UTC; 3 a.m. EST is 08:00 UTC.
+        #expect(MapLogic.quietDeparture(after: toronto(2027, 3, 13, 22)) == Date(timeIntervalSince1970: 1_805_007_600))
+        #expect(MapLogic.quietDeparture(after: toronto(2027, 11, 6, 22)) == Date(timeIntervalSince1970: 1_825_574_400))
+    }
+
     @Test func everyLiveFacilityPlots() throws {
         let feed = try Fixtures.live()
         #expect(feed.facilities.allSatisfy { $0.coordinate != nil })
@@ -159,15 +194,17 @@ final class FakeRouter: DrivingRouter {
     let store: FeedStore
     var failAfter: Int?
     private(set) var asked: [Coordinate] = []
+    private(set) var departures: [Date] = []
 
     init(metres: [String: Double], store: FeedStore) {
         self.metres = metres
         self.store = store
     }
 
-    func drivingMetres(from: Coordinate, to: Coordinate) async throws -> Double {
+    func drivingMetres(from: Coordinate, to: Coordinate, departing: Date) async throws -> Double {
         if let failAfter, asked.count >= failAfter { throw URLError(.notConnectedToInternet) }
         asked.append(to)
+        departures.append(departing)
         if let id = store.facilities.first(where: { $0.coordinate == to })?.id, let m = metres[id] { return m }
         return from.distance(to: to) * 1.5
     }

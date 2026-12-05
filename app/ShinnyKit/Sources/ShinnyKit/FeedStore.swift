@@ -80,18 +80,20 @@ public final class FeedStore {
 
     /// Measures the drive to each place near Home not measured yet (the nearest
     /// `MapLogic.driveCandidates` in a straight line), then shows them all at once so the list
-    /// re-sorts once. A failure (offline, Apple Maps busy) keeps what was measured; the next call
-    /// picks up the rest.
+    /// re-sorts once. Each drive leaves at the next 3 a.m. (`MapLogic.quietDeparture`), so live
+    /// traffic doesn't reorder the list. A failure (offline, Apple Maps busy) keeps what was
+    /// measured; the next call picks up the rest.
     public func measureDrives() async {
         guard let router, let home, !isMeasuringDrives else { return }
         isMeasuringDrives = true
         defer { isMeasuringDrives = false }
         var measured = drives
+        let departing = MapLogic.quietDeparture(after: now())
         for item in MapLogic.closest(to: home, facilities: facilities, limit: MapLogic.driveCandidates) {
             guard let c = item.facility.coordinate else { continue }
             let key = DriveStore.key(from: home, to: c)
             guard measured[key] == nil else { continue }
-            guard let metres = try? await router.drivingMetres(from: home, to: c) else { break }
+            guard let metres = try? await router.drivingMetres(from: home, to: c, departing: departing) else { break }
             measured[key] = metres
         }
         guard self.home == home, measured != drives else { return }
