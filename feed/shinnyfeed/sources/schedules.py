@@ -254,15 +254,18 @@ def _expand_rule(set_id: str) -> Callable[[dict, Context], ScheduleResult]:
                 f for f in facilities if ctx.states.get(f, "unknown") in ("open", "good", "fair")
             ]
         result = rules.expand(set_id, ctx.today, WINDOW_DAYS, facilities)
+        # The page's hash from the last read, against rules.yaml as it is now (not the sha kept
+        # with that read): updating the sha clears the warning on the next build, not 11 hours on.
+        expected = spec["watch"].get("sha")
         if doc.get("unchecked"):
             result.warnings.append(
                 f"{set_id}: {spec['url']} could not be fetched, so the rules were not checked "
                 "against it. Re-save the page from a browser to verify."
             )
-        elif doc.get("expected") and doc.get("watch") != doc["expected"]:
+        elif expected and doc.get("watch") and doc["watch"] != expected:
             result.warnings.append(
                 f"{set_id}: watched text on {spec['url']} changed (sha {doc['watch']}, "
-                f"rules.yaml expects {doc['expected']}). Check the page, update the slots "
+                f"rules.yaml expects {expected}). Check the page, update the slots "
                 "and the sha."
             )
         return result

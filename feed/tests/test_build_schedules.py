@@ -316,6 +316,18 @@ def test_rule_watcher_flags_changed_text(catalogue, tmp_path):
     assert any("changed" in w and "rules.yaml" in w for w in warnings(runs, "ddo-arenas-rule"))
 
 
+def test_updating_the_sha_clears_the_warning_at_once(catalogue):
+    """A document read before rules.yaml was updated keeps the old sha it was read under; the
+    check uses rules.yaml as it is now, so the warning goes on the next build."""
+    src = next(s for s in schedules.SCHEDULE_SOURCES if s.id == "ddo-arenas-rule")
+    ctx = Context(date(2026, 12, 5), "x", catalogue)
+    read_before = {"watch": "f9fb1e4ad4108e90", "expected": "faf1d347a292f71f"}
+    assert not any("changed" in w for w in src.expand(read_before, ctx).warnings)
+    page_moved_on = {"watch": "0123456789abcdef", "expected": "f9fb1e4ad4108e90"}
+    (warning,) = [w for w in src.expand(page_moved_on, ctx).warnings if "changed" in w]
+    assert "sha 0123456789abcdef, rules.yaml expects f9fb1e4ad4108e90" in warning
+
+
 def test_ddo_friday_sessions_jan_8_to_feb_19(catalogue):
     src = next(s for s in schedules.SCHEDULE_SOURCES if s.id == "ddo-arenas-rule")
 
