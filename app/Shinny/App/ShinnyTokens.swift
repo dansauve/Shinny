@@ -75,15 +75,6 @@ enum FilterChipStyle {
     /// At rest the field's fill; held, the page's ink at the active chip's share.
     static func fill(_ held: Bool) -> Color { held ? ChipStyle.activeFill(PageInk.primary) : SystemFill.field }
     static func ring(_ held: Bool) -> Color { held ? ChipStyle.activeRing(PageInk.primary) : .clear }
-
-    /// What's picked after a tap on `id`: it alone for a pick of one; for several, it's added or
-    /// taken away.
-    static func toggled<ID: Hashable>(_ picked: Set<ID>, _ id: ID, _ selection: FilterChipRow<ID>.Selection) -> Set<ID> {
-        switch selection {
-        case .single: return [id]
-        case .multi: return picked.contains(id) ? picked.subtracting([id]) : picked.union([id])
-        }
-    }
 }
 
 /// `StatusPill`'s inks and numbers.

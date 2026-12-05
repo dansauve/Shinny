@@ -18,8 +18,8 @@ public final class FeedStore {
 
     /// Now's single activity filter; nil is All.
     public var nowFilter: Activity?
-    /// Schedule's activities, default Public skate and Family hockey.
-    public var scheduleActivities: Set<Activity> = [.publicSkate, .familyHockey]
+    /// Schedule's single activity filter; nil is All, as on Now.
+    public var scheduleFilter: Activity?
 
     @ObservationIgnored public let now: @Sendable () -> Date
     @ObservationIgnored let client: FeedClient?
@@ -199,8 +199,10 @@ public final class FeedStore {
 
     // MARK: Schedule
 
+    /// The day's sessions for the activity picked; All is every activity the app filters on, so
+    /// "other" (figure skating, preschool) stays on a rink's own page, as on Now.
     public func scheduleSessions(on day: Day) -> [Session] {
-        ScheduleLogic.sessions(allSessions, on: day, activities: scheduleActivities)
+        ScheduleLogic.sessions(allSessions, on: day, activities: scheduleFilter.map { [$0] } ?? Set(Activity.filterable))
     }
 
     /// The feed carries today and the next 14 days.

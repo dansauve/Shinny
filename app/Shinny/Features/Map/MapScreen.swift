@@ -5,7 +5,7 @@ import SwiftUI
 
 struct MapScreen: View {
     @Environment(FeedStore.self) private var store
-    @State private var layer: Set<MapLayer> = [.all]
+    @State private var layer: MapLayer = .all
     @State private var position: MapCameraPosition = .region(MapScreen.westIsland)
     @State private var showsHomePicker = false
     @State private var showsClosest = false
@@ -17,7 +17,7 @@ struct MapScreen: View {
     var body: some View {
         TimelineView(.everyMinute) { _ in
             let now = store.now()
-            let shown = store.mapFacilities(layer.first ?? .all)
+            let shown = store.mapFacilities(layer)
             ZStack(alignment: .top) {
                 Map(position: $position) {
                     ForEach(shown) { facility in

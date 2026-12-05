@@ -26,9 +26,7 @@ struct ScheduleView: View {
                 weeks(day: day, today: today)
                     .padding(.horizontal, ShinnyTokens.margin)
 
-                FilterChipRow(Activity.filterable.map {
-                    FilterChip(id: $0, label: $0.label, dot: ShinnyTokens.color($0))
-                }, picked: activitiesBinding, selection: .multi, label: Text("Activities to show"), inset: ShinnyTokens.margin)
+                ActivityFilterRow(filter: filterBinding)
                     .padding(.top, ShinnyTokens.groupGap)
 
                 if !notices.isEmpty {
@@ -74,7 +72,7 @@ struct ScheduleView: View {
         }
     }
 
-    /// What the day and the picked activities come to, heading the list: "7 sessions at 4 rinks".
+    /// What the day and the activity picked come to, heading the list: "7 sessions at 4 rinks".
     static func count(_ sessions: [Session]) -> String {
         let rinks = Set(sessions.map(\.facilityId)).count
         return "\(sessions.count) \(sessions.count == 1 ? "session" : "sessions") at \(rinks) \(rinks == 1 ? "rink" : "rinks")"
@@ -120,16 +118,15 @@ struct ScheduleView: View {
     }
 
     private func emptyText(day: Day, today: Day) -> String {
-        if store.scheduleActivities.isEmpty { return "Pick an activity to see its sessions." }
         if day < today { return "That day has passed." }
         if let last = ScheduleLogic.lastDay(store.feed?.sessions ?? []), day > last {
             return "The city hasn't posted that far ahead."
         }
-        return "Nothing matches that day. Try another activity?"
+        return store.scheduleFilter == nil ? "Nothing on that day." : "Nothing matches that day. Try another activity?"
     }
 
-    private var activitiesBinding: Binding<Set<Activity>> {
-        Binding(get: { store.scheduleActivities }, set: { store.scheduleActivities = $0 })
+    private var filterBinding: Binding<Activity?> {
+        Binding(get: { store.scheduleFilter }, set: { store.scheduleFilter = $0 })
     }
 }
 

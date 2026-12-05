@@ -27,7 +27,7 @@ struct ReminderSheet: View {
                     .foregroundStyle(PageInk.primary)
                     .padding(.top, 20)
                 FilterChipRow(LeadTime.allCases.map { FilterChip(id: $0, label: $0.label) },
-                              picked: Binding(get: { [lead] }, set: { lead = $0.first ?? .min30 }),
+                              picked: $lead,
                               label: Text("When to remind"))
                     .padding(.top, 4)
 

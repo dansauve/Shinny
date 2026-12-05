@@ -123,10 +123,29 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
         #expect(store.laterToday.map(\.id) == ["f2a6c3"])
 
         let day = Day(year: 2026, month: 12, day: 12)
-        store.scheduleActivities = [.ringette]
+        store.scheduleFilter = .ringette
         #expect(store.scheduleSessions(on: day).map(\.id) == ["e81d07", "f2a6c3"])
-        store.scheduleActivities = [.shinny]
+        store.scheduleFilter = .shinny
         #expect(store.scheduleSessions(on: day).map(\.id) == ["b9d410", "f2a6c3"])
+    }
+
+    /// Schedule's filter works as Now's: All to start, every activity the family goes to but not
+    /// "other", and one tap focuses on one activity.
+    @Test func scheduleFilterIsAllOrOne() throws {
+        let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: toronto("2026-12-12 09:40"))
+        let day = Day(year: 2026, month: 12, day: 12)
+        #expect(store.scheduleFilter == nil)
+        #expect(store.scheduleSessions(on: day).map(\.id) == ["3f1c9a", "a77e02", "b9d410", "c0e5b7", "e81d07", "f2a6c3"])
+        store.scheduleFilter = .publicSkate
+        #expect(store.scheduleSessions(on: day).map(\.id) == ["3f1c9a", "c0e5b7"])
+        store.scheduleFilter = nil
+        #expect(store.scheduleSessions(on: day).count == 6)
+
+        let withOther = FeedStoreHarness.make(feed: Feed(generatedAt: Date(), sessions: [
+            session("skate", "2026-12-06 13:00", "2026-12-06 14:00"),
+            session("fig", "2026-12-06 14:00", "2026-12-06 15:00", activity: .other),
+        ]), now: toronto("2026-12-06 09:00"))
+        #expect(withOther.scheduleSessions(on: Day(year: 2026, month: 12, day: 6)).map(\.id) == ["skate"])
     }
 
     @Test func everySessionOnNowIsShown() {
@@ -165,10 +184,9 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
         #expect(store.laterToday.isEmpty)
     }
 
-    @Test func scheduleDefaultsToPublicSkateAndFamilyHockey() throws {
+    @Test func scheduleShowsNoticesInItsWindow() throws {
         let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: toronto("2026-12-12 08:00"))
         let day = Day(year: 2026, month: 12, day: 12)
-        #expect(store.scheduleSessions(on: day).map(\.id) == ["3f1c9a", "a77e02", "c0e5b7"])
         #expect(store.notices(from: day, to: day.adding(days: 6)).isEmpty)
         #expect(store.notices(from: day, to: day.adding(days: 9)).count == 1)
     }

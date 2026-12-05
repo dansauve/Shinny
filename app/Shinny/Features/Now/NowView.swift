@@ -21,7 +21,7 @@ struct NowView: View {
                 FeedFreshnessLine(now: now)
                     .padding(.horizontal, ShinnyTokens.margin)
 
-                FilterChipRow(chips, picked: filterBinding, label: Text("Filter by activity"), inset: ShinnyTokens.margin)
+                ActivityFilterRow(filter: filterBinding)
                     .padding(.top, 12)
 
                 Group {
@@ -108,16 +108,8 @@ struct NowView: View {
         .padding(.top, 24)
     }
 
-    private var chips: [FilterChip<String>] {
-        [FilterChip(id: "all", label: "All")] + Activity.filterable.map {
-            FilterChip(id: $0.rawValue, label: $0.label, dot: ShinnyTokens.color($0))
-        }
-    }
-
-    private var filterBinding: Binding<Set<String>> {
-        Binding(
-            get: { [store.nowFilter?.rawValue ?? "all"] },
-            set: { store.nowFilter = $0.first.flatMap { Activity(rawValue: $0) } })
+    private var filterBinding: Binding<Activity?> {
+        Binding(get: { store.nowFilter }, set: { store.nowFilter = $0 })
     }
 }
 
