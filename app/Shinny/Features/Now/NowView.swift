@@ -95,7 +95,7 @@ struct NowView: View {
                 ForEach(rest) { session in
                     HStack(spacing: 4) {
                         NavigationLink(value: Route.rink(session.facilityId)) {
-                            SessionRow(session: session)
+                            SessionRow(session: session, showsEnd: true, now: now)
                         }
                         .buttonStyle(PressDimStyle())
                         BellButton(session: session)
