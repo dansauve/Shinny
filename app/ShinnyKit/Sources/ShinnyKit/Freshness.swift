@@ -78,6 +78,26 @@ public enum LiveStatus: Equatable, Sendable {
     }
 }
 
+/// How old the feed itself is: when it was built, not when the phone last asked for it. The
+/// phone can reach the server every few minutes while the builds behind it have stopped (a
+/// failing build, an expired cron token), and then everything on screen is that old.
+public enum FeedAge {
+    /// Builds run every 30 minutes from 6:00 to 23:00 Toronto time, so the longest normal gap
+    /// is the night, about 7 hours. Past this the feed is behind.
+    public static let behindAfter: TimeInterval = 12 * 3600
+
+    public static func isBehind(_ feed: Feed, now: Date) -> Bool {
+        now.timeIntervalSince(feed.generatedAt) > behindAfter
+    }
+
+    /// "Updated 12 min ago", or when behind "Not updated since Dec 3".
+    public static func line(_ feed: Feed, now: Date) -> String {
+        isBehind(feed, now: now)
+            ? "Not updated since \(Format.monthDay(feed.generatedAt))"
+            : "Updated \(Format.ago(feed.generatedAt, now: now))"
+    }
+}
+
 public enum StatusTone: Sendable, Equatable {
     case open, fair, closed, old, none
 }
@@ -128,6 +148,18 @@ public enum Format {
     public static func range(_ start: Date, _ end: Date) -> String {
         if ampm(start) == ampm(end) { return "\(clock(start)) – \(clock(end)) \(ampm(end))" }
         return "\(clock(start)) \(ampm(start)) – \(clock(end)) \(ampm(end))"
+    }
+
+    /// The day before a time, so "next" can't be misread: "" today, "tomorrow ", "Tue " within
+    /// the week, "Tue Dec 22 " further out (a bare "Tue" would read as this coming one).
+    public static func dayPrefix(_ date: Date, now: Date) -> String {
+        let offset = Toronto.calendar.dateComponents([.day], from: Day(now).start, to: Day(date).start).day ?? 0
+        switch offset {
+        case ...0: return ""
+        case 1: return "tomorrow "
+        case 2...6: return "\(weekday(date)) "
+        default: return "\(weekday(date)) \(monthDay(date)) "
+        }
     }
 
     public static func weekday(_ date: Date) -> String {

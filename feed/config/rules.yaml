@@ -6,7 +6,7 @@
 
 ddo-arenas-rule:
   url: https://ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/
-  watch: {page: ddo-arenas, from: "Public skating for all", to: "Inclusive Skating", sha: faf1d347a292f71f}
+  watch: {page: ddo-arenas, from: "Public skating for all", to: "Inclusive Skating", sha: f9fb1e4ad4108e90}
   facilities: [ddo-civic-centre-arenas]
   notice: "DDO residents only (proof of residency). Cash at the door."
   rules:
@@ -14,6 +14,9 @@ ddo-arenas-rule:
        from: 2026-09-09, to: 2027-05-15, slots: {wed: "18:30-20:00", sat: "18:30-20:00", sun: "13:30-15:00"}}
     - {label: "Public skating for adults (DDO residents)", title: "Adult Public Skate (DDO residents)", activity: public_skate,
        ageMin: 18, from: 2026-09-08, to: 2027-05-13, slots: {tue: "10:00-11:00", thu: "10:00-11:00"}}
+    # Added to the page by Dec 4, 2026.
+    - {label: "Additional public skating sessions for all", title: "Public Skate (DDO residents)", activity: public_skate,
+       from: 2027-01-08, to: 2027-02-19, slots: {fri: "18:00-19:00"}}
 
 dorval-outdoor-rule:
   url: https://www.ville.dorval.qc.ca/en/leisure-and-culture/sport-and-leisure-activities/winter-facilities-conditions

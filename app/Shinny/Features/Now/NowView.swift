@@ -111,8 +111,16 @@ struct FeedFreshnessLine: View {
                 Label("Offline", systemImage: "wifi.slash")
                     .labelStyle(.titleAndIcon)
             }
-            if let checked = store.checkedAt {
-                Text("Updated \(Format.ago(checked, now: now))")
+            if let feed = store.feed {
+                // The feed's own age, not the last check: a check can succeed every few minutes
+                // while the builds behind it have stopped.
+                if FeedAge.isBehind(feed, now: now) {
+                    Label(FeedAge.line(feed, now: now), systemImage: "exclamationmark.triangle")
+                        .labelStyle(.titleAndIcon)
+                        .foregroundStyle(Late.ink)
+                } else {
+                    Text(FeedAge.line(feed, now: now))
+                }
             }
         }
         .font(.horizon(.caption))

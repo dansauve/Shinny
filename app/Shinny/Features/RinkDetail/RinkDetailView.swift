@@ -42,7 +42,8 @@ struct RinkDetailView: View {
 
     private func content(_ facility: Facility, now: Date) -> some View {
         let status = store.status(for: facility.id)
-        let all = store.sessions(at: facility.id).filter { $0.end > now || Day($0.start) == Day(now) }
+        let rinkSessions = store.sessions(at: facility.id)
+        let all = rinkSessions.filter { $0.end > now || Day($0.start) == Day(now) }
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(facility.name)
@@ -72,9 +73,9 @@ struct RinkDetailView: View {
                     .padding(.top, 16)
 
                     if week {
-                        weekList(all, now: now)
+                        weekList(all, posted: rinkSessions, now: now)
                     } else {
-                        todayList(all, now: now)
+                        todayList(all, posted: rinkSessions, now: now)
                     }
                 }
 
@@ -142,20 +143,18 @@ struct RinkDetailView: View {
     }
 
     @ViewBuilder
-    private func todayList(_ sessions: [Session], now: Date) -> some View {
+    private func todayList(_ sessions: [Session], posted: [Session], now: Date) -> some View {
         let today = ScheduleLogic.sessions(sessions, on: Day(now))
         if today.isEmpty {
-            EmptyLine(text: "Nothing here today.").padding(.top, 12)
+            EmptyLine(text: ScheduleLogic.isPosted(Day(now), sessions: posted)
+                      ? "Nothing here today." : "No schedule posted for today.")
+                .padding(.top, 12)
         } else {
             VStack(spacing: 0) {
                 ForEach(today) { session in
                     HStack {
-                        SessionRow(session: session, showsRink: false, showsEnd: true)
-                        if session.isInProgress(at: now) {
-                            NowPill(.now, label: Text("NOW"))
-                        } else {
-                            BellButton(session: session)
-                        }
+                        SessionRow(session: session, showsRink: false, showsEnd: true, now: now)
+                        SessionRowEnd(session: session, now: now)
                     }
                     Rule(weight: Rule.hairline).padding(.leading, 68)
                 }
@@ -164,7 +163,7 @@ struct RinkDetailView: View {
         }
     }
 
-    private func weekList(_ sessions: [Session], now: Date) -> some View {
+    private func weekList(_ sessions: [Session], posted: [Session], now: Date) -> some View {
         let days = ScheduleLogic.days(from: now)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(days, id: \.self) { day in
@@ -174,7 +173,9 @@ struct RinkDetailView: View {
                         .font(.horizon(.subheadline, weight: .semibold))
                         .foregroundStyle(day == days[0] ? TodayInk.text : PageInk.primary)
                         .frame(width: 64, alignment: .leading)
-                    Text(list.isEmpty ? "Nothing" : list.map { "\(Format.clock($0.start)) \($0.activity.label.lowercased())" }.joined(separator: " · "))
+                    Text(list.isEmpty
+                         ? (ScheduleLogic.isPosted(day, sessions: posted) ? "Nothing" : "Not posted yet")
+                         : list.map(Self.weekEntry).joined(separator: " · "))
                         .font(.horizon(.footnote))
                         .foregroundStyle(PageInk.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -185,6 +186,12 @@ struct RinkDetailView: View {
             }
         }
         .padding(.top, 8)
+    }
+
+    /// "6:00 PM public skate"; a session filed as other goes by its title ("figure skating").
+    static func weekEntry(_ s: Session) -> String {
+        let what = s.activity == .other ? s.title : s.activity.label
+        return "\(Format.clock(s.start)) \(Format.ampm(s.start)) \(what.lowercased())"
     }
 
     /// Where this rink's schedule and status come from, each linking to the original.

@@ -79,6 +79,10 @@ struct SessionRow: View {
     let session: Session
     var showsRink = true
     var showsEnd = false
+    /// Given, a session that's over is dimmed, so today's list doesn't read as all ahead.
+    var now: Date? = nil
+
+    private var isOver: Bool { now.map { session.end <= $0 } ?? false }
 
     var body: some View {
         let facility = store.facility(session.facilityId)
@@ -88,7 +92,7 @@ struct SessionRow: View {
                     .font(.horizon(.subheadline, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(PageInk.primary)
-                Text(showsEnd ? "to \(Format.clock(session.end))" : Format.ampm(session.start))
+                Text(showsEnd ? "to \(Format.clock(session.end)) \(Format.ampm(session.end))" : Format.ampm(session.start))
                     .font(.horizon(.caption))
                     .monospacedDigit()
                     .foregroundStyle(PageInk.tertiary)
@@ -119,6 +123,7 @@ struct SessionRow: View {
         }
         .padding(.vertical, 10)
         .frame(minHeight: 60)
+        .opacity(isOver ? 0.45 : 1)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(spoken(facility)))
@@ -126,10 +131,27 @@ struct SessionRow: View {
 
     private func spoken(_ facility: Facility?) -> String {
         var parts = ["\(session.title), \(Format.range(session.start, session.end))"]
+        if isOver { parts.append("over") }
         if showsRink, let facility { parts.append("at \(facility.name)") }
         if session.method.isFromPDF { parts.append("read from a PDF") }
         if session.registration { parts.append("online sign-up required") }
+        if session.stale { parts.append("from an earlier check, the city site didn't answer") }
         return parts.joined(separator: ", ")
+    }
+}
+
+/// What ends a session row: NOW while it's on, a bell before it starts, nothing once it's over
+/// (a reminder for it could never fire).
+struct SessionRowEnd: View {
+    let session: Session
+    let now: Date
+
+    var body: some View {
+        if session.isInProgress(at: now) {
+            NowPill(.now, label: Text("NOW"))
+        } else if session.start > now {
+            BellButton(session: session)
+        }
     }
 }
 

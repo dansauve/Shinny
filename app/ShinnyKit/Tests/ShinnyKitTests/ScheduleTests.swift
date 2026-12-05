@@ -140,3 +140,37 @@ import Testing
         #expect(Day(date) == Day(year: 2026, month: 12, day: 12))
     }
 }
+
+@Suite @MainActor struct PostedTests {
+    let now = toronto("2026-12-12 09:40")
+
+    @Test func aDayPastARinksLastSessionIsNotPostedYet() {
+        let beaconsfield = [session("b1", "2026-12-13 14:00", "2026-12-13 15:50", facility: "beaconsfield-arena")]
+        #expect(ScheduleLogic.isPosted(Day(toronto("2026-12-13 00:00")), sessions: beaconsfield))
+        #expect(!ScheduleLogic.isPosted(Day(toronto("2026-12-14 00:00")), sessions: beaconsfield))
+        #expect(!ScheduleLogic.isPosted(Day(now), sessions: []))
+    }
+
+    @Test func scheduleNamesTheRinksThatHaventPostedTheDay() {
+        let feed = Feed(generatedAt: now, facilities: [
+            Facility(id: "beaconsfield-arena", name: "Beaconsfield Arena", city: "beaconsfield", kind: .arena),
+            Facility(id: "dorval-covered-rink", name: "Dorval Covered Rink", city: "dorval", kind: .covered),
+            Facility(id: "beacon-hill-park", name: "Beacon Hill Park", city: "beaconsfield", kind: .outdoor),
+        ], sessions: [
+            session("b1", "2026-12-13 14:00", "2026-12-13 15:50", facility: "beaconsfield-arena"),
+            session("d1", "2026-12-18 09:00", "2026-12-18 10:30"),
+        ])
+        let store = FeedStoreHarness.make(feed: feed, now: now)
+        #expect(store.notPostedYet(on: Day(toronto("2026-12-13 00:00"))).isEmpty)
+        #expect(store.notPostedYet(on: Day(toronto("2026-12-15 00:00"))).map(\.id) == ["beaconsfield-arena"])
+    }
+
+    @Test func nextSaysWhichDay() {
+        #expect(Format.dayPrefix(toronto("2026-12-12 18:00"), now: now) == "")
+        #expect(Format.dayPrefix(toronto("2026-12-13 09:00"), now: now) == "tomorrow ")
+        #expect(Format.dayPrefix(toronto("2026-12-18 09:00"), now: now) == "Fri ")
+        // A week or more out, a bare weekday would read as this coming one.
+        #expect(Format.dayPrefix(toronto("2026-12-19 09:00"), now: now) == "Sat Dec 19 ")
+        #expect(Format.dayPrefix(toronto("2026-12-22 13:00"), now: now) == "Tue Dec 22 ")
+    }
+}

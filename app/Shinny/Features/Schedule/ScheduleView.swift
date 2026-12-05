@@ -47,15 +47,21 @@ struct ScheduleView: View {
                             .font(.horizon(.caption))
                             .foregroundStyle(PageInk.secondary)
                     }
+                    if store.feed != nil, let line = notPostedLine(day: day, today: today) {
+                        Text(line)
+                            .font(.horizon(.caption))
+                            .foregroundStyle(PageInk.secondary)
+                            .padding(.top, sessions.isEmpty ? 8 : 2)
+                    }
                     ForEach(ScheduleLogic.grouped(sessions), id: \.part) { group in
                         ListSectionTitle(title: group.part.rawValue)
                         ForEach(group.sessions) { session in
                             HStack(spacing: 4) {
                                 NavigationLink(value: Route.rink(session.facilityId)) {
-                                    SessionRow(session: session, showsEnd: true)
+                                    SessionRow(session: session, showsEnd: true, now: now)
                                 }
                                 .buttonStyle(PressDimStyle())
-                                BellButton(session: session)
+                                SessionRowEnd(session: session, now: now)
                             }
                             Rule(weight: Rule.hairline).padding(.leading, 68)
                         }
@@ -103,6 +109,14 @@ struct ScheduleView: View {
 
     private func pick(_ day: Day, today: Day) {
         pickedDay = day == today ? nil : day
+    }
+
+    /// Rinks whose posted schedule stops before this day, so the list isn't read as all there
+    /// is. Left out when no rink has posted the day (the empty line says so).
+    private func notPostedLine(day: Day, today: Day) -> String? {
+        guard day >= today, let last = ScheduleLogic.lastDay(store.feed?.sessions ?? []), day <= last else { return nil }
+        let rinks = store.notPostedYet(on: day).map(\.name)
+        return rinks.isEmpty ? nil : "Not posted yet for this day: \(rinks.joined(separator: ", "))."
     }
 
     private func emptyText(day: Day, today: Day) -> String {

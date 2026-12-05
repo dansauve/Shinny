@@ -45,11 +45,18 @@ struct FavouriteCard: View {
 
     var body: some View {
         let status = store.status(for: facility.id)
-        let today = ScheduleLogic.sessions(store.sessions(at: facility.id), on: Day(now))
-        let next = store.sessions(at: facility.id).first { $0.end > now }
+        // The four activities, as on Now: figure skating and the like are on the rink's page.
+        let sessions = store.sessions(at: facility.id).filter { $0.activity != .other }
+        let today = ScheduleLogic.sessions(sessions, on: Day(now))
+        let left = today.filter { $0.end > now }
+        let next = sessions.first { $0.end > now }
+        // The city's fresh "closed" always shows (the covered rink closes for rain); otherwise an
+        // arena shows its day's count, and a place with no status and no schedule says so.
+        let showsCount = (status == .noLiveStatus && !sessions.isEmpty)
+            || (facility.kind.isIndoorLike && status.tone != .open && status.tone != .closed && !today.isEmpty)
         VStack(alignment: .leading, spacing: 6) {
-            if status == .noLiveStatus || facility.kind.isIndoorLike && status.tone != .open && !today.isEmpty {
-                Text(today.isEmpty ? "None today" : "\(today.count) today")
+            if showsCount {
+                Text(left.isEmpty ? (today.isEmpty ? "None today" : "None left today") : "\(left.count) today")
                     .font(StatusPillStyle.font)
                     .foregroundStyle(PageInk.secondary)
                     .padding(.horizontal, StatusPillStyle.padding)
@@ -75,10 +82,9 @@ struct FavouriteCard: View {
     }
 
     private func detail(status: LiveStatus, next: Session?) -> String {
-        if let next, facility.kind.isIndoorLike || status == .noLiveStatus {
+        if let next, status.tone != .closed, facility.kind.isIndoorLike || status == .noLiveStatus {
             if next.isInProgress(at: now) { return "on now till \(Format.clock(next.end))" }
-            let day = Day(next.start) == Day(now) ? "" : "\(Format.weekday(next.start)) "
-            return "next \(day)\(Format.clock(next.start)) \(Format.ampm(next.start))"
+            return "next \(Format.dayPrefix(next.start, now: now))\(Format.clock(next.start)) \(Format.ampm(next.start))"
         }
         if case .known(let k) = status, let asOf = k.asOf {
             return k.isOld ? "since \(Format.monthDay(asOf))" : "\(facility.cityName) · \(Format.ago(asOf, now: now))"

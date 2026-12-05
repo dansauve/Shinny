@@ -88,10 +88,8 @@ struct HeroCard: View {
     }
 
     private var whenLabel: String {
-        let today = Day(now), day = Day(session.start)
-        if day == today { return Format.until(session.start, now: now) }
-        if day == today.adding(days: 1) { return "Tomorrow \(Format.clock(session.start))" }
-        return "\(Format.weekday(session.start)) \(Format.clock(session.start))"
+        if Day(session.start) == Day(now) { return Format.until(session.start, now: now) }
+        return "\(Format.dayPrefix(session.start, now: now))\(Format.clock(session.start))"
     }
 
     private func statusLine(_ status: LiveStatus) -> String {

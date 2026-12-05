@@ -37,7 +37,8 @@ final class ReminderService: NSObject, UNUserNotificationCenterDelegate {
             content.body = reminder.body
             content.sound = .default
             content.threadIdentifier = reminder.session.facilityId
-            let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: reminder.fireDate)
+            var parts = Toronto.calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: reminder.fireDate)
+            parts.timeZone = Toronto.timeZone
             let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
             try? await center.add(UNNotificationRequest(identifier: Self.prefix + reminder.id, content: content, trigger: trigger))
         }

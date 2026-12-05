@@ -4,10 +4,11 @@ import json
 import shutil
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
+from types import SimpleNamespace
 
 import httpx
 import pytest
-from conftest import DEC1, DEC2, DEC3
+from conftest import DEC1, DEC2, DEC3, DEC4
 
 from shinnyfeed import build as b
 from shinnyfeed.http import Fetcher
@@ -21,10 +22,10 @@ TODAY = date(2026, 12, 1)
 def offline_build(catalogue, folder, state, now=NOW, schedules=False):
     """Status-only by default; schedule sources have their own tests (test_build_schedules.py).
 
-    DEC2 (Kirkland's outdoor JSON) and DEC3 (Kirkland's outdoor page and Holleuffer PDF),
-    captured later, sit on top of the Dec 1 folder.
+    DEC2 (Kirkland's outdoor JSON), DEC3 (Kirkland's outdoor page and Holleuffer PDF) and DEC4
+    (DDO's arenas page), captured later, sit on top of the Dec 1 folder.
     """
-    loader = b.OfflinePages(folder, DEC2, DEC3)
+    loader = b.OfflinePages(folder, DEC2, DEC3, DEC4)
     return b.build(catalogue, loader, now, TODAY, state, schedules=schedules)
 
 
@@ -275,6 +276,7 @@ def test_main_offline_writes_feed_and_log(tmp_path, monkeypatch):
         str(DEC1),
         str(DEC2),
         str(DEC3),
+        str(DEC4),
         "--today",
         "2026-12-01",
         "--out",
@@ -288,6 +290,40 @@ def test_main_offline_writes_feed_and_log(tmp_path, monkeypatch):
     log = json.loads((out.parent / "build-log.json").read_text())
     assert [s["ok"] for s in log["sources"]] == [True] * 15
     assert state.exists()
+
+
+def test_attention_leaves_out_routine_warnings(catalogue, tmp_path, monkeypatch, capsys):
+    fx = tmp_path / "fx"
+    shutil.copytree(DEC4, fx)
+    page = fx / "ddo-arenas" / "page.html"
+    html = page.read_text(encoding="utf-8")
+    page.write_text(html.replace("6:00 p.m. to 7:00 p.m.", "6:30 p.m. to 7:30 p.m."))
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+    out = tmp_path / "public" / "v1" / "feed.json"
+    args = ["--offline", str(DEC1), str(DEC2), str(DEC3), str(fx), "--today", "2026-12-01"]
+    assert b.main([*args, "--out", str(out), "--state", str(tmp_path / "state.json")]) == 0
+    log = json.loads((out.parent / "build-log.json").read_text())
+    assert any(
+        a["source"] == "ddo-arenas-rule" and "changed" in a["note"] for a in log["attention"]
+    )
+    assert not any("reused" in a["note"] or "replaced" in a["note"] for a in log["attention"])
+    printed = capsys.readouterr().out
+    assert "::warning title=ddo-arenas-rule::ddo-arenas-rule%3A" not in printed  # message keeps ":"
+    assert "::warning title=ddo-arenas-rule::ddo-arenas-rule: watched text" in printed
+    assert "| ddo-arenas-rule |" in summary.read_text()
+
+
+def test_attention_lists_failed_sources():
+    entry = SimpleNamespace(id="dorval-conditions", ok=False, error="ParseError: no cards")
+    ok = SimpleNamespace(id="ddo-outdoor-status", ok=True, error=None)
+    runs = [
+        SimpleNamespace(entry=entry, warnings=[]),
+        SimpleNamespace(entry=ok, warnings=["not modified (304): reused last good"]),
+    ]
+    assert b.attention(runs) == [("dorval-conditions", "failed: ParseError: no cards")]
 
 
 def test_main_skips_outside_hours(tmp_path, monkeypatch):

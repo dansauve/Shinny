@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04",
+  "user_agent": "ShinnyFeed/1.0 (+https://github.com/dansauve/Shinny)",
+  "runner": "local",
+  "entries": [
+    {
+      "source_id": "ddo-arenas",
+      "url": "https://ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/",
+      "final_url": "https://ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/",
+      "status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "bytes": 559459,
+      "sha256": "3b1dab6d569c3f69c7859169df7b0dd751b160a3b00dc429f192b668670574b8",
+      "etag": null,
+      "last_modified": null,
+      "file": "ddo-arenas/page.html",
+      "fetched_at": "2026-12-05T00:07:10+00:00"
+    }
+  ]
+}

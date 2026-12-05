@@ -29,6 +29,19 @@ import Testing
         #expect(LiveStatus(justUnder, now: now).tone == .open)
     }
 
+    @Test func theFeedsAgeIsWhenItWasBuilt() {
+        let feed = Feed(generatedAt: toronto("2026-12-12 09:17"))
+        #expect(FeedAge.line(feed, now: now) == "Updated 23 min ago")
+        #expect(!FeedAge.isBehind(feed, now: now))
+        // The night's gap (22:47 to 6:17) is normal.
+        let overnight = Feed(generatedAt: toronto("2026-12-11 22:47"))
+        #expect(FeedAge.line(overnight, now: toronto("2026-12-12 06:10")) == "Updated 7 h ago")
+        // Builds stopped: the phone may have checked a minute ago, the data is still old.
+        let stopped = Feed(generatedAt: toronto("2026-12-10 22:47"))
+        #expect(FeedAge.isBehind(stopped, now: now))
+        #expect(FeedAge.line(stopped, now: now) == "Not updated since Dec 10")
+    }
+
     @Test func staleIsGreyEvenWhenRecent() {
         let s = FacilityStatus(facilityId: "f", state: .open, observedAt: toronto("2026-12-12 09:00"), stale: true)
         #expect(LiveStatus(s, now: now).tone == .old)

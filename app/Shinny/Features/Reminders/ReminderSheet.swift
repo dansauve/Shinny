@@ -75,7 +75,7 @@ struct ReminderSheet: View {
                     Label(callToAction, systemImage: "bell.fill").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PillButtonStyle(.prominent, height: PillButtonStyle.Height.large))
-                .disabled(lead.seconds > 0 && !weekly && session.start.addingTimeInterval(-lead.seconds) <= store.now())
+                .disabled(!weekly && session.start.addingTimeInterval(-lead.seconds) <= store.now())
                 .padding(.top, 20)
 
                 if existing != nil {

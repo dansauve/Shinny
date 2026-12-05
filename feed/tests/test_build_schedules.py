@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
-from conftest import DEC1, DEC2, DEC3
+from conftest import DEC1, DEC2, DEC3, DEC4
 
 from shinnyfeed import build as b
 from shinnyfeed.pdf import llm
@@ -20,9 +20,12 @@ from shinnyfeed.validate import check_feed
 NOW = datetime(2026, 12, 1, 17, 0, tzinfo=UTC)
 
 
-def run(catalogue, folder=DEC1, state=None, now=NOW, today=date(2026, 12, 1), force=True):
+def run(
+    catalogue, folder=DEC1, state=None, now=NOW, today=date(2026, 12, 1), force=True,
+    overlays=(DEC2, DEC3, DEC4),
+):  # fmt: skip
     state = state or {"version": 1, "sources": {}}
-    loader = b.OfflinePages(folder, DEC2, DEC3)
+    loader = b.OfflinePages(folder, *overlays)
     return b.build(catalogue, loader, now, today, state, force_schedules=force)
 
 
@@ -253,9 +256,16 @@ def test_dorval_outdoor_hours_only_when_open(catalogue):
     assert len(got) == 15 and all(s.method == "rule" for s in got)
 
 
+def test_ddo_rules_match_the_current_page(catalogue):
+    """rules.yaml's sha is the Dec 4 page's text. If this fails after a new snapshot, the city
+    changed its hours: check the page, update the slots and the sha."""
+    _, _, runs = run(catalogue)
+    assert not any("changed" in w for w in warnings(runs, "ddo-arenas-rule"))
+
+
 def test_rule_watcher_flags_changed_text(catalogue, tmp_path):
     fx = tmp_path / "fx"
-    shutil.copytree(DEC1, fx)
+    shutil.copytree(DEC4, fx)
     page = fx / "ddo-arenas" / "page.html"
     page.write_text(
         page.read_text(encoding="utf-8").replace(
@@ -263,9 +273,21 @@ def test_rule_watcher_flags_changed_text(catalogue, tmp_path):
         ),
         encoding="utf-8",
     )
-    feed, _, runs = run(catalogue, fx)
+    feed, _, runs = run(catalogue, overlays=(DEC2, DEC3, fx))
     assert source(feed, "ddo-arenas-rule")["ok"] is True  # rules still publish
     assert any("changed" in w and "rules.yaml" in w for w in warnings(runs, "ddo-arenas-rule"))
+
+
+def test_ddo_friday_sessions_jan_8_to_feb_19(catalogue):
+    src = next(s for s in schedules.SCHEDULE_SOURCES if s.id == "ddo-arenas-rule")
+
+    def fridays(today):
+        sessions = src.expand({}, Context(today, "x", catalogue)).sessions
+        return sorted(s.start for s in sessions if date.fromisoformat(s.start[:10]).weekday() == 4)
+
+    assert fridays(date(2027, 1, 4)) == ["2027-01-08T18:00:00-05:00", "2027-01-15T18:00:00-05:00"]
+    assert fridays(date(2027, 2, 15)) == ["2027-02-19T18:00:00-05:00"]
+    assert fridays(date(2026, 12, 7)) == []
 
 
 def test_ddo_rules_across_dst(catalogue):

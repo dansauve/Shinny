@@ -61,7 +61,7 @@ struct MapScreen: View {
                 .background(.regularMaterial)
             }
             .safeAreaInset(edge: .bottom) {
-                ClosestPanel(showsAll: $showsClosest, setHome: { showsHomePicker = true })
+                ClosestPanel(showsAll: $showsClosest, now: now, setHome: { showsHomePicker = true })
                     .padding(.horizontal, 12)
                     .padding(.bottom, 8)
             }
@@ -133,6 +133,7 @@ nonisolated struct Triangle: Shape {
 struct ClosestPanel: View {
     @Environment(FeedStore.self) private var store
     @Binding var showsAll: Bool
+    let now: Date
     let setHome: () -> Void
 
     var body: some View {
@@ -155,7 +156,7 @@ struct ClosestPanel: View {
             } else {
                 ForEach(store.closestToHome(limit: 3), id: \.facility.id) { item in
                     NavigationLink(value: Route.rink(item.facility.id)) {
-                        ClosestRow(facility: item.facility, metres: item.metres)
+                        ClosestRow(facility: item.facility, metres: item.metres, now: now)
                     }
                     .buttonStyle(PressDimStyle())
                 }
@@ -171,10 +172,10 @@ struct ClosestRow: View {
     @Environment(FeedStore.self) private var store
     let facility: Facility
     let metres: Double
+    let now: Date
 
     var body: some View {
         let status = store.status(for: facility.id)
-        let now = store.now()
         HStack(spacing: 10) {
             Circle().fill(StatusPillStyle.colors(status.pillTone).dot).frame(width: 9, height: 9)
             VStack(alignment: .leading, spacing: 1) {
@@ -192,13 +193,14 @@ struct ClosestRow: View {
     }
 
     static func detail(_ facility: Facility, status: LiveStatus, sessions: [Session], now: Date) -> String {
+        // The city's fresh "closed" wins over the schedule.
+        if status.tone == .closed { return "\(status.label) · \(status.freshnessLine(now: now).lowercasedFirst)" }
         let useful = sessions.filter { $0.activity != .other && $0.end > now }
         if let on = useful.first(where: { $0.isInProgress(at: now) }) {
             return "On now: \(on.title) until \(Format.clock(on.end))"
         }
         if facility.kind.isIndoorLike, let next = useful.first {
-            let day = Day(next.start) == Day(now) ? "" : "\(Format.weekday(next.start)) "
-            return "Next: \(next.title) \(day)\(Format.clock(next.start)) \(Format.ampm(next.start))"
+            return "Next: \(next.title) \(Format.dayPrefix(next.start, now: now))\(Format.clock(next.start)) \(Format.ampm(next.start))"
         }
         if status == .noLiveStatus { return "No live status, check in person" }
         return "\(status.label) · \(status.freshnessLine(now: now).lowercasedFirst)"
@@ -209,9 +211,12 @@ struct ClosestList: View {
     @Environment(FeedStore.self) private var store
 
     var body: some View {
-        List(store.closestToHome(limit: 12), id: \.facility.id) { item in
-            NavigationLink(value: Route.rink(item.facility.id)) {
-                ClosestRow(facility: item.facility, metres: item.metres)
+        TimelineView(.everyMinute) { _ in
+            let now = store.now()
+            List(store.closestToHome(limit: 12), id: \.facility.id) { item in
+                NavigationLink(value: Route.rink(item.facility.id)) {
+                    ClosestRow(facility: item.facility, metres: item.metres, now: now)
+                }
             }
         }
         .listStyle(.plain)

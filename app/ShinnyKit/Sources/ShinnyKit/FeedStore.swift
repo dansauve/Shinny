@@ -158,6 +158,16 @@ public final class FeedStore {
         ScheduleLogic.sessions(allSessions, on: day, activities: scheduleActivities)
     }
 
+    /// Rinks with a schedule in the feed that stops before `day`: on that day they show nothing
+    /// because the city hasn't posted it, not because nothing is on.
+    public func notPostedYet(on day: Day) -> [Facility] {
+        let byRink = Dictionary(grouping: allSessions, by: \.facilityId)
+        return facilities.filter { f in
+            guard let sessions = byRink[f.id] else { return false }
+            return !ScheduleLogic.isPosted(day, sessions: sessions)
+        }.sorted { $0.name < $1.name }
+    }
+
     public func notices(from first: Day, to last: Day) -> [Notice] {
         (feed?.notices ?? []).filter { $0.from != nil && $0.overlaps(first, last) }
     }

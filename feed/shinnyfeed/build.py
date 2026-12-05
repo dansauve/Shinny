@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 from dataclasses import dataclass, field
@@ -310,6 +311,45 @@ def in_hours(now: datetime, spec: str) -> bool:
     return start <= hour < end
 
 
+# Warnings that are the build working as designed. Everything else needs a person: a city
+# page that changed under a rule, an unknown label, a blocked page, a failed source.
+ROUTINE = re.compile(
+    r"^not due: reused last good document$|^not modified \(304\): reused last good$"
+    r"|^PDF unchanged: reused last parse$|replaced \d+ \S+ sessions$|fixed meridiem typo"
+    r"|: weekly schedule not published$"
+)
+
+
+def attention(runs: list) -> list[tuple[str, str]]:
+    """(source id, text) for each failed source and each warning that isn't routine."""
+    items = []
+    for r in runs:
+        if not r.entry.ok:
+            items.append((r.entry.id, f"failed: {r.entry.error}"))
+        items += [(r.entry.id, w) for w in r.warnings if not ROUTINE.search(w)]
+    return items
+
+
+def _escape(text: str, prop: bool = False) -> str:
+    out = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    return out.replace(":", "%3A").replace(",", "%2C") if prop else out
+
+
+def github_annotations(items: list[tuple[str, str]]) -> None:
+    """Each attention item as a warning on the Actions run page, plus a table in its summary,
+    so a changed city page is seen there and not only in build-log.json."""
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return
+    for sid, text in items:
+        print(f"::warning title={_escape(sid, prop=True)}::{_escape(text)}")
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path and items:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("### Needs a look\n\n| source | note |\n|---|---|\n")
+            for sid, text in items:
+                fh.write(f"| {sid} | {text.replace('|', '/')} |\n")
+
+
 def github_output(key: str, value: str) -> None:
     path = os.environ.get("GITHUB_OUTPUT")
     if path:
@@ -360,8 +400,10 @@ def main(argv: list[str] | None = None) -> int:
 
     data = (json.dumps(feed, indent=2, ensure_ascii=False) + "\n").encode()
     write_atomic(args.out, data)
+    items = attention(runs)
     log = {
         "generatedAt": feed["generatedAt"],
+        "attention": [{"source": sid, "note": text} for sid, text in items],
         "sources": [
             {
                 "id": r.entry.id,
@@ -392,6 +434,7 @@ def main(argv: list[str] | None = None) -> int:
         f"wrote {args.out} ({len(feed['facilities'])} facilities, {len(feed['status'])} status, "
         f"{len(feed['sessions'])} sessions, {len(feed['notices'])} notices)"
     )
+    github_annotations(items)
     return 0
 
 

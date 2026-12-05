@@ -14,6 +14,7 @@ FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 DEC1 = FIXTURES / "2026-12-01"
 DEC2 = FIXTURES / "2026-12-02"
 DEC3 = FIXTURES / "2026-12-03"
+DEC4 = FIXTURES / "2026-12-04"
 
 
 def test_registry_ids_unique_and_https():
@@ -73,7 +74,7 @@ def test_dorval_rules_links_are_link_only():
     assert not any(link.download for link in rules)
 
 
-@pytest.mark.parametrize("folder", [DEC1, DEC2, DEC3])
+@pytest.mark.parametrize("folder", [DEC1, DEC2, DEC3, DEC4])
 def test_manifest_files_exist(folder):
     for entry in json.loads((folder / "manifest.json").read_text())["entries"]:
         if "file" in entry:

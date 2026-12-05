@@ -32,6 +32,18 @@ import Testing
         #expect(!store.mapFacilities(.openNow).map(\.id).contains("ddo-terry-fox-park"))
     }
 
+    @Test func aFreshClosedStatusWinsOverTheSchedule() {
+        let rink = Facility(id: "dorval-covered-rink", name: "Covered", city: "dorval", kind: .covered)
+        let on = session("s", "2026-12-12 09:00", "2026-12-12 10:30")
+        let at = toronto("2026-12-12 09:40")
+        let closed = LiveStatus(FacilityStatus(facilityId: rink.id, state: .closed, observedAt: toronto("2026-12-12 09:17")), now: at)
+        #expect(!MapLogic.isOpenNow(rink, status: closed, sessions: [on], now: at))
+        // An old "closed" says nothing about now: the schedule decides.
+        let old = LiveStatus(FacilityStatus(facilityId: rink.id, state: .closed, observedAt: toronto("2026-12-10 09:17")), now: at)
+        #expect(MapLogic.isOpenNow(rink, status: old, sessions: [on], now: at))
+        #expect(MapLogic.isOpenNow(rink, status: .noLiveStatus, sessions: [on], now: at))
+    }
+
     @Test func closestToHome() throws {
         let kv = MemoryKeyValueStore()
         let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: Date(), store: kv)

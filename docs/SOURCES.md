@@ -271,11 +271,12 @@ Rows on Dec 1: Hockey rink (11 parks: Coolbrooke, Edward Janiszewski, Elm, Fairv
 
 ## 8. DDO: arenas (sessions by rule)
 
-`https://ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/` · fixture `ddo-arenas/page.html`
+`https://ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/` · fixtures `2026-12-01/ddo-arenas/page.html`, `2026-12-04/ddo-arenas/page.html` (current)
 
 Confirmed (plain page text, not in an accordion), under "Public skating for DDO residents":
 - **Public skating for all, Sep 9, 2026 to May 15, 2027:** Saturdays 6:30 to 8:00 p.m.; Sundays 1:30 to 3:00 p.m.; Wednesdays 6:30 to 8 p.m.
 - **Public skating for adults, Sep 8, 2026 to May 13, 2027:** Tuesday and Thursday 10 to 11 a.m.
+- **Additional public skating sessions for all, Jan 8 to Feb 19, 2027:** Friday 6:00 to 7:00 p.m. Added to the page by Dec 4, 2026; the build's watch warning had flagged it.
 - **Residents only** ("proof of residency required"). Cash at the door: residents $2 (5+), free under 5; non-residents $3. The app should show "DDO residents" on these sessions (put it in `title` or a notice).
 - Helmets required 12 and under, who must be with a skater 13+.
 - Rules PDF link text "Public Skating Rules" (hosted on `collab.ddo.qc.ca`, plain http).

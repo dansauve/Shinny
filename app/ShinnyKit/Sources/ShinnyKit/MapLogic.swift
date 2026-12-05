@@ -46,9 +46,11 @@ public enum MapLayer: String, CaseIterable, Sendable, Hashable {
 
 public enum MapLogic {
     /// Open now, as the Now screen sees it: an arena or the covered rink with one of the four
-    /// activities on now, or any place whose fresh status says open or good ice.
+    /// activities on now, or any place whose fresh status says open or good ice. A fresh
+    /// "closed" from the city wins over the schedule (the covered rink closes for rain).
     public static func isOpenNow(_ facility: Facility, status: LiveStatus, sessions: [Session], now: Date) -> Bool {
         if status.tone == .open { return true }
+        if status.tone == .closed { return false }
         guard facility.kind.isIndoorLike else { return false }
         return sessions.contains { $0.facilityId == facility.id && $0.activity != .other && $0.isInProgress(at: now) }
     }
