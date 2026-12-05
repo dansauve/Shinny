@@ -183,7 +183,7 @@ Ages are parsed from the label: `(8-14)` → 8..14, `(15+)` / `35+` → min only
 | `ReminderService` | `UNUserNotificationCenter`. Two kinds: one-off (a session ID) and weekly rule (`facilityId + activity + weekday + start time`). After every feed refresh, rebuild pending notifications from rules for the next 14 days. Stay under iOS's 64 pending-notification limit (nearest first). If a reminded session vanished from the feed and "Tell me if it's cancelled" is on, post a "Cancelled" notification. Not while the rink's live status is stale: sessions published only while a rink is open drop out when its page can't be read, so the app waits for a fresh status before calling them cancelled. |
 | `CalendarService` | EventKit write-only access (`requestWriteOnlyAccessToEvents`), add one event with location and source URL in notes. |
 | `ShareService` | `ShareLink` text: "Family Hockey at Kirkland Arena, Sat 10:30. Who's in?" |
-| `MapScreen` | MapKit `Map` with `Annotation`s: arena pills, outdoor dots coloured by status, layer filter (All, Open now, Arenas, Outdoor). "Closest to home" uses a Home coordinate set once in Settings (avoids an ongoing location permission). |
+| `MapScreen` | MapKit `Map` with `Annotation`s: arena pills, outdoor dots coloured by status, layer filter (All, Open now, Arenas, Outdoor). "Closest to home" uses a Home coordinate set once in Settings (avoids an ongoing location permission), sorted by driving distance from Apple Maps (MapKit ETA, kept on the phone per Home; a straight line until measured). |
 | `BackgroundRefresh` | `BGAppRefreshTask` to refresh the feed and rebuild reminders. Best effort: iOS decides when it runs. |
 
 **Screens** (see mockup)

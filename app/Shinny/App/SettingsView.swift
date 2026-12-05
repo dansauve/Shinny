@@ -28,7 +28,7 @@ struct SettingsView: View {
                     } label: {
                         LabeledContent("Home", value: store.home == nil ? "Not set" : "Set")
                     }
-                    Text("For Closest to home on the map. Kept on this phone; Shinny never asks for your location.")
+                    Text("For Closest to home on the map, by car, measured with Apple Maps. Kept on this phone; Shinny never asks for your location.")
                         .font(.horizon(.footnote)).foregroundStyle(PageInk.secondary)
                 }
                 Section("About") {

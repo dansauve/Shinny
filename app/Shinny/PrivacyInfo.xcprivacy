@@ -15,7 +15,9 @@
 
 	<!-- Empty on purpose. "Collected" means sent somewhere the developer can reach. The feed is
 	     fetched anonymously from GitHub Pages; stars sync through the person's own iCloud
-	     key-value store; reminder rules and Home stay on the phone. If Shinny ever adds crash
+	     key-value store; reminder rules and Home stay on the phone. For "Closest to home",
+	     MapKit sends Home and a rink's coordinates to Apple Maps to measure the drive: Apple's
+	     service, not the developer's, so nothing is collected. If Shinny ever adds crash
 	     reporting or a server of its own, this is the first thing to change. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
@@ -23,7 +25,7 @@
 	<!-- UserDefaults is the only required-reason API in the binary (`nm -u` on a Release build,
 	     Dec 2026): no file timestamps (the feed cache keeps its own fetchedAt in feed.meta.json
 	     rather than reading a file's date), no disk space, no boot time, no keyboards. CA92.1 is
-	     the app reading and writing its own defaults: reminder rules and Home. -->
+	     the app reading and writing its own defaults: reminder rules, Home and its drives. -->
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>

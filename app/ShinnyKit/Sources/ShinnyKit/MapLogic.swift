@@ -72,14 +72,25 @@ public enum MapLogic {
         }
     }
 
-    /// Facilities nearest `home` first, with their distance in metres.
-    public static func closest(to home: Coordinate, facilities: [Facility], limit: Int = 8) -> [(facility: Facility, metres: Double)] {
-        var pairs: [(facility: Facility, metres: Double)] = []
+    /// How many places, nearest Home in a straight line, get measured by road. A drive is never
+    /// shorter than the straight line, so this covers the closest by road with room to spare.
+    public static let driveCandidates = 20
+
+    /// Facilities nearest `home` first: by road where `drives` (metres by facility id) has the
+    /// place, else in a straight line.
+    public static func closest(to home: Coordinate, facilities: [Facility], drives: [String: Double] = [:],
+                               limit: Int = 8) -> [NearbyFacility] {
+        var near: [NearbyFacility] = []
         for f in facilities {
-            if let c = f.coordinate { pairs.append((f, home.distance(to: c))) }
+            guard let c = f.coordinate else { continue }
+            if let road = drives[f.id] {
+                near.append(NearbyFacility(facility: f, metres: road, byRoad: true))
+            } else {
+                near.append(NearbyFacility(facility: f, metres: home.distance(to: c), byRoad: false))
+            }
         }
-        pairs.sort { a, b in a.metres != b.metres ? a.metres < b.metres : a.facility.name < b.facility.name }
-        return Array(pairs.prefix(limit))
+        near.sort { a, b in a.metres != b.metres ? a.metres < b.metres : a.facility.name < b.facility.name }
+        return Array(near.prefix(limit))
     }
 
     /// "850 m", "2.1 km", "12 km".
@@ -87,6 +98,55 @@ public enum MapLogic {
         if metres < 1000 { return "\(Int((metres / 50).rounded()) * 50) m" }
         let km = metres / 1000
         return km < 10 ? String(format: "%.1f km", km) : "\(Int(km.rounded())) km"
+    }
+}
+
+/// A place near Home and how far it is: by road once Apple Maps has measured it, else in a
+/// straight line (before the first answer, or offline).
+public struct NearbyFacility: Sendable {
+    public let facility: Facility
+    public let metres: Double
+    public let byRoad: Bool
+
+    public init(facility: Facility, metres: Double, byRoad: Bool) {
+        self.facility = facility
+        self.metres = metres
+        self.byRoad = byRoad
+    }
+}
+
+/// Measures the drive between two points. The app's is Apple Maps (MapKit); tests use a fake.
+@MainActor
+public protocol DrivingRouter {
+    func drivingMetres(from: Coordinate, to: Coordinate) async throws -> Double
+}
+
+/// Drives from Home, in metres, kept on this phone so each place is measured once per Home.
+/// Keyed by both ends: a new Home, or a place whose coordinates move in the feed, is measured again.
+public struct DriveStore: Sendable {
+    let store: KeyValueStore
+    public init(store: KeyValueStore) { self.store = store }
+    static let key = "home.drives"
+
+    public static func key(from: Coordinate, to: Coordinate) -> String {
+        String(format: "%.5f,%.5f|%.5f,%.5f", from.latitude, from.longitude, to.latitude, to.longitude)
+    }
+
+    public func load() -> [String: Double] {
+        var drives: [String: Double] = [:]
+        for entry in store.stringArray(forKey: Self.key) ?? [] {
+            let parts = entry.split(separator: "=")
+            if parts.count == 2, let metres = Double(parts[1]) { drives[String(parts[0])] = metres }
+        }
+        return drives
+    }
+
+    /// Saves the drives from `home` only: the old Home's are dropped.
+    public func save(_ drives: [String: Double], home: Coordinate?) {
+        guard let home else { store.set([], forKey: Self.key); return }
+        let prefix = Self.key(from: home, to: home).split(separator: "|")[0] + "|"
+        store.set(drives.filter { $0.key.hasPrefix(prefix) }.sorted { $0.key < $1.key }.map { "\($0.key)=\(Int($0.value.rounded()))" },
+                  forKey: Self.key)
     }
 }
 

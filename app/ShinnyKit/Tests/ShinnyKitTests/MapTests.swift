@@ -80,11 +80,95 @@ import Testing
         #expect(FeedStoreHarness.make(feed: nil, now: Date(), store: kv).home == store.home)
     }
 
+    /// Home on one side of a highway: the arena across it is closest in a straight line, but the
+    /// park on Home's side is the shorter drive, so it comes first, marked by road.
+    @Test func closestGoesByRoad() async throws {
+        let kv = MemoryKeyValueStore()
+        let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: Date(), store: kv)
+        let home = Coordinate(latitude: 45.445, longitude: -73.75)
+        store.setHome(home)
+        let straight = store.closestToHome(limit: 2)
+        #expect(straight.allSatisfy { !$0.byRoad })
+        let first = try #require(straight.first), second = try #require(straight.dropFirst().first)
+
+        // The straight-line nearest is a long drive; the second is a short one.
+        let router = FakeRouter(metres: [first.facility.id: 3_900, second.facility.id: 1_200], store: store)
+        store.router = router
+        await store.measureDrives()
+        let byRoad = store.closestToHome(limit: 2)
+        #expect(byRoad.map(\.facility.id) == [second.facility.id, first.facility.id])
+        #expect(byRoad.allSatisfy { $0.byRoad })
+        #expect(byRoad.map(\.metres) == [1_200, 3_900])
+
+        // Kept on the phone: asked once per Home, even after a relaunch.
+        let asked = router.asked.count
+        #expect(asked == min(MapLogic.driveCandidates, store.facilities.count))
+        await store.measureDrives()
+        let relaunched = FeedStoreHarness.make(feed: try Fixtures.sample(), now: Date(), store: kv)
+        relaunched.router = router
+        await relaunched.measureDrives()
+        #expect(router.asked.count == asked)
+        #expect(relaunched.closestToHome(limit: 1).first?.facility.id == second.facility.id)
+
+        // A new Home measures again and forgets the old one's drives.
+        store.setHome(Coordinate(latitude: 45.43, longitude: -73.86))
+        #expect(store.closestToHome().allSatisfy { !$0.byRoad })
+        #expect(store.drives.isEmpty)
+    }
+
+    /// Offline or Apple Maps busy: what was measured stays, the rest stay straight lines, and the
+    /// next try picks up where it stopped.
+    @Test func aFailedDriveKeepsTheRest() async throws {
+        let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: Date())
+        store.setHome(Coordinate(latitude: 45.445, longitude: -73.75))
+        let router = FakeRouter(metres: [:], store: store)
+        router.failAfter = 1
+        store.router = router
+        await store.measureDrives()
+        #expect(store.closestToHome().filter { $0.byRoad }.count == 1)
+        router.failAfter = nil
+        await store.measureDrives()
+        #expect(store.closestToHome().allSatisfy { $0.byRoad })
+    }
+
+    @Test func drivesSurviveTheirStorage() {
+        let kv = MemoryKeyValueStore()
+        let home = Coordinate(latitude: 45.445, longitude: -73.75), rink = Coordinate(latitude: 45.4497, longitude: -73.7553)
+        let other = Coordinate(latitude: 45.43, longitude: -73.86)
+        let drives = [DriveStore.key(from: home, to: rink): 3_912.4, DriveStore.key(from: other, to: rink): 9_000]
+        DriveStore(store: kv).save(drives, home: home)
+        #expect(DriveStore(store: kv).load() == [DriveStore.key(from: home, to: rink): 3_912])
+        DriveStore(store: kv).save(drives, home: nil)
+        #expect(DriveStore(store: kv).load().isEmpty)
+    }
+
     @Test func everyLiveFacilityPlots() throws {
         let feed = try Fixtures.live()
         #expect(feed.facilities.allSatisfy { $0.coordinate != nil })
         for f in feed.facilities {
             #expect(Coordinate.westIsland.distance(to: f.coordinate!) < 25_000, "\(f.id) is far from the West Island")
         }
+    }
+}
+
+/// Stands in for Apple Maps: a fixed drive per facility (or 1.5 times the straight line), and
+/// a failure after `failAfter` answers.
+@MainActor
+final class FakeRouter: DrivingRouter {
+    let metres: [String: Double]
+    let store: FeedStore
+    var failAfter: Int?
+    private(set) var asked: [Coordinate] = []
+
+    init(metres: [String: Double], store: FeedStore) {
+        self.metres = metres
+        self.store = store
+    }
+
+    func drivingMetres(from: Coordinate, to: Coordinate) async throws -> Double {
+        if let failAfter, asked.count >= failAfter { throw URLError(.notConnectedToInternet) }
+        asked.append(to)
+        if let id = store.facilities.first(where: { $0.coordinate == to })?.id, let m = metres[id] { return m }
+        return from.distance(to: to) * 1.5
     }
 }

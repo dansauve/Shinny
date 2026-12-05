@@ -42,13 +42,23 @@ public final class FeedStore {
         self.rules = ReminderStore(store: localStore ?? store).rules()
         self.homeStore = HomeStore(store: localStore ?? store)
         self.home = HomeStore(store: localStore ?? store).load()
+        self.driveStore = DriveStore(store: localStore ?? store)
+        self.drives = DriveStore(store: localStore ?? store).load()
     }
 
     @ObservationIgnored let homeStore: HomeStore
+    @ObservationIgnored let driveStore: DriveStore
+    /// Measures drives from Home for "Closest to home". Nil (tests, demo) keeps straight lines.
+    @ObservationIgnored public var router: (any DrivingRouter)?
+    @ObservationIgnored private var isMeasuringDrives = false
+    /// Drives from Home in metres, keyed by `DriveStore.key(from:to:)`.
+    public private(set) var drives: [String: Double]
 
     public func setHome(_ coordinate: Coordinate?) {
         home = coordinate
         homeStore.save(coordinate)
+        driveStore.save(drives, home: coordinate)
+        drives = driveStore.load()
     }
 
     // MARK: Map
@@ -58,9 +68,35 @@ public final class FeedStore {
                             sessions: feed?.sessions ?? [], now: now())
     }
 
-    public func closestToHome(limit: Int = 8) -> [(facility: Facility, metres: Double)] {
+    /// Places nearest Home, by road where measured.
+    public func closestToHome(limit: Int = 8) -> [NearbyFacility] {
         guard let home else { return [] }
-        return MapLogic.closest(to: home, facilities: facilities, limit: limit)
+        var byRoad: [String: Double] = [:]
+        for f in facilities {
+            if let c = f.coordinate, let metres = drives[DriveStore.key(from: home, to: c)] { byRoad[f.id] = metres }
+        }
+        return MapLogic.closest(to: home, facilities: facilities, drives: byRoad, limit: limit)
+    }
+
+    /// Measures the drive to each place near Home not measured yet (the nearest
+    /// `MapLogic.driveCandidates` in a straight line), then shows them all at once so the list
+    /// re-sorts once. A failure (offline, Apple Maps busy) keeps what was measured; the next call
+    /// picks up the rest.
+    public func measureDrives() async {
+        guard let router, let home, !isMeasuringDrives else { return }
+        isMeasuringDrives = true
+        defer { isMeasuringDrives = false }
+        var measured = drives
+        for item in MapLogic.closest(to: home, facilities: facilities, limit: MapLogic.driveCandidates) {
+            guard let c = item.facility.coordinate else { continue }
+            let key = DriveStore.key(from: home, to: c)
+            guard measured[key] == nil else { continue }
+            guard let metres = try? await router.drivingMetres(from: home, to: c) else { break }
+            measured[key] = metres
+        }
+        guard self.home == home, measured != drives else { return }
+        drives = measured
+        driveStore.save(measured, home: home)
     }
 
     // MARK: Loading

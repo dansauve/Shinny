@@ -166,25 +166,29 @@ struct ClosestPanel: View {
             } else {
                 ForEach(store.closestToHome(limit: 3), id: \.facility.id) { item in
                     NavigationLink(value: Route.rink(item.facility.id)) {
-                        ClosestRow(facility: item.facility, metres: item.metres, now: now)
+                        ClosestRow(item: item, now: now)
                     }
                     .buttonStyle(PressDimStyle())
                 }
             }
         }
+        // Measures the drives once Home and the feed's places are both known, and again when either changes.
+        .task(id: "\(String(describing: store.home))|\(store.facilities.count)") { await store.measureDrives() }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: Radius.card + 4).fill(ShinnyTokens.card)
             .shadow(color: ShinnyTokens.cardShadow, radius: 12, y: 4))
     }
 }
 
+/// A place near Home. The car means the distance is by road; without it (before Apple Maps has
+/// answered, or offline) it's a straight line.
 struct ClosestRow: View {
     @Environment(FeedStore.self) private var store
-    let facility: Facility
-    let metres: Double
+    let item: NearbyFacility
     let now: Date
 
     var body: some View {
+        let facility = item.facility
         let status = store.status(for: facility.id)
         HStack(spacing: 10) {
             Circle().fill(StatusPillStyle.colors(status.pillTone).dot).frame(width: 9, height: 9)
@@ -194,8 +198,16 @@ struct ClosestRow: View {
                     .font(.horizon(.caption)).foregroundStyle(PageInk.secondary).lineLimit(1)
             }
             Spacer(minLength: 6)
-            Text(MapLogic.distanceLabel(metres))
-                .font(.horizon(.footnote, weight: .semibold)).monospacedDigit().foregroundStyle(PageInk.primary)
+            HStack(spacing: 4) {
+                if item.byRoad {
+                    Image(systemName: "car.fill").font(.horizon(.caption2)).foregroundStyle(PageInk.secondary)
+                }
+                Text(MapLogic.distanceLabel(item.metres))
+                    .font(.horizon(.footnote, weight: .semibold)).monospacedDigit().foregroundStyle(PageInk.primary)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(item.byRoad ? "\(MapLogic.distanceLabel(item.metres)) drive"
+                                            : "\(MapLogic.distanceLabel(item.metres)) in a straight line")
         }
         .frame(minHeight: 40)
         .contentShape(Rectangle())
@@ -225,10 +237,11 @@ struct ClosestList: View {
             let now = store.now()
             List(store.closestToHome(limit: 12), id: \.facility.id) { item in
                 NavigationLink(value: Route.rink(item.facility.id)) {
-                    ClosestRow(facility: item.facility, metres: item.metres, now: now)
+                    ClosestRow(item: item, now: now)
                 }
             }
         }
+        .task { await store.measureDrives() }
         .listStyle(.plain)
         .navigationTitle("Closest to home")
         .navigationBarTitleDisplayMode(.inline)
@@ -256,7 +269,7 @@ struct HomePicker: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
-                    Text("Move the map until the house is on your home. It's kept on this phone only, and Shinny never uses your location.")
+                    Text("Move the map until the house is on your home. It's kept on this phone only; Apple Maps uses it to measure the drive to each rink. Shinny never uses your location.")
                         .font(.horizon(.footnote)).foregroundStyle(PageInk.secondary)
                     Button {
                         store.setHome(Coordinate(latitude: center.latitude, longitude: center.longitude))

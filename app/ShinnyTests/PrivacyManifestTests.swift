@@ -19,7 +19,8 @@ struct PrivacyManifestTests {
     }
 
     /// "Collected" means sent somewhere the developer can reach. The feed is fetched anonymously;
-    /// stars sync through the person's own iCloud; reminders and Home stay on the phone.
+    /// stars sync through the person's own iCloud; reminders and Home stay on the phone. Drives
+    /// from Home are measured by Apple Maps through MapKit, Apple's service, not the developer's.
     @Test func shinnyCollectsNothing() throws {
         #expect((try manifest()["NSPrivacyCollectedDataTypes"] as? [Any])?.isEmpty == true)
     }

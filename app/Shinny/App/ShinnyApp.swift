@@ -68,8 +68,10 @@ enum AppEnvironment {
             return FeedStore(client: nil, store: MemoryKeyValueStore(), feed: sampleFeed, now: { now })
         }
         let loader: HTTPLoader = isOfflineTest ? OfflineLoader() : URLSession.shared
-        return FeedStore(client: FeedClient(url: feedURL, loader: loader), store: UbiquitousKeyValueStore(),
-                         localStore: UserDefaultsKeyValueStore())
+        let store = FeedStore(client: FeedClient(url: feedURL, loader: loader), store: UbiquitousKeyValueStore(),
+                              localStore: UserDefaultsKeyValueStore())
+        store.router = AppleMapsRouter()
+        return store
     }
 }
 
