@@ -15,6 +15,16 @@
       "last_modified": null,
       "file": "kirkland-outdoor/page.json",
       "fetched_at": "2026-12-02T18:13:49+00:00"
+    },
+    {
+      "source_id": "kirkland-arena",
+      "url": "https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena",
+      "status": 200,
+      "content_type": "text/html",
+      "bytes": 166698,
+      "sha256": "2e9bbe79035fbd447ee342fbd257a8f204029d191046c8b6a9734e7ffeca277e",
+      "file": "kirkland-arena/page.html",
+      "note": "saved from Safari by Dan: Cloudflare challenged the script"
     }
   ]
 }

@@ -147,6 +147,13 @@ public final class FeedStore {
         ScheduleLogic.hero(nowSessions, now: now(), favourites: Set(favouriteIds))
     }
 
+    /// The other sessions on right now, beside the hero: on a Sunday afternoon five or six run
+    /// at once, and "Later today" only lists what hasn't started.
+    public var alsoOnNow: [Session] {
+        let hero = self.hero
+        return ScheduleLogic.inProgress(nowSessions, now: now()).filter { $0.id != hero?.id }
+    }
+
     public var laterToday: [Session] {
         let hero = self.hero
         return ScheduleLogic.laterToday(nowSessions, now: now()).filter { $0.id != hero?.id }
@@ -158,14 +165,35 @@ public final class FeedStore {
         ScheduleLogic.sessions(allSessions, on: day, activities: scheduleActivities)
     }
 
+    /// The feed carries today and the next 14 days.
+    public static let windowDays = 14
+
+    /// The last day a rink's schedule covers: the latest `validTo` among the sources it has
+    /// sessions from, where a rule or a weekly template (no `validTo`) covers the feed's whole
+    /// window. Its last session alone would say DDO "hasn't posted" Fridays it simply has none
+    /// of. Nil for a rink with no sessions.
+    public func postedThrough(_ facilityId: String) -> Day? {
+        guard let feed else { return nil }
+        let sessions = feed.sessions.filter { $0.facilityId == facilityId }
+        guard let last = ScheduleLogic.lastDay(sessions) else { return nil }
+        let ids = Set(sessions.compactMap(\.sourceId))
+        let windowEnd = Day(feed.generatedAt).adding(days: Self.windowDays)
+        let ends = feed.sources.filter { ids.contains($0.id) }.map { min($0.validTo ?? windowEnd, windowEnd) }
+        return max(ends.max() ?? last, last)
+    }
+
+    /// Whether a day with no sessions at a rink means nothing is on (true) or the city hasn't
+    /// posted that far (false).
+    public func isPosted(_ day: Day, at facilityId: String) -> Bool {
+        postedThrough(facilityId).map { day <= $0 } ?? false
+    }
+
     /// Rinks with a schedule in the feed that stops before `day`: on that day they show nothing
     /// because the city hasn't posted it, not because nothing is on.
     public func notPostedYet(on day: Day) -> [Facility] {
-        let byRink = Dictionary(grouping: allSessions, by: \.facilityId)
-        return facilities.filter { f in
-            guard let sessions = byRink[f.id] else { return false }
-            return !ScheduleLogic.isPosted(day, sessions: sessions)
-        }.sorted { $0.name < $1.name }
+        let withSessions = Set(allSessions.map(\.facilityId))
+        return facilities.filter { withSessions.contains($0.id) && !isPosted(day, at: $0.id) }
+            .sorted { $0.name < $1.name }
     }
 
     public func notices(from first: Day, to last: Day) -> [Notice] {

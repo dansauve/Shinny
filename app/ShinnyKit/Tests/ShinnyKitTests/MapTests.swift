@@ -44,6 +44,30 @@ import Testing
         #expect(MapLogic.isOpenNow(rink, status: .noLiveStatus, sessions: [on], now: at))
     }
 
+    @Test func aSeasonStatusDoesntMakeARinkOpenOutsideItsHours() {
+        let holleuffer = Facility(id: "kirkland-holleuffer-park", name: "Holleuffer", city: "kirkland", kind: .outdoor)
+        let good = { (at: Date) in
+            LiveStatus(FacilityStatus(facilityId: holleuffer.id, state: .good, cityUpdatedAt: toronto("2026-12-04 18:45")), now: at)
+        }
+        let hours = [session("h1", "2026-12-04 19:15", "2026-12-04 21:30", facility: holleuffer.id),
+                     session("h2", "2026-12-04 21:30", "2026-12-04 22:30", facility: holleuffer.id, activity: .shinny)]
+        #expect(MapLogic.isOpenNow(holleuffer, status: good(toronto("2026-12-04 19:30")), sessions: hours, now: toronto("2026-12-04 19:30")))
+        #expect(!MapLogic.isOpenNow(holleuffer, status: good(toronto("2026-12-04 23:00")), sessions: hours, now: toronto("2026-12-04 23:00")))
+        // No hours in the feed today: the city's word is all there is.
+        let pond = Facility(id: "kirkland-park", name: "Kirkland Park", city: "kirkland", kind: .outdoor)
+        let open = LiveStatus(FacilityStatus(facilityId: pond.id, state: .open, cityUpdatedAt: toronto("2026-12-04 18:45")), now: toronto("2026-12-04 23:00"))
+        #expect(MapLogic.isOpenNow(pond, status: open, sessions: hours, now: toronto("2026-12-04 23:00")))
+        // The covered rink "Open" for the season, at night after its last session.
+        let covered = Facility(id: "dorval-covered-rink", name: "Covered", city: "dorval", kind: .covered)
+        let night = toronto("2026-12-04 23:30")
+        let coveredOpen = LiveStatus(FacilityStatus(facilityId: covered.id, state: .open, observedAt: toronto("2026-12-04 22:47")), now: night)
+        let evening = [session("c1", "2026-12-04 19:30", "2026-12-04 21:00")]
+        #expect(!MapLogic.isOpenNow(covered, status: coveredOpen, sessions: evening, now: night))
+        // Figure skating alone doesn't open an arena to the family.
+        let fig = [session("f", "2026-12-04 19:00", "2026-12-04 20:00", facility: covered.id, activity: .other)]
+        #expect(!MapLogic.isOpenNow(covered, status: .noLiveStatus, sessions: fig, now: toronto("2026-12-04 19:30")))
+    }
+
     @Test func closestToHome() throws {
         let kv = MemoryKeyValueStore()
         let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: Date(), store: kv)

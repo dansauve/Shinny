@@ -316,6 +316,7 @@ def in_hours(now: datetime, spec: str) -> bool:
 ROUTINE = re.compile(
     r"^not due: reused last good document$|^not modified \(304\): reused last good$"
     r"|^PDF unchanged: reused last parse$|replaced \d+ \S+ sessions$|fixed meridiem typo"
+    r"|dropped \d+ sessions another source has$"
     r"|: weekly schedule not published$"
 )
 

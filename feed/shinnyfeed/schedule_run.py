@@ -19,6 +19,7 @@ from shinnyfeed.sources.schedules import (
     Input,
     ScheduleSource,
     apply_overrides,
+    drop_duplicates,
 )
 from shinnyfeed.validate import check_schedule_records, check_sessions
 
@@ -210,7 +211,8 @@ def run_schedules(
             src_state["fingerprint"] = doc_fingerprint(doc)
             new_state[src.id] = src_state
 
-    notes = apply_overrides({k: r.result for k, r in runs.items()}, sources)
+    results = {k: r.result for k, r in runs.items()}
+    notes = apply_overrides(results, sources) + drop_duplicates(results)
     for note in notes:
         for src in sources:
             if note.startswith(src.id):

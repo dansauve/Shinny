@@ -10,40 +10,46 @@ struct RinkDetailView: View {
 
     var body: some View {
         TimelineView(.everyMinute) { _ in
-            if let facility = store.facility(facilityId) {
-                content(facility, now: store.now())
-            } else {
-                EmptyLine(text: "This rink isn't in the feed any more.").padding()
+            let now = store.now()
+            Group {
+                if let facility = store.facility(facilityId) {
+                    content(facility, now: now)
+                } else {
+                    EmptyLine(text: "This rink isn't in the feed any more.").padding()
+                }
             }
+            .toolbar { toolbar(now: now) }
         }
         .shinnyPage()
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let next = store.sessions(at: facilityId).first(where: { $0.end > store.now() }) {
-                ToolbarItem(placement: .primaryAction) {
-                    ShareLink(item: ShareText.make(next, facility: store.facility(facilityId))) {
-                        Image(systemName: "square.and.arrow.up").foregroundStyle(PageInk.primary)
-                    }
-                    .accessibilityLabel("Ask the family about \(next.title), \(Format.weekday(next.start)) \(Format.clock(next.start))")
-                }
-            }
+    }
+
+    /// Inside the clock, so "Ask the family" never offers a session that's over.
+    @ToolbarContentBuilder
+    private func toolbar(now: Date) -> some ToolbarContent {
+        if let next = store.sessions(at: facilityId).first(where: { $0.end > now }) {
             ToolbarItem(placement: .primaryAction) {
-                let fav = store.isFavourite(facilityId)
-                Button {
-                    store.toggleFavourite(facilityId)
-                } label: {
-                    Image(systemName: fav ? "star.fill" : "star")
-                        .foregroundStyle(PageInk.primary)
+                ShareLink(item: ShareText.make(next, facility: store.facility(facilityId))) {
+                    Image(systemName: "square.and.arrow.up").foregroundStyle(PageInk.primary)
                 }
-                .accessibilityLabel(fav ? "Remove from favourites" : "Add to favourites")
+                .accessibilityLabel("Ask the family about \(next.title), \(Format.weekday(next.start)) \(Format.clock(next.start))")
             }
+        }
+        ToolbarItem(placement: .primaryAction) {
+            let fav = store.isFavourite(facilityId)
+            Button {
+                store.toggleFavourite(facilityId)
+            } label: {
+                Image(systemName: fav ? "star.fill" : "star")
+                    .foregroundStyle(PageInk.primary)
+            }
+            .accessibilityLabel(fav ? "Remove from favourites" : "Add to favourites")
         }
     }
 
     private func content(_ facility: Facility, now: Date) -> some View {
         let status = store.status(for: facility.id)
-        let rinkSessions = store.sessions(at: facility.id)
-        let all = rinkSessions.filter { $0.end > now || Day($0.start) == Day(now) }
+        let all = store.sessions(at: facility.id).filter { $0.end > now || Day($0.start) == Day(now) }
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(facility.name)
@@ -73,9 +79,9 @@ struct RinkDetailView: View {
                     .padding(.top, 16)
 
                     if week {
-                        weekList(all, posted: rinkSessions, now: now)
+                        weekList(all, facilityId: facility.id, now: now)
                     } else {
-                        todayList(all, posted: rinkSessions, now: now)
+                        todayList(all, facilityId: facility.id, now: now)
                     }
                 }
 
@@ -143,10 +149,10 @@ struct RinkDetailView: View {
     }
 
     @ViewBuilder
-    private func todayList(_ sessions: [Session], posted: [Session], now: Date) -> some View {
+    private func todayList(_ sessions: [Session], facilityId: String, now: Date) -> some View {
         let today = ScheduleLogic.sessions(sessions, on: Day(now))
         if today.isEmpty {
-            EmptyLine(text: ScheduleLogic.isPosted(Day(now), sessions: posted)
+            EmptyLine(text: store.isPosted(Day(now), at: facilityId)
                       ? "Nothing here today." : "No schedule posted for today.")
                 .padding(.top, 12)
         } else {
@@ -163,7 +169,7 @@ struct RinkDetailView: View {
         }
     }
 
-    private func weekList(_ sessions: [Session], posted: [Session], now: Date) -> some View {
+    private func weekList(_ sessions: [Session], facilityId: String, now: Date) -> some View {
         let days = ScheduleLogic.days(from: now)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(days, id: \.self) { day in
@@ -174,7 +180,7 @@ struct RinkDetailView: View {
                         .foregroundStyle(day == days[0] ? TodayInk.text : PageInk.primary)
                         .frame(width: 64, alignment: .leading)
                     Text(list.isEmpty
-                         ? (ScheduleLogic.isPosted(day, sessions: posted) ? "Nothing" : "Not posted yet")
+                         ? (store.isPosted(day, at: facilityId) ? "Nothing" : "Not posted yet")
                          : list.map(Self.weekEntry).joined(separator: " · "))
                         .font(.horizon(.footnote))
                         .foregroundStyle(PageInk.secondary)

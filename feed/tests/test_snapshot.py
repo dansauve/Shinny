@@ -95,7 +95,8 @@ def test_manifests_cover_every_source():
 
 
 def test_json_source_saved_as_page_json():
-    (entry,) = json.loads((DEC2 / "manifest.json").read_text())["entries"]
+    entries = json.loads((DEC2 / "manifest.json").read_text())["entries"]
+    (entry,) = [e for e in entries if e["source_id"] == "kirkland-outdoor"]
     assert entry["file"] == "kirkland-outdoor/page.json"
     assert entry["content_type"] == "application/json"
 

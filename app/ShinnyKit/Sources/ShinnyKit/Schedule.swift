@@ -66,14 +66,6 @@ public enum ScheduleLogic {
         sessions.map(\.start).max().map(Day.init)
     }
 
-    /// Whether a rink's schedule reaches `day`, given all its sessions in the feed. A day past
-    /// the last one isn't "nothing on": the city hasn't posted it yet (Beaconsfield posts a week
-    /// at a time, Pointe-Claire a month).
-    public static func isPosted(_ day: Day, sessions: [Session]) -> Bool {
-        guard let last = lastDay(sessions) else { return false }
-        return day <= last
-    }
-
     static func order(_ a: Session, _ b: Session) -> Bool {
         a.start != b.start ? a.start < b.start : a.id < b.id
     }

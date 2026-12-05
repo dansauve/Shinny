@@ -45,6 +45,7 @@ struct NowView: View {
                 .padding(.top, 16)
 
                 if store.hero != nil {
+                    alsoOnNow(now: now)
                     laterToday(now: now)
                 }
 
@@ -52,6 +53,30 @@ struct NowView: View {
                     .padding(.top, 28)
             }
             .padding(.bottom, 24)
+        }
+    }
+
+    /// The other sessions running now, so the hero isn't read as the only one.
+    @ViewBuilder
+    private func alsoOnNow(now: Date) -> some View {
+        let others = store.alsoOnNow
+        if !others.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionHeader(verbatim: "Also on now")
+                    .padding(.bottom, 2)
+                ForEach(others) { session in
+                    HStack(spacing: 4) {
+                        NavigationLink(value: Route.rink(session.facilityId)) {
+                            SessionRow(session: session, showsEnd: true, now: now)
+                        }
+                        .buttonStyle(PressDimStyle())
+                        SessionRowEnd(session: session, now: now)
+                    }
+                    Rule(weight: Rule.hairline).padding(.leading, 68)
+                }
+            }
+            .padding(.horizontal, ShinnyTokens.margin)
+            .padding(.top, 24)
         }
     }
 

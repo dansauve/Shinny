@@ -106,8 +106,18 @@ struct MapMarker: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(facility.name), \(status == .noLiveStatus ? "no live status" : status.label)\(open ? ", open now" : "")")
+        .accessibilityLabel("\(facility.name), \(spokenStatus)\(open ? ", open now" : "")")
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// What the dot says, with its age when it's old: grey alone doesn't reach VoiceOver.
+    private var spokenStatus: String {
+        switch status {
+        case .noLiveStatus: return "no live status"
+        case .known(let k):
+            guard k.isOld, let asOf = k.asOf else { return status.label }
+            return "\(status.label), not updated since \(Format.monthDay(asOf))"
+        }
     }
 
     static func shortName(_ name: String) -> String {

@@ -10,9 +10,10 @@ import pytest
 from conftest import DEC1, DEC2, DEC3, DEC4
 
 from shinnyfeed import build as b
+from shinnyfeed.models import ScheduleResult
 from shinnyfeed.pdf import llm
 from shinnyfeed.schedule_run import run_schedules
-from shinnyfeed.sessions import Slot
+from shinnyfeed.sessions import Slot, build_sessions
 from shinnyfeed.sources import schedules
 from shinnyfeed.sources.base import Context
 from shinnyfeed.validate import check_feed
@@ -176,6 +177,43 @@ def test_schema_invalid_session_fails_its_source(catalogue, first):
     assert run_.entry.ok is False and "title" in run_.entry.error and run_.count == 0
     kept = good_state["sources"]["dorval-covered-season-pdf"]["doc"]
     assert new_state["dorval-covered-season-pdf"]["doc"] == kept
+
+
+def _week(source_id, method, first_day, label="PUBLIC SKATE"):
+    from datetime import time
+
+    days = [first_day + timedelta(days=i) for i in range(7)]
+    result = ScheduleResult(valid_from=days[0].isoformat(), valid_to=days[-1].isoformat())
+    slots = [Slot(d, time(13), time(14, 20), label) for d in days]
+    return build_sessions(slots, "beaconsfield-arena", source_id, method, result)
+
+
+def test_beaconsfield_table_wins_when_both_describe_the_same_week():
+    """The city turned its table to Dec 7 to 13 before the "upcoming" PDF link moved on."""
+    results = {
+        "beaconsfield-weekly-html": _week("beaconsfield-weekly-html", "html", date(2026, 12, 7)),
+        "beaconsfield-next-week-pdf": _week(
+            "beaconsfield-next-week-pdf", "pdf", date(2026, 12, 7), "PATIN LIBRE PUBLIC SKATING"
+        ),
+    }
+    notes = schedules.apply_overrides(results, schedules.SCHEDULE_SOURCES)
+    assert results["beaconsfield-next-week-pdf"].sessions == []
+    assert len(results["beaconsfield-weekly-html"].sessions) == 7
+    assert notes == ["beaconsfield-weekly-html replaced 7 beaconsfield-next-week-pdf sessions"]
+    # The usual case, this week and next, is untouched.
+    results["beaconsfield-next-week-pdf"] = _week(
+        "beaconsfield-next-week-pdf", "pdf", date(2026, 12, 14)
+    )
+    assert schedules.apply_overrides(results, schedules.SCHEDULE_SOURCES) == []
+
+
+def test_a_session_id_is_published_once():
+    a = _week("beaconsfield-weekly-html", "html", date(2026, 12, 7))
+    b = _week("beaconsfield-next-week-pdf", "pdf", date(2026, 12, 7))
+    assert {s.id for s in a.sessions} == {s.id for s in b.sessions}  # same slot, same title
+    notes = schedules.drop_duplicates({"x": a, "y": b})
+    assert len(a.sessions) == 7 and b.sessions == []
+    assert notes == ["y dropped 7 sessions another source has"]
 
 
 def test_unchanged_pdf_is_not_reparsed(catalogue, first, monkeypatch):

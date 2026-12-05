@@ -129,6 +129,25 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
         #expect(store.scheduleSessions(on: day).map(\.id) == ["b9d410", "f2a6c3"])
     }
 
+    @Test func everySessionOnNowIsShown() {
+        // Sunday 2:15 PM in the live feed: six on at once.
+        let feed = Feed(generatedAt: Date(), sessions: [
+            session("bob", "2026-12-06 13:00", "2026-12-06 14:20", facility: "bob-birnie-arena"),
+            session("ddo", "2026-12-06 13:30", "2026-12-06 15:00", facility: "ddo-civic-centre-arenas"),
+            session("bea", "2026-12-06 14:00", "2026-12-06 15:50", facility: "beaconsfield-arena"),
+            session("fig", "2026-12-06 14:00", "2026-12-06 15:00", facility: "kirkland-arena", activity: .other),
+            session("dor", "2026-12-06 14:15", "2026-12-06 15:45", activity: .shinny),
+            session("eve", "2026-12-06 18:00", "2026-12-06 19:00"),
+        ])
+        let store = FeedStoreHarness.make(feed: feed, now: toronto("2026-12-06 14:15"))
+        #expect(store.hero?.id == "bob")
+        #expect(store.alsoOnNow.map(\.id) == ["ddo", "bea", "dor"])  // no "other", not the hero
+        #expect(store.laterToday.map(\.id) == ["eve"])
+        store.nowFilter = .shinny
+        #expect(store.hero?.id == "dor")
+        #expect(store.alsoOnNow.isEmpty)
+    }
+
     @Test func nowLeavesOutOtherActivities() {
         let feed = Feed(generatedAt: Date(), sessions: [
             session("fig", "2026-12-12 10:00", "2026-12-12 11:00", activity: .other),

@@ -144,11 +144,29 @@ import Testing
 @Suite @MainActor struct PostedTests {
     let now = toronto("2026-12-12 09:40")
 
-    @Test func aDayPastARinksLastSessionIsNotPostedYet() {
-        let beaconsfield = [session("b1", "2026-12-13 14:00", "2026-12-13 15:50", facility: "beaconsfield-arena")]
-        #expect(ScheduleLogic.isPosted(Day(toronto("2026-12-13 00:00")), sessions: beaconsfield))
-        #expect(!ScheduleLogic.isPosted(Day(toronto("2026-12-14 00:00")), sessions: beaconsfield))
-        #expect(!ScheduleLogic.isPosted(Day(now), sessions: []))
+    @Test func aSourcesDatesSayHowFarARinkHasPosted() {
+        func s(_ id: String, _ start: String, _ rink: String, _ source: String) -> Session {
+            var x = session(id, start, String(start.prefix(11)) + "23:00", facility: rink)
+            x.sourceId = source
+            return x
+        }
+        let feed = Feed(generatedAt: toronto("2026-12-04 18:47"), sources: [
+            Source(id: "beaconsfield-weekly-html", validFrom: Day(string: "2026-11-30"), validTo: Day(string: "2026-12-06")),
+            Source(id: "beaconsfield-next-week-pdf", validFrom: Day(string: "2026-12-07"), validTo: Day(string: "2026-12-13")),
+            Source(id: "ddo-arenas-rule"),
+        ], sessions: [
+            s("b1", "2026-12-06 14:00", "beaconsfield-arena", "beaconsfield-weekly-html"),
+            s("b2", "2026-12-11 19:00", "beaconsfield-arena", "beaconsfield-next-week-pdf"),
+            // DDO's last session in the window is Thursday Dec 17: it has no Friday skates.
+            s("d1", "2026-12-17 10:00", "ddo-civic-centre-arenas", "ddo-arenas-rule"),
+        ])
+        let store = FeedStoreHarness.make(feed: feed, now: toronto("2026-12-04 19:00"))
+        #expect(store.postedThrough("beaconsfield-arena") == Day(string: "2026-12-13"))  // the PDF's week, not Fri 11
+        #expect(store.isPosted(Day(string: "2026-12-12")!, at: "beaconsfield-arena"))
+        #expect(!store.isPosted(Day(string: "2026-12-14")!, at: "beaconsfield-arena"))
+        #expect(store.postedThrough("ddo-civic-centre-arenas") == Day(string: "2026-12-18"))  // a rule: the window
+        #expect(store.notPostedYet(on: Day(string: "2026-12-18")!).map(\.id) == [])
+        #expect(!store.isPosted(Day(string: "2026-12-18")!, at: "dorval-covered-rink"))  // nothing in the feed
     }
 
     @Test func scheduleNamesTheRinksThatHaventPostedTheDay() {

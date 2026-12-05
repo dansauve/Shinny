@@ -279,6 +279,9 @@ SCHEDULE_SOURCES: tuple[ScheduleSource, ...] = (
         method="html",
         read=read_beaconsfield_html,
         expand=_expand_dated,
+        # The page's table is this week; the "upcoming" PDF is next week. If the city turns one
+        # before the other, both describe the same week: the table wins for its own dates.
+        overrides=("beaconsfield-next-week-pdf",),
     ),
     ScheduleSource(
         id="beaconsfield-next-week-pdf",
@@ -376,6 +379,19 @@ SCHEDULE_SOURCES: tuple[ScheduleSource, ...] = (
         expand=_expand_rule("dorval-outdoor-rule"),
     ),
 )
+
+
+def drop_duplicates(results: dict[str, ScheduleResult]) -> list[str]:
+    """A session id published once: the same facility, start, activity and title from two
+    sources would show twice in the app (and two rows with one id confuse its lists). The
+    source listed first in SCHEDULE_SOURCES keeps it."""
+    notes, seen = [], set()
+    for sid, res in results.items():
+        before = len(res.sessions)
+        res.sessions = [s for s in res.sessions if not (s.id in seen or seen.add(s.id))]
+        if before != len(res.sessions):
+            notes.append(f"{sid} dropped {before - len(res.sessions)} sessions another source has")
+    return notes
 
 
 def apply_overrides(

@@ -5,7 +5,7 @@ import ShinnyKit
 /// Best effort: iOS decides when it runs. Reminders are rebuilt on every foreground refresh too.
 enum BackgroundRefresh {
     static let identifier = "com.dansauve.Shinny.refresh"
-    /// The feed rebuilds every 20 minutes from 6:00 to 23:00; an hour is plenty for reminders.
+    /// The feed rebuilds every 30 minutes from 6:00 to 23:00; an hour is plenty for reminders.
     static let interval: TimeInterval = 60 * 60
 
     static func schedule() {
