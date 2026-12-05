@@ -231,7 +231,7 @@ Golden arena week Dec 7 to 13 (from the fixture):
 
 The rinks are listed elsewhere on the city site (checked Dec 2, 2026):
 - **Parks page** `https://www.beaconsfield.ca/en/culture-and-leisure/facilities-and-parks/parks-and-green-spaces`: one card per park with "Facilities and activities". Six list "Skating rink with boards".
-- **Interactive map data** `https://www.beaconsfield.ca/api/v1/pois` (JSON, 78 points): the same six parks, and only those, carry the category `patinoire`, each with a `position`. Catalogue coordinates come from here (the park's pin, not the rink).
+- **Interactive map data** `https://www.beaconsfield.ca/api/v1/pois` (JSON, 78 points): the same six parks, and only those, carry the category `patinoire`, each with a `position`. Catalogue coordinates come from here (the park's pin, not the rink), except Beaconsfield Heights (45.4353, -73.8621) and Christmas (45.4197, -73.8780), whose rinks are mapped on OpenStreetMap (checked Dec 5, 2026).
 
 | Facility id | Park | Address | Map pin |
 |---|---|---|---|
@@ -391,7 +391,7 @@ Golden data, Dec 2, 2026 (city stamp 13:10 Toronto):
 | Holleuffer (refrigerated) | open, good ice | n/a | good |
 | Héritage | closed | closed | closed |
 
-Addresses come from the city's park directory PDF (`/client_file/upload/document/Parcs/V2-INVENTAIRE_PARCS_ANG-juin2021.pdf`). Coordinates are the park outlines' centres on OpenStreetMap (most of the rinks themselves aren't mapped there).
+Addresses come from the city's park directory PDF (`/client_file/upload/document/Parcs/V2-INVENTAIRE_PARCS_ANG-juin2021.pdf`). Coordinates are the park outlines' centres on OpenStreetMap (most of the rinks themselves aren't mapped there), except Ecclestone, at its chalet where the park paths meet (45.4632, -73.8574), and Kirkland Park, at the 81 Park Ridge building (45.4438, -73.8608). Checked Dec 5, 2026.
 
 The refrigerated rink's weekly schedule PDF, linked from this page, is a sessions source: section 14.
 
@@ -437,10 +437,10 @@ Golden data (the PDF of Dec 1, 2026; `H` Shinny & Ringette, `S` Public Skate), 3
 
 No arena. The city publishes no rink status, no rink hours and no skating schedule (checked Dec 3, 2026: the parks page, the sports grounds page, the seasonal programme, the sitemap's 575 URLs, and `/rinks-page/api/v1/rinks/`, which is 404 here even though the site runs on the same CMS as Kirkland's). The parks page names two parks with ice:
 
-| Facility id | Park | Address | What the page says | OSM park |
+| Facility id | Park | Address | What the page says | OSM rink |
 |---|---|---|---|---|
-| `sainte-anne-aumais-park` | Aumais | 300, rue Cypihot | "une patinoire multi-saison"; a "patinoire 4 saisons" opened July 9, 2022 "qui donne la possibilité aux citoyens de patiner toute l'année" | 45.4386, -73.9287 |
-| `sainte-anne-harpell-park` | Harpell | 60, rue Saint-Pierre | "ses deux patinoires en saison hivernale" | 45.4058, -73.9513 |
+| `sainte-anne-aumais-park` | Aumais | 300, rue Cypihot | "une patinoire multi-saison"; a "patinoire 4 saisons" opened July 9, 2022 "qui donne la possibilité aux citoyens de patiner toute l'année" | 45.4384, -73.9286 (ice hockey pad) |
+| `sainte-anne-harpell-park` | Harpell | 60, rue Saint-Pierre | "ses deux patinoires en saison hivernale" | 45.4062, -73.9514 (by Rue du Collège) |
 
 The app shows "No live status, check in person" for both. Special skating events appear in the city's events (`/evenements/...`): Patin disco at Aumais, Fri Jan 29, 2027, 17:30 to 20:30, and Patin Saint-Valentin at Harpell, Fri Feb 12, 2027, 17:30 to 20:30. They are not in the feed. If the city adds or drops a rink, update `feed/config/facilities.yaml` by hand.
 
@@ -448,7 +448,7 @@ The app shows "No live status, check in person" for both. Special skating events
 
 `https://www.baie-durfe.qc.ca/en/the-town/page/baie-durfe-skating-rinks` (French twin `/fr/la-ville/page/patinoires-de-baie-durfe`) · registry id `baie-durfe-rinks` (kind `html`, snapshot only) · fixture `feed/fixtures/2026-12-03/baie-durfe-rinks/page.html`.
 
-No arena. The page is a plain table (Skating rinks, Hours, Services) under "Open daily from mid-December to March, weather conditions permitting." No live status is published anywhere on the site; openings and closures show up as occasional news posts ("Closure of ice rinks"), which are not parsed. Each park page has a "View on map" Google Maps link; the catalogue coordinates are those pins.
+No arena. The page is a plain table (Skating rinks, Hours, Services) under "Open daily from mid-December to March, weather conditions permitting." No live status is published anywhere on the site; openings and closures show up as occasional news posts ("Closure of ice rinks"), which are not parsed. Each park page has a "View on map" Google Maps link; the table keeps those pins. The catalogue uses the rinks mapped on OpenStreetMap for Balsam (45.4181, -73.8992) and Picardy (45.4179, -73.9049), a few metres from the pins, and the court beside the Red Barn on OSM (45.4063, -73.9214). Checked Dec 5, 2026.
 
 | Facility id | Park | Address | Hours (Dec 3, 2026) | Services | Map pin |
 |---|---|---|---|---|---|
