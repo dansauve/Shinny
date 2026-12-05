@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 
@@ -10,6 +11,7 @@ from conftest import DEC1, DEC2, DEC3
 
 from shinnyfeed import build as b
 from shinnyfeed.pdf import llm
+from shinnyfeed.schedule_run import run_schedules
 from shinnyfeed.sessions import Slot
 from shinnyfeed.sources import schedules
 from shinnyfeed.sources.base import Context
@@ -120,6 +122,57 @@ def test_broken_pdf_keeps_last_good(catalogue, first, tmp_path):
     )
     assert source(feed, "beaconsfield-next-week-pdf")["ok"] is True
     check_feed(feed)
+
+
+def _with_expand(source_id, expand):
+    return tuple(
+        replace(s, expand=expand) if s.id == source_id else s for s in schedules.SCHEDULE_SOURCES
+    )
+
+
+def test_unexpandable_doc_fails_its_source_not_the_build(catalogue, first):
+    """A kept document that no longer expands (a model or rules.yaml change since it was read)
+    publishes nothing for its source; every other source still builds."""
+    _, good_state, _ = first
+
+    def boom(doc, ctx):
+        raise KeyError("cells")
+
+    later = NOW + timedelta(hours=1)  # not due: the kept document is expanded as is
+    ctx = Context(date(2026, 12, 1), "2026-12-01T18:00:00Z", catalogue)
+    runs, new_state = run_schedules(
+        b.OfflinePages(DEC1, DEC2, DEC3), ctx, good_state, later, "2026-12-01T18:00:00Z",
+        force=False, sources=_with_expand("dorval-covered-season-pdf", boom),
+    )  # fmt: skip
+    season = next(r for r in runs if r.entry.id == "dorval-covered-season-pdf")
+    assert season.entry.ok is False and "KeyError" in season.entry.error and season.count == 0
+    assert all(r.entry.ok for r in runs if r.entry.id != "dorval-covered-season-pdf")
+    kept = good_state["sources"]["dorval-covered-season-pdf"]["doc"]
+    assert new_state["dorval-covered-season-pdf"]["doc"] == kept
+
+
+def test_schema_invalid_session_fails_its_source(catalogue, first):
+    """Sessions the schema rejects (an empty title) are checked inside the source's run, so the
+    new document is refused and the feed is still written."""
+    _, good_state, _ = first
+    season = next(s for s in schedules.SCHEDULE_SOURCES if s.id == "dorval-covered-season-pdf")
+
+    def blank_titles(doc, ctx):
+        result = season.expand(doc, ctx)
+        for s in result.sessions:
+            s.title = ""
+        return result
+
+    ctx = Context(date(2026, 12, 1), "2026-12-01T18:00:00Z", catalogue)
+    runs, new_state = run_schedules(
+        b.OfflinePages(DEC1, DEC2, DEC3), ctx, good_state, NOW + timedelta(hours=12),
+        "2026-12-01T18:00:00Z", force=True,
+        sources=_with_expand("dorval-covered-season-pdf", blank_titles),
+    )  # fmt: skip
+    run_ = next(r for r in runs if r.entry.id == "dorval-covered-season-pdf")
+    assert run_.entry.ok is False and "title" in run_.entry.error and run_.count == 0
+    kept = good_state["sources"]["dorval-covered-season-pdf"]["doc"]
+    assert new_state["dorval-covered-season-pdf"]["doc"] == kept
 
 
 def test_unchanged_pdf_is_not_reparsed(catalogue, first, monkeypatch):

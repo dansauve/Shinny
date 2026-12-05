@@ -152,6 +152,19 @@ import Testing
         #expect(ReminderPlanner.cancellations(previous: planned(x, cancel: false), sessions: [], now: now).isEmpty)
     }
 
+    @Test func aRinkWithStaleStatusIsNotCalledCancelledYet() {
+        // Holleuffer's sessions are published only while its status is open; when Kirkland's
+        // page is blocked the status goes stale and the sessions drop out with it.
+        let x = session("a", "2026-12-12 18:00", "2026-12-12 19:00", facility: "kirkland-holleuffer-park")
+        let stale = [FacilityStatus(facilityId: "kirkland-holleuffer-park", state: .open, stale: true)]
+        #expect(ReminderPlanner.cancellations(previous: planned(x), sessions: [], status: stale, now: now).isEmpty)
+        #expect(ReminderPlanner.unconfirmed(previous: planned(x), sessions: [], status: stale, now: now)
+            .map(\.session.sessionId) == ["a"])
+        let fresh = [FacilityStatus(facilityId: "kirkland-holleuffer-park", state: .closed)]
+        #expect(ReminderPlanner.cancellations(previous: planned(x), sessions: [], status: fresh, now: now).count == 1)
+        #expect(ReminderPlanner.unconfirmed(previous: planned(x), sessions: [], status: fresh, now: now).isEmpty)
+    }
+
     @Test func aWeeklyOccurrenceDroppedByTheFeedIsCancelled() {
         let a = session("a", "2026-12-12 10:30", "2026-12-12 11:50")
         let b = session("b", "2026-12-19 10:30", "2026-12-19 11:50")
@@ -185,6 +198,66 @@ import Testing
         #expect(again.takeCancellationsAndRecord(again.plannedReminders()).map(\.session.sessionId) == ["a77e02"])
         store.removeReminder(for: hockey)
         #expect(!store.isReminded(hockey))
+    }
+
+    @Test func aCancellationWaitsForItsRinksStatus() {
+        let rink = "kirkland-holleuffer-park"
+        let x = session("h1", "2026-12-12 18:00", "2026-12-12 19:00", facility: rink)
+        let feed = Feed(generatedAt: toronto("2026-12-12 07:47"),
+                        status: [FacilityStatus(facilityId: rink, state: .open)], sessions: [x])
+        let store = FeedStore(client: nil, store: MemoryKeyValueStore(), localStore: MemoryKeyValueStore(), feed: feed,
+                              now: Frozen(date: toronto("2026-12-12 08:00")).now)
+        store.setReminder(for: x, lead: .min30, weekly: false, notifyIfCancelled: true)
+        _ = store.takeCancellationsAndRecord(store.plannedReminders())
+
+        // Kirkland's page is blocked: the status is stale and the sessions are gone. Not yet.
+        var blocked = feed
+        blocked.status = [FacilityStatus(facilityId: rink, state: .open, stale: true)]
+        blocked.sessions = []
+        store.replaceFeed(blocked)
+        #expect(store.takeCancellationsAndRecord(store.plannedReminders()).isEmpty)
+        #expect(store.takeCancellationsAndRecord(store.plannedReminders()).isEmpty)
+
+        // The page answers again, the rink is closed: cancelled, and said once.
+        var closed = feed
+        closed.status = [FacilityStatus(facilityId: rink, state: .closed)]
+        closed.sessions = []
+        store.replaceFeed(closed)
+        #expect(store.takeCancellationsAndRecord(store.plannedReminders()).map(\.session.sessionId) == ["h1"])
+        #expect(store.takeCancellationsAndRecord(store.plannedReminders()).isEmpty)
+    }
+
+    @Test func aBlockedRinkThatComesBackOpenIsNotCancelled() {
+        let rink = "kirkland-holleuffer-park"
+        let x = session("h1", "2026-12-12 18:00", "2026-12-12 19:00", facility: rink)
+        let feed = Feed(generatedAt: toronto("2026-12-12 07:47"),
+                        status: [FacilityStatus(facilityId: rink, state: .open)], sessions: [x])
+        let store = FeedStore(client: nil, store: MemoryKeyValueStore(), localStore: MemoryKeyValueStore(), feed: feed,
+                              now: Frozen(date: toronto("2026-12-12 08:00")).now)
+        store.setReminder(for: x, lead: .min30, weekly: false, notifyIfCancelled: true)
+        _ = store.takeCancellationsAndRecord(store.plannedReminders())
+        var blocked = feed
+        blocked.status = [FacilityStatus(facilityId: rink, state: .open, stale: true)]
+        blocked.sessions = []
+        store.replaceFeed(blocked)
+        #expect(store.takeCancellationsAndRecord(store.plannedReminders()).isEmpty)
+        store.replaceFeed(feed)
+        #expect(store.takeCancellationsAndRecord(store.plannedReminders()).isEmpty)
+        #expect(store.plannedReminders().map(\.session.sessionId) == ["h1"])
+    }
+
+    @Test func aRemovedReminderIsNeverCalledCancelled() {
+        let x = session("a", "2026-12-12 10:30", "2026-12-12 11:50")
+        let feed = Feed(generatedAt: toronto("2026-12-12 07:47"), sessions: [x])
+        let store = FeedStore(client: nil, store: MemoryKeyValueStore(), localStore: MemoryKeyValueStore(), feed: feed,
+                              now: Frozen(date: toronto("2026-12-12 08:00")).now)
+        store.setReminder(for: x, lead: .min15, weekly: false, notifyIfCancelled: true)
+        _ = store.takeCancellationsAndRecord(store.plannedReminders())
+        store.removeReminder(for: x)
+        var after = feed
+        after.sessions = []
+        store.replaceFeed(after)
+        #expect(store.takeCancellationsAndRecord(store.plannedReminders()).isEmpty)
     }
 
     @Test func shareText() throws {

@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 import httpx
@@ -10,6 +11,7 @@ from conftest import DEC1, DEC2, DEC3
 
 from shinnyfeed import build as b
 from shinnyfeed.http import Fetcher
+from shinnyfeed.sources.status import STATUS_SOURCES
 from shinnyfeed.validate import check_feed
 
 NOW = datetime(2026, 12, 1, 17, 0, tzinfo=UTC)
@@ -135,6 +137,32 @@ def test_failure_without_last_good_publishes_nothing_for_that_source(catalogue, 
     check_feed(feed)
 
 
+def test_schema_invalid_record_fails_its_source_not_the_feed(catalogue):
+    """A record the schema rejects (here a cityUpdatedAt that isn't a timestamp) fails its own
+    source, which keeps its last good data. Left to check_feed, it would stop every source."""
+    _, good_state, _ = offline_build(catalogue, DEC1, {"version": 1, "sources": {}})
+    dorval = next(s for s in STATUS_SOURCES if s.id == "dorval-conditions")
+
+    def bad_parse(pages, ctx):
+        result = dorval.parse(pages, ctx)
+        result.status[0].city_updated_at = "Dec 1, 9 a.m."
+        return result
+
+    sources = tuple(replace(s, parse=bad_parse) if s is dorval else s for s in STATUS_SOURCES)
+    loader = b.OfflinePages(DEC1, DEC2, DEC3)
+    later = NOW + timedelta(hours=1)
+    feed, new_state, _ = b.build(
+        catalogue, loader, later, TODAY, good_state, sources=sources, schedules=False
+    )
+    check_feed(feed)
+    entry = next(s for s in feed["sources"] if s["id"] == "dorval-conditions")
+    assert entry["ok"] is False and "cityUpdatedAt" in entry["error"]
+    assert len(by_source(feed, "dorval-conditions")) == 6
+    assert all(s["stale"] for s in by_source(feed, "dorval-conditions"))
+    assert not any(s["stale"] for s in by_source(feed, "ddo-outdoor-status"))
+    assert new_state["sources"]["dorval-conditions"] == good_state["sources"]["dorval-conditions"]
+
+
 def live_loader(handler):
     client = httpx.Client(transport=httpx.MockTransport(handler))
     return b.LivePages(Fetcher(client, sleep=lambda _: None))
@@ -178,6 +206,20 @@ def test_live_loader_sends_validators_and_reuses_on_304(catalogue):
     # multi-page Montreal never uses validators, so it is fully re-fetched
     mtl = next(r for r in runs if r.entry.id == "montreal-pfdrox-status")
     assert mtl.entry.ok and mtl.warnings == []
+
+
+def test_304_without_last_good_fails_and_forgets_its_validators(catalogue):
+    """Validators in state with no records (a hand-edited state file): the server's 304 can't
+    be served from anything, and keeping the validators would get 304 on every run."""
+    etag = {"dorval-conditions": {"etag": '"dorval-conditions"', "lastModified": None}}
+    state = {"version": 1, "sources": {"dorval-conditions": {"validators": etag}}}
+    loader = live_loader(fixture_handler(not_modified=True))
+    feed, new_state, _ = b.build(catalogue, loader, NOW, TODAY, state, schedules=False)
+    check_feed(feed)
+    dorval = next(s for s in feed["sources"] if s["id"] == "dorval-conditions")
+    assert dorval["ok"] is False and "304" in dorval["error"]
+    assert by_source(feed, "dorval-conditions") == []
+    assert "dorval-conditions" not in new_state["sources"]
 
 
 def test_http_error_marks_source_stale(catalogue):

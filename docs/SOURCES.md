@@ -418,7 +418,7 @@ Page: the outdoor rinks page above · registry id `kirkland-outdoor-page` (kind 
 
 The reader takes colours and labels from the legend swatches, not from a fixed table, so a recoloured PDF still reads. Times come from the printed text: the cells are **not drawn to scale** (Monday's 9:00 to 13:00 cell is 126 pt per hour, 19:15 to 22:30 is 144). Validation: exactly one time range in each coloured cell, no time printed outside one, each day's cells in order without overlaps, every day has a cell.
 
-**When it applies.** Nothing on the page or the PDF says when the schedule starts or ends, so, like Dorval's outdoor hours, sessions are published **only while Holleuffer's live status is open** (`open`, `good`, `fair` or `poor`; Kirkland's poor is an open rink with poor ice). Closed, unknown or stale status: no sessions, and the build log says why. If the status JSON is ever blocked, the sessions go with it.
+**When it applies.** Nothing on the page or the PDF says when the schedule starts or ends, so, like Dorval's outdoor hours, sessions are published **only while Holleuffer's live status is open** (`open`, `good`, `fair` or `poor`; Kirkland's poor is an open rink with poor ice). Closed, unknown or stale status: no sessions, and the build log says why. If the status JSON is ever blocked, the sessions go with it; the app doesn't call reminded ones cancelled until the status is fresh again.
 
 Golden data (the PDF of Dec 1, 2026; `H` Shinny & Ringette, `S` Public Skate), 33 sessions a week:
 

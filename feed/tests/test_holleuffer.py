@@ -94,6 +94,20 @@ def test_pdf_link_found_from_its_image():
     assert "horaire_patinoire" in links[0].text
 
 
+def test_only_web_pdf_links_are_found():
+    """The URL is fetched and then published for the app to open, so other schemes are skipped."""
+    source = by_id("kirkland-outdoor-page")
+    page = (
+        '<a href="shortcuts://run/horaire_patinoire.pdf">Horaire patinoire</a>'
+        '<a href="file:///etc/horaire_patinoire.pdf">Horaire patinoire</a>'
+        '<a href="/client_file/upload/2027.pdf">Horaire patinoire</a>'
+    )
+    links = find_pdf_links(source, page, source.url)
+    assert [x.url for x in links] == [
+        "https://www.ville.kirkland.qc.ca/client_file/upload/2027.pdf"
+    ]
+
+
 def test_last_known_matches_the_saved_page():
     """If this fails, the city posted a new file: update last_known in registry.py."""
     (rule,) = by_id("kirkland-outdoor-page").pdf_links

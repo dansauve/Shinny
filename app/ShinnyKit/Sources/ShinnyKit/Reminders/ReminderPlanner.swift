@@ -53,20 +53,40 @@ public enum ReminderPlanner {
     }
 
     /// The occurrences planned last time, with "tell me if it's cancelled" on, that are still
-    /// ahead but no longer in the feed.
+    /// ahead but no longer in the feed. A rink whose live status is stale is left out: the feed
+    /// couldn't read its city page, and sessions published only while a rink is open (Holleuffer,
+    /// Dorval's outdoor hours) drop out with it without being cancelled. See `unconfirmed`.
     public static func cancellations(previous: [PlannedReminder], sessions: [Session],
-                                     facilities: [Facility] = [], now: Date) -> [Cancellation] {
+                                     facilities: [Facility] = [], status: [FacilityStatus] = [],
+                                     now: Date) -> [Cancellation] {
         let names = Dictionary(facilities.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+        let unsure = staleFacilities(status)
         var seen = Set<SessionRef>()
-        return previous.compactMap { p in
-            guard p.notifyIfCancelled, p.session.start > now, p.session.find(in: sessions) == nil,
-                  seen.insert(p.session).inserted else { return nil }
+        return missing(previous, sessions: sessions, now: now).compactMap { p in
+            guard !unsure.contains(p.session.facilityId), seen.insert(p.session).inserted else { return nil }
             let name = names[p.session.facilityId] ?? "the rink"
             return Cancellation(
                 title: "Cancelled: \(p.session.activity.label)",
                 body: "\(name), \(Format.weekday(p.session.start)) \(Format.clock(p.session.start)) \(Format.ampm(p.session.start)) is no longer on the city's schedule.",
                 session: p.session)
         }
+    }
+
+    /// Missing occurrences not called cancelled because their rink's status is stale. Kept
+    /// with the next plan, so a later feed either brings the session back or, its rink's status
+    /// fresh again, confirms the cancellation.
+    public static func unconfirmed(previous: [PlannedReminder], sessions: [Session],
+                                   status: [FacilityStatus], now: Date) -> [PlannedReminder] {
+        let unsure = staleFacilities(status)
+        return missing(previous, sessions: sessions, now: now).filter { unsure.contains($0.session.facilityId) }
+    }
+
+    static func missing(_ previous: [PlannedReminder], sessions: [Session], now: Date) -> [PlannedReminder] {
+        previous.filter { $0.notifyIfCancelled && $0.session.start > now && $0.session.find(in: sessions) == nil }
+    }
+
+    static func staleFacilities(_ status: [FacilityStatus]) -> Set<String> {
+        Set(status.filter(\.stale).map(\.facilityId))
     }
 
     static func title(_ session: Session, lead: LeadTime) -> String {

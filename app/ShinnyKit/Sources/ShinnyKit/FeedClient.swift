@@ -108,6 +108,14 @@ public actor FeedClient {
             case 200:
                 let feed = try FeedDecoding.decode(data)
                 guard feed.version == Feed.supportedVersion else { throw FeedError.unsupportedVersion(feed.version) }
+                // Pages' CDN caches per edge, so one can still hand out an older copy than the one
+                // on disk. Never step back: old sessions would return and new ones vanish, which
+                // reminders would announce as cancelled.
+                if let stored, feed.generatedAt < stored.feed.generatedAt {
+                    let meta = FeedCache.Meta(etag: stored.meta.etag, fetchedAt: now())
+                    cache.touch(meta: meta)
+                    return Result(feed: stored.feed, origin: .notModified, checkedAt: meta.fetchedAt)
+                }
                 let meta = FeedCache.Meta(etag: response.value(forHTTPHeaderField: "ETag"), fetchedAt: now())
                 try? cache.write(data: data, meta: meta)
                 return Result(feed: feed, origin: .network, checkedAt: meta.fetchedAt)

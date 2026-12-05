@@ -40,7 +40,9 @@ def find_pdf_links(source: Source, html: str, base_url: str) -> list[FoundLink]:
         if not href:
             continue
         url = urljoin(base_url, href)
-        if not urlsplit(url).path.lower().endswith(".pdf"):
+        parts = urlsplit(url)
+        # Web links only: the URL is fetched, then published for the app to open.
+        if parts.scheme not in ("http", "https") or not parts.path.lower().endswith(".pdf"):
             continue
         text = _link_text(a)
         for rule in source.pdf_links:

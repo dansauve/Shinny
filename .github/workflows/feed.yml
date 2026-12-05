@@ -22,10 +22,9 @@ on:
     - cron: "17,47 10-23,0-4 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write # commit state/last_good.json
-  pages: write
-  id-token: write
+# Nothing by default; each job asks for what it needs. The build job reads untrusted city
+# pages and PDFs, so it gets no Pages or OIDC token.
+permissions: {}
 
 concurrency:
   group: feed
@@ -34,6 +33,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A normal run takes about a minute. A hung fetch or PDF would otherwise hold the
+    # concurrency group (and every later run) for GitHub's default 6 hours.
+    timeout-minutes: 15
+    permissions:
+      contents: write # commit state/last_good.json
     outputs:
       skip: ${{ steps.build.outputs.skip }}
     defaults:
@@ -86,6 +90,10 @@ jobs:
     needs: build
     if: needs.build.outputs.skip != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

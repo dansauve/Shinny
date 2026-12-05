@@ -35,7 +35,7 @@ from shinnyfeed.sources.base import Context, LogicalSource
 from shinnyfeed.sources.links import resolve_pdf
 from shinnyfeed.sources.registry import by_id
 from shinnyfeed.sources.status import STATUS_SOURCES
-from shinnyfeed.validate import ValidationError, check_feed, check_status_result
+from shinnyfeed.validate import ValidationError, check_feed, check_records, check_status_result
 
 FEED_DIR = Path(__file__).resolve().parent.parent
 STATE_REFRESH = timedelta(hours=6)  # rewrite state at least this often even if unchanged
@@ -203,7 +203,15 @@ def run_source(
         pages, validators = loader.load(source, prev.get("validators", {}))
         result = source.parse(pages, ctx)
         check_status_result(result, expected)
+        status = [s.dump() for s in result.status]
+        check_records("status", status)
     except NotModified:
+        if not prev.get("status"):
+            # Validators without records: drop them, so the next run asks for the whole page
+            # instead of getting 304 forever.
+            entry.ok = False
+            entry.error = "NotModified: 304 but no last good records in state"
+            return SourceRun(entry, [], [], 0), {k: v for k, v in prev.items() if k != "validators"}
         status = [{**s, "observedAt": ctx.observed_at, "stale": False} for s in prev["status"]]
         entry.last_success_at = now_iso
         run = SourceRun(entry, status, ["not modified (304): reused last good"], len(status))
@@ -214,7 +222,6 @@ def run_source(
         stale = [{**s, "stale": True} for s in prev.get("status", [])]
         return SourceRun(entry, stale, [], len(stale)), prev
 
-    status = [s.dump() for s in result.status]
     entry.last_success_at = now_iso
     new_state = {
         "lastSuccessAt": now_iso,

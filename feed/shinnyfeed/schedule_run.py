@@ -20,7 +20,7 @@ from shinnyfeed.sources.schedules import (
     ScheduleSource,
     apply_overrides,
 )
-from shinnyfeed.validate import check_sessions
+from shinnyfeed.validate import check_schedule_records, check_sessions
 
 SCHEDULE_EVERY = timedelta(hours=11)  # twice a day under the 30-minute status cron
 
@@ -173,7 +173,9 @@ def run_schedules(
             try:
                 doc_new, updates, warnings, usage = _read(src, loader, ctx, prev)
                 validate_doc(doc_new)
-                check_sessions(src.expand(doc_new, ctx), *_range(doc_new))
+                expanded = src.expand(doc_new, ctx)
+                check_sessions(expanded, *_range(doc_new))
+                check_schedule_records(expanded)
                 doc = doc_new
                 src_state.update(updates)
                 src_state.update(doc=doc, ok=True, error=None, lastSuccessAt=now_iso)
@@ -186,7 +188,17 @@ def run_schedules(
         else:
             warnings.append("not due: reused last good document")
 
-        result = src.expand(doc, ctx) if doc else ScheduleResult()
+        result = ScheduleResult()
+        if doc:
+            try:
+                result = src.expand(doc, ctx)
+                check_schedule_records(result)
+            except Exception as exc:  # noqa: BLE001 - one source never breaks the build
+                # A kept document that no longer expands (a model or rules.yaml change since
+                # it was read) publishes nothing for this source rather than stopping the feed.
+                entry.ok = False
+                entry.error = f"{type(exc).__name__}: {exc}"[:500]
+                result = ScheduleResult()
         if not entry.ok:
             for s in result.sessions:
                 s.stale = True

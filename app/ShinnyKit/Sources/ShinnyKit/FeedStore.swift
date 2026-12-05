@@ -222,11 +222,21 @@ public final class FeedStore {
         ReminderPlanner.plan(rules: rules, sessions: feed?.sessions ?? [], facilities: facilities, now: now())
     }
 
-    /// Reminded sessions that vanished since the last rebuild; records this rebuild's plan.
+    /// Reminded sessions that vanished since the last rebuild; records this rebuild's plan, plus
+    /// the vanished ones not confirmed yet (their rink's status is stale).
     public func takeCancellationsAndRecord(_ planned: [PlannedReminder]) -> [Cancellation] {
-        let previous = reminderStore.planned()
-        let gone = feed.map { ReminderPlanner.cancellations(previous: previous, sessions: $0.sessions, facilities: $0.facilities, now: now()) } ?? []
-        reminderStore.save(planned: planned)
+        // A rule removed since isn't the family's concern any more, even if its session went.
+        let ruleIds = Set(rules.map(\.id))
+        let previous = reminderStore.planned().filter { ruleIds.contains($0.ruleId) }
+        guard let feed else {
+            reminderStore.save(planned: planned)
+            return []
+        }
+        let gone = ReminderPlanner.cancellations(previous: previous, sessions: feed.sessions,
+                                                 facilities: feed.facilities, status: feed.status, now: now())
+        let plannedIds = Set(planned.map(\.id))
+        let unsure = ReminderPlanner.unconfirmed(previous: previous, sessions: feed.sessions, status: feed.status, now: now())
+        reminderStore.save(planned: planned + unsure.filter { !plannedIds.contains($0.id) })
         return gone
     }
 }

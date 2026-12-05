@@ -19,10 +19,41 @@ class ValidationError(Exception):
 
 
 @cache
-def _validator() -> jsonschema.Draft202012Validator:
+def _schema() -> dict:
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator.check_schema(schema)
-    return jsonschema.Draft202012Validator(schema)
+    return schema
+
+
+@cache
+def _validator() -> jsonschema.Draft202012Validator:
+    return jsonschema.Draft202012Validator(_schema())
+
+
+@cache
+def _record_validator(kind: str) -> jsonschema.Draft202012Validator:
+    """One record type (`status`, `session`, `notice`) checked against the schema's own `$defs`."""
+    return jsonschema.Draft202012Validator({"$ref": f"#/$defs/{kind}", "$defs": _schema()["$defs"]})
+
+
+def check_records(kind: str, records: list[dict]) -> None:
+    """Each record against its schema definition, inside its source's run. A record the schema
+    rejects then fails that one source, which keeps its last good data, instead of failing
+    `check_feed` and with it every other source's update."""
+    validator = _record_validator(kind)
+    errors = []
+    for i, rec in enumerate(records):
+        for e in validator.iter_errors(rec):
+            path = "/".join(str(p) for p in e.absolute_path)
+            errors.append(f"{kind} {i}{'/' + path if path else ''}: {e.message}")
+    if errors:
+        raise ValidationError("schema: " + "; ".join(errors[:5]))
+
+
+def check_schedule_records(result) -> None:
+    """The sessions and notices a schedule source would publish."""
+    check_records("session", [s.dump() for s in result.sessions])
+    check_records("notice", [n.dump() for n in result.notices])
 
 
 def check_status_result(result: SourceResult, expected_ids: set[str]) -> None:

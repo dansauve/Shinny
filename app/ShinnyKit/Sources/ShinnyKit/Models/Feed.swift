@@ -117,7 +117,7 @@ public struct Facility: Codable, Sendable, Equatable, Identifiable, Hashable {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             cityPage = c.lenientURL(.cityPage)
             let raw = (try? c.decodeIfPresent([String].self, forKey: .rules)) ?? []
-            rules = raw.compactMap(URL.init(string:))
+            rules = raw.compactMap(URL.web)
         }
     }
 
@@ -305,6 +305,16 @@ public struct Family: Codable, Sendable, Equatable {
 extension KeyedDecodingContainer {
     func lenientURL(_ key: Key) -> URL? {
         guard let raw = try? decodeIfPresent(String.self, forKey: key) else { return nil }
-        return URL(string: raw)
+        return URL.web(raw)
+    }
+}
+
+extension URL {
+    /// An http(s) link with a host, or nil. Feed links open from a tap, so another scheme
+    /// (tel:, an app's own) is dropped rather than handed to the system.
+    static func web(_ raw: String) -> URL? {
+        guard let url = URL(string: raw), let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https", url.host() != nil else { return nil }
+        return url
     }
 }

@@ -77,6 +77,21 @@ import Testing
         #expect(feed.generatedAt == toronto("2026-12-12 09:40"))
     }
 
+    @Test func onlyWebLinksAreKept() throws {
+        let json = """
+        {"version":1,"generatedAt":"2026-12-12T14:40Z",
+         "sources":[{"id":"s","url":"tel:5145550100","kind":"rule","ok":true}],
+         "facilities":[{"id":"f","name":"F","city":"dorval","kind":"arena",
+           "links":{"cityPage":"shortcuts://run-shortcut?name=x","rules":["https://x.ca/rules.pdf","javascript:alert(1)","/rules.pdf"]}}],
+         "notices":[{"facilityId":"f","text":"Holiday","url":"HTTPS://x.ca/holiday.pdf"}]}
+        """
+        let feed = try FeedDecoding.decode(Data(json.utf8))
+        #expect(feed.sources[0].url == nil)
+        #expect(feed.facilities[0].links.cityPage == nil)
+        #expect(feed.facilities[0].links.rules.map(\.absoluteString) == ["https://x.ca/rules.pdf"])
+        #expect(feed.notices[0].url?.host() == "x.ca")
+    }
+
     @Test func alsoActivitiesAreLenient() throws {
         let json = """
         {"version":1,"generatedAt":"2026-12-12T14:40:00Z","sessions":[

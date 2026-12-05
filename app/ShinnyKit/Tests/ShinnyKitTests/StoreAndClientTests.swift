@@ -68,6 +68,26 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
         #expect(try await client.refresh().feed.sessions.count == 6)
     }
 
+    @Test func anOlderFeedFromTheCDNNeverReplacesANewerOne() async throws {
+        func feed(_ at: String, _ name: String) -> Data {
+            Data(#"{"version":1,"generatedAt":"\#(at)","facilities":[{"id":"f","name":"\#(name)","city":"dorval","kind":"arena"}]}"#.utf8)
+        }
+        let loader = FakeLoader()
+        loader.responses = [(200, feed("2026-12-12T15:17:00Z", "New"), ["ETag": "\"n\""]),
+                            (200, feed("2026-12-12T14:47:00Z", "Old"), ["ETag": "\"o\""]),
+                            (304, Data(), [:])]
+        let cache = tempCache()
+        let client = FeedClient(url: url, loader: loader, cache: cache, now: Frozen(date: toronto("2026-12-12 10:30")).now)
+        _ = try await client.refresh()
+        let second = try await client.refresh()
+        #expect(second.origin == .notModified)
+        #expect(second.feed.facilities.map(\.name) == ["New"])
+        #expect(second.checkedAt == toronto("2026-12-12 10:30"))
+        #expect(cache.read()?.feed.facilities.map(\.name) == ["New"])
+        _ = try await client.refresh()
+        #expect(loader.requests[2].value(forHTTPHeaderField: "If-None-Match") == "\"n\"")
+    }
+
     @Test @MainActor func storeShowsTheCacheThenRefreshes() async throws {
         let cache = tempCache()
         try cache.write(data: Data(contentsOf: Fixtures.sampleURL), meta: .init(etag: "1", fetchedAt: Date()))
