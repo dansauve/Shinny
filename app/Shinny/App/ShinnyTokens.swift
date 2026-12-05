@@ -32,6 +32,9 @@ enum ShinnyTokens {
 
     /// The page under the cards: a cool off-white, the ice.
     static let page = Color(light: 0xF4F7FA, dark: 0x111A1F)
+    /// Words and glyphs on a fill of the page's ink (an arena's pill on the map, Home's pin):
+    /// white on the near-black, light; the page's own dark on the near-white, dark.
+    static let onInk = Color(light: 0xFFFFFF, dark: 0x111A1F)
     /// A card on the page.
     static let card = CardDepth.surface
     /// The hero card's shadow.

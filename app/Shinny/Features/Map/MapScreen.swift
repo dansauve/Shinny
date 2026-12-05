@@ -36,7 +36,7 @@ struct MapScreen: View {
                         Annotation("Home", coordinate: CLLocationCoordinate2D(home)) {
                             Image(systemName: "house.fill")
                                 .font(.horizon(.caption, weight: .bold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(ShinnyTokens.onInk)
                                 .padding(7)
                                 .background(Circle().fill(PageInk.primary))
                                 .accessibilityLabel("Home")
@@ -89,7 +89,7 @@ struct MapMarker: View {
                         Circle().fill(open ? Color.seafoam : PageInk.quiet).frame(width: 7, height: 7)
                         Text(Self.shortName(facility.name))
                             .font(.horizon(.caption, weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(ShinnyTokens.onInk)
                     }
                     .padding(.horizontal, 9)
                     .frame(minHeight: 26)
@@ -250,7 +250,7 @@ struct HomePicker: View {
                     .onMapCameraChange(frequency: .continuous) { center = $0.region.center }
                 Image(systemName: "house.circle.fill")
                     .font(.system(size: 34))
-                    .foregroundStyle(.white, PageInk.primary)
+                    .foregroundStyle(ShinnyTokens.onInk, PageInk.primary)
                     .shadow(radius: 3)
                     .accessibilityHidden(true)
             }
