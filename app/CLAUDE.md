@@ -17,7 +17,8 @@ Shinny/
   Features/
     Now/  Schedule/  RinkDetail/  Rinks/  Shared/  Map/  Reminders/
   Services/       ReminderService (local notifications), CalendarService (write-only), BackgroundRefresh (BGAppRefreshTask com.dansauve.Shinny.refresh)
-  PrivacyInfo.xcprivacy
+  Assets.xcassets AccentColor (= ShinnyTokens.accent.foreground), and the launch screen: LaunchGlyph on LaunchBackground (= ShinnyTokens.page)
+  PrivacyInfo.xcprivacy   UserDefaults (CA92.1) is the only required-reason API; PrivacyManifestTests pins it
 ShinnyKit/        models, FeedClient, FeedStore, favourites, now/next, freshness (swift test)
   Tests/ShinnyKitTests/Resources/feed.live-*.json   a saved live feed
 ShinnyTests/      app-level tests; docs/feed.sample.json is bundled by reference
@@ -40,6 +41,8 @@ Pure logic (models, now/next, reminder rule expansion) lives in the local packag
 - **Accessibility.** Every icon-only button has an accessibility label; touch targets at least 44 pt; Dynamic Type must not clip the Now card or session rows.
 - "Shinny" is both the app name and an activity (`Activity.shinny`, chip label "Shinny"). Keep the activity name as is; use the module or type prefix to disambiguate in code.
 - No analytics, no accounts, no third-party SDKs.
+- **The launch screen is the icon's artwork on the page**, like Float's and Daylight's: `UILaunchScreen` in `ShinnyInfo.plist`, no storyboard. `LaunchGlyph` is `AppIcon.icon` without its tile (no grain, glass or shadow), 148 pt square at 1x/2x/3x, light and dark, drawn the way Horizon's `Tools/render-launch-glyphs.swift` draws Float's and Daylight's. Redraw it when the icon changes. `LaunchScreenTests` holds the ground to `ShinnyTokens.page` and the accent to `ShinnyTokens.accent`. A simulator that has launched Shinny before can keep its old launch snapshot: check on a fresh one.
+- **A new required-reason API** (a file's date, free disk space, boot time) changes `PrivacyInfo.xcprivacy` and `PrivacyManifestTests` in the same commit.
 - Minimize em dashes in UI copy and docs.
 
 ## Done means

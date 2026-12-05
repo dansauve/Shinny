@@ -5,7 +5,7 @@ Shinny ships only through TestFlight, to an external group called **Family**. Ne
 ## Once: App Store Connect
 1. **Bundle ID.** developer.apple.com, Certificates, Identifiers & Profiles, Identifiers, +, App IDs: `com.dansauve.Shinny`, explicit. Capabilities: **iCloud** (key-value storage only; it carries personal stars) and **Background Modes** isn't listed there (it's in Info.plist, nothing to tick). Push Notifications: not needed (reminders are local).
 2. **App record.** App Store Connect, Apps, +, New App: platform iOS, name "Shinny" (if taken, "Shinny Rinks" and keep the display name Shinny), language English (Canada), bundle ID `com.dansauve.Shinny`, SKU `shinny`, access Full.
-3. **App Privacy.** App Store Connect, the app, App Privacy: "Data Not Collected". (No analytics, no accounts; the feed is fetched anonymously from GitHub Pages; reminders and Home stay on the phone; stars sync through the person's own iCloud.) The app's `PrivacyInfo.xcprivacy` matches: no tracking, UserDefaults (CA92.1) and file timestamps (C617.1).
+3. **App Privacy.** App Store Connect, the app, App Privacy: "Data Not Collected". (No analytics, no accounts; the feed is fetched anonymously from GitHub Pages; reminders and Home stay on the phone; stars sync through the person's own iCloud.) The app's `PrivacyInfo.xcprivacy` matches: no tracking, no data collected, and UserDefaults (CA92.1) as the only required-reason API (`PrivacyManifestTests` holds it to that).
 4. **Export compliance.** Already answered in the build (`ITSAppUsesNonExemptEncryption = NO`), so builds skip the question.
 
 ## Each build
@@ -27,6 +27,7 @@ Shinny ships only through TestFlight, to an external group called **Family**. Ne
 
 ## Before the first upload, check
 - [ ] App icon looks right in light, dark and tinted (Settings, Home Screen, Customize). Horizon renders it in `Horizon/docs/icons/shinny-*.png`.
+- [ ] Launch screen looks right on the phone in light and dark: the icon's artwork on the page's ice, then Now with no flash. Judge its colours on a device; the Simulator oversaturates launch snapshots.
 - [ ] `docs/M4-device-test.md` passes on one real phone.
 - [ ] Background refresh: in Xcode, run on device, pause, `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.dansauve.Shinny.refresh"]`, resume: the feed's "Updated" time changes.
 - [ ] family.favourites in `feed/config/family.yaml` lists the rinks you want on every phone.

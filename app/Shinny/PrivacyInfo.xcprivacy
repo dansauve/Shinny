@@ -2,12 +2,28 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Shinny's privacy manifest. An upload without one, or with an API it calls left out, comes
+	     back as ITMS-91053 ("Missing API declaration"). Nothing in the build reads this file, so
+	     `PrivacyManifestTests` pins every claim below. App Store Connect's App Privacy says the same:
+	     "Data Not Collected" (docs/TESTFLIGHT.md). -->
+
+	<!-- No tracking: no analytics, no accounts, no advertising identifier, no third-party SDK. -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
+
+	<!-- Empty on purpose. "Collected" means sent somewhere the developer can reach. The feed is
+	     fetched anonymously from GitHub Pages; stars sync through the person's own iCloud
+	     key-value store; reminder rules and Home stay on the phone. If Shinny ever adds crash
+	     reporting or a server of its own, this is the first thing to change. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
+
+	<!-- UserDefaults is the only required-reason API in the binary (`nm -u` on a Release build,
+	     Dec 2026): no file timestamps (the feed cache keeps its own fetchedAt in feed.meta.json
+	     rather than reading a file's date), no disk space, no boot time, no keyboards. CA92.1 is
+	     the app reading and writing its own defaults: reminder rules and Home. -->
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>
@@ -16,14 +32,6 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyAccessedAPIType</key>
-			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
-			<key>NSPrivacyAccessedAPITypeReasons</key>
-			<array>
-				<string>C617.1</string>
 			</array>
 		</dict>
 	</array>
