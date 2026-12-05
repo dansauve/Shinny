@@ -74,8 +74,8 @@ struct ActivityTags: View {
 }
 
 /// A session's times in its row: the start, and under it "to" the end. No AM or PM: a list runs
-/// in time order through one day, Schedule's sections say morning, afternoon or evening, and
-/// VoiceOver still says them (the row's label reads `Format.range`).
+/// in time order through one day, and VoiceOver still says them (the row's label reads
+/// `Format.range`).
 struct SessionTimes: View {
     let start: String
     let end: String
@@ -252,7 +252,7 @@ extension LiveStatus {
     }
 }
 
-/// Section titles over a list: Morning, Afternoon, Evening.
+/// Section titles over a list: the cities on Rinks.
 struct ListSectionTitle: View {
     let title: String
     var body: some View {

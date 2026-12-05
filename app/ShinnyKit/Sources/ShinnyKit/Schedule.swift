@@ -52,22 +52,6 @@ public enum ScheduleLogic {
         }.sorted(by: order)
     }
 
-    public enum PartOfDay: String, CaseIterable, Sendable {
-        case morning = "Morning", afternoon = "Afternoon", evening = "Evening"
-
-        public init(_ date: Date) {
-            let hour = Toronto.hour(date)
-            self = hour < 12 ? .morning : hour < 17 ? .afternoon : .evening
-        }
-    }
-
-    public static func grouped(_ sessions: [Session]) -> [(part: PartOfDay, sessions: [Session])] {
-        PartOfDay.allCases.compactMap { part in
-            let rows = sessions.filter { PartOfDay($0.start) == part }
-            return rows.isEmpty ? nil : (part, rows)
-        }
-    }
-
     /// The days a schedule strip shows: today and the next `count - 1`.
     public static func days(from now: Date, count: Int = 7) -> [Day] {
         let today = Day(now)

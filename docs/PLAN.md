@@ -188,7 +188,7 @@ Ages are parsed from the label: `(8-14)` → 8..14, `(15+)` / `35+` → min only
 
 **Screens** (see mockup)
 1. **Now**: activity filter chips (All, or one activity at a time); hero card (gold "NOW" pill and progress bar for a session in progress, otherwise "IN 50 MIN"); "Later today" list with bell buttons; Favourites strip.
-2. **Schedule**: 7-day strip, activity chips as on Now (All, or one activity at a time), grouped Morning / Afternoon / Evening, `PDF` badge on sessions read from a PDF, holiday notice banner.
+2. **Schedule**: 7-day strip, activity chips as on Now (All, or one activity at a time), the whole day as one list in time order, `PDF` badge on sessions read from a PDF, holiday notice banner.
 3. **Rink detail**: status pill with "checked N min ago on <city site>", Directions / Rules / City page, Today and This week, "where this schedule comes from" card linking the original PDF.
 4. **Reminder sheet**: lead time (At start, 15 min, 30 min, 1 hour), "Every <weekday>" toggle, "Tell me if it's cancelled" toggle, Add to Calendar, Ask the family (share).
 5. **Map**: as above, with a "Closest to home" sheet.

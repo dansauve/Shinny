@@ -51,18 +51,20 @@ struct ScheduleView: View {
                             .foregroundStyle(PageInk.secondary)
                             .padding(.top, sessions.isEmpty ? 8 : 2)
                     }
-                    ForEach(ScheduleLogic.grouped(sessions), id: \.part) { group in
-                        ListSectionTitle(title: group.part.rawValue)
-                        ForEach(group.sessions) { session in
-                            HStack(spacing: 4) {
-                                NavigationLink(value: Route.rink(session.facilityId)) {
-                                    SessionRow(session: session, showsEnd: true, now: now)
+                    if !sessions.isEmpty {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(sessions) { session in
+                                HStack(spacing: 4) {
+                                    NavigationLink(value: Route.rink(session.facilityId)) {
+                                        SessionRow(session: session, showsEnd: true, now: now)
+                                    }
+                                    .buttonStyle(PressDimStyle())
+                                    SessionRowEnd(session: session, now: now)
                                 }
-                                .buttonStyle(PressDimStyle())
-                                SessionRowEnd(session: session, now: now)
+                                SessionRowRule()
                             }
-                            SessionRowRule()
                         }
+                        .padding(.top, 10)
                     }
                 }
                 .padding(.horizontal, ShinnyTokens.margin)

@@ -79,10 +79,10 @@ import Testing
         #expect(ScheduleLogic.hero(rest, now: now)?.id == "e")
     }
 
-    @Test func groupsByPartOfDay() {
-        let groups = ScheduleLogic.grouped(ScheduleLogic.sessions(day, on: Day(year: 2026, month: 12, day: 12)))
-        #expect(groups.map(\.part) == [.morning, .afternoon, .evening])
-        #expect(groups[0].sessions.map(\.id) == ["a", "b"])
+    @Test func dayRunsInTimeOrder() {
+        let all = ScheduleLogic.sessions(Array(day.reversed()), on: Day(year: 2026, month: 12, day: 12))
+        #expect(all.map(\.id) == ScheduleLogic.sessions(day, on: Day(year: 2026, month: 12, day: 12)).map(\.id))
+        #expect(all.map(\.start) == all.map(\.start).sorted())
         let family = ScheduleLogic.sessions(day, on: Day(year: 2026, month: 12, day: 12), activities: [.familyHockey])
         #expect(family.map(\.id) == ["b"])
     }
@@ -100,7 +100,6 @@ import Testing
             session("monday", "2027-03-15 09:00", "2027-03-15 10:00"),
         ]
         #expect(ScheduleLogic.sessions(sessions, on: day).map(\.id) == ["before", "morning", "evening"])
-        #expect(ScheduleLogic.grouped(ScheduleLogic.sessions(sessions, on: day)).map(\.part) == [.morning, .evening])
         // 1:30 EST is 6:30 UTC; 9:00 EDT is 13:00 UTC: 6.5 hours, not 7.5.
         let now = toronto("2027-03-14 01:30")
         #expect(ScheduleLogic.laterToday(sessions, now: now).map(\.id) == ["morning", "evening"])
