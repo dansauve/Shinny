@@ -2,7 +2,7 @@
   "version": 1,
   "sources": {
     "dorval-conditions": {
-      "lastSuccessAt": "2026-12-07T02:17:15Z",
+      "lastSuccessAt": "2026-12-07T02:47:11Z",
       "fingerprint": "4443957be7e020f3",
       "validators": {
         "dorval-conditions": {
@@ -16,7 +16,7 @@
           "state": "open",
           "rawLabel": "Open",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -25,7 +25,7 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -34,7 +34,7 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -43,7 +43,7 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -52,7 +52,7 @@
           "state": "closed",
           "rawLabel": "Fermée",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -61,14 +61,14 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "dorval-conditions",
           "stale": false
         }
       ]
     },
     "ddo-outdoor-status": {
-      "lastSuccessAt": "2026-12-07T02:17:15Z",
+      "lastSuccessAt": "2026-12-07T02:47:11Z",
       "fingerprint": "1776865667113dd7",
       "validators": {
         "ddo-outdoor-en": {
@@ -82,7 +82,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -91,7 +91,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-26T07:41:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -100,7 +100,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -109,7 +109,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -118,7 +118,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -127,7 +127,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -136,7 +136,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -145,7 +145,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Skating rink: Closed",
           "cityUpdatedAt": "2026-03-26T07:41:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -154,7 +154,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -163,7 +163,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -172,7 +172,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -181,7 +181,7 @@
           "state": "closed",
           "rawLabel": "Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -190,7 +190,7 @@
           "state": "closed",
           "rawLabel": "Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -199,14 +199,14 @@
           "state": "closed",
           "rawLabel": "Skating rink: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         }
       ]
     },
     "pointe-claire-outdoor-status": {
-      "lastSuccessAt": "2026-12-07T02:17:15Z",
+      "lastSuccessAt": "2026-12-07T02:47:11Z",
       "fingerprint": "4e7030ed0b90f8d8",
       "validators": {
         "pointe-claire-outdoor": {
@@ -308,8 +308,8 @@
       ]
     },
     "kirkland-outdoor-status": {
-      "lastSuccessAt": "2026-12-07T02:17:15Z",
-      "fingerprint": "e236f82307c52273",
+      "lastSuccessAt": "2026-12-07T02:47:11Z",
+      "fingerprint": "fc19aa0e9713be29",
       "validators": {
         "kirkland-outdoor": {
           "etag": null,
@@ -321,8 +321,8 @@
           "facilityId": "kirkland-canvin-park",
           "state": "closed",
           "rawLabel": "Rink with boards: Closed · Small rink: Closed",
-          "cityUpdatedAt": "2026-12-06T21:15:27-05:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "cityUpdatedAt": "2026-12-06T21:45:27-05:00",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "kirkland-outdoor-status",
           "stale": false
         },
@@ -330,8 +330,8 @@
           "facilityId": "kirkland-ecclestone-park",
           "state": "closed",
           "rawLabel": "Rink with boards: Closed · Small rink: Closed",
-          "cityUpdatedAt": "2026-12-06T21:15:27-05:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "cityUpdatedAt": "2026-12-06T21:45:27-05:00",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "kirkland-outdoor-status",
           "stale": false
         },
@@ -339,8 +339,8 @@
           "facilityId": "kirkland-park",
           "state": "closed",
           "rawLabel": "Rink with boards: Closed · Small rink: Closed",
-          "cityUpdatedAt": "2026-12-06T21:15:27-05:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "cityUpdatedAt": "2026-12-06T21:45:27-05:00",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "kirkland-outdoor-status",
           "stale": false
         },
@@ -348,8 +348,8 @@
           "facilityId": "kirkland-holleuffer-park",
           "state": "good",
           "rawLabel": "Rink with boards: Open, good ice",
-          "cityUpdatedAt": "2026-12-06T21:15:27-05:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "cityUpdatedAt": "2026-12-06T21:45:27-05:00",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "kirkland-outdoor-status",
           "stale": false
         },
@@ -357,15 +357,15 @@
           "facilityId": "kirkland-heritage-park",
           "state": "closed",
           "rawLabel": "Rink with boards: Closed · Small rink: Closed",
-          "cityUpdatedAt": "2026-12-06T21:15:27-05:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "cityUpdatedAt": "2026-12-06T21:45:27-05:00",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "kirkland-outdoor-status",
           "stale": false
         }
       ]
     },
     "montreal-pfdrox-status": {
-      "lastSuccessAt": "2026-12-07T02:17:15Z",
+      "lastSuccessAt": "2026-12-07T02:47:11Z",
       "fingerprint": "46ecb9f66018717c",
       "validators": {
         "montreal-lieu-parc-grier": {
@@ -399,7 +399,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -408,7 +408,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -417,7 +417,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -426,7 +426,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -435,7 +435,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -444,7 +444,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-07T02:17:15Z",
+          "observedAt": "2026-12-07T02:47:11Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         }
