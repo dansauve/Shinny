@@ -431,7 +431,7 @@
 			repositoryURL = "https://github.com/dansauve/Horizon.git";
 			requirement = {
 				kind = exactVersion;
-				version = 0.345.1;
+				version = 0.346.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
