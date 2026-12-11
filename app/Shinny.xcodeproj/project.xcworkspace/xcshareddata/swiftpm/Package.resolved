@@ -1,13 +1,13 @@
 {
-  "originHash" : "ac1f2ea6f70e352e6256e3fa3b863b7017ddb1574f8190381dca22caed4a28df",
+  "originHash" : "dadb2afb3d811b4a295fffc3733f4dc9a6d324ce2b5c33a5cc20189917b9110a",
   "pins" : [
     {
       "identity" : "horizon",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/dansauve/Horizon.git",
       "state" : {
-        "revision" : "9dba84acde78711fc1ace03a7888566d44523673",
-        "version" : "0.342.0"
+        "revision" : "5f8e6c7d8530b02b5dd8785b8d00e4d10bd68882",
+        "version" : "0.354.0"
       }
     }
   ],
