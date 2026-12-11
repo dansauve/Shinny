@@ -35,7 +35,7 @@ struct HeroCard: View {
                 .foregroundStyle(PageInk.primary)
                 .padding(.top, 10)
             if let facility {
-                Text("\(facility.name) · \(facility.cityName)")
+                RinkPlace(facility: facility)
                     .font(.horizon(.subheadline))
                     .foregroundStyle(PageInk.secondary)
                     .padding(.top, 2)
@@ -67,6 +67,7 @@ struct HeroCard: View {
             }
 
             HStack(spacing: 6) {
+                if session.method.isFromPDF { PDFBadge() }
                 SessionMarks(session: session)
                 Text(statusLine(status))
                     .lineLimit(2)
@@ -101,7 +102,8 @@ struct HeroCard: View {
 
     private func spoken(_ facility: Facility?, isNow: Bool) -> String {
         let when = isNow ? "On now, until \(Format.time(session.end))" : "\(whenLabel), \(Format.range(session.start, session.end))"
-        return "\(session.title) at \(facility?.name ?? "a rink"). \(when)."
+        let place = facility.map { store.isFavourite($0.id) ? "\($0.name), a favourite" : $0.name } ?? "a rink"
+        return "\(session.title) at \(place). \(when)."
     }
 }
 

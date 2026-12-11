@@ -3,6 +3,8 @@ import ShinnyKit
 import SwiftUI
 
 /// A small "PDF" mark: this session was read from a PDF, so check the original if it matters.
+/// On the hero card only: a list would wear it on row after row, and the rink's page, a tap
+/// away, links the PDF itself.
 struct PDFBadge: View {
     var body: some View {
         Text("PDF")
@@ -16,12 +18,11 @@ struct PDFBadge: View {
     }
 }
 
-/// The marks after a session's place: PDF, sign-up, kept from an earlier run.
+/// The marks after a session's place: sign-up, kept from an earlier run.
 struct SessionMarks: View {
     let session: Session
 
     var body: some View {
-        if session.method.isFromPDF { PDFBadge() }
         if session.registration {
             Label("Sign-up", systemImage: "person.crop.circle.badge.checkmark")
                 .labelStyle(.titleAndIcon)
@@ -100,6 +101,29 @@ struct SessionTimes: View {
     }
 }
 
+/// Where a session is, "Beaconsfield Arena · Beaconsfield", with a small star before a favourite's
+/// name, so a list's favourite rinks stand out without reading their names. The star is the
+/// page's ink (gold is now), and inline, so it grows with the words and wraps with them.
+struct RinkPlace: View {
+    @Environment(FeedStore.self) private var store
+    let facility: Facility
+
+    /// A size under the words, raised to sit in their middle.
+    private static let star = Text(Image(systemName: "star.fill"))
+        .font(.horizon(.caption2))
+        .baselineOffset(1)
+        .foregroundStyle(PageInk.primary)
+
+    var body: some View {
+        let place = "\(facility.name) · \(facility.cityName)"
+        if store.isFavourite(facility.id) {
+            Text("\(Self.star) \(place)")
+        } else {
+            Text(verbatim: place)
+        }
+    }
+}
+
 /// The line under a session row, from where every row's bar stands to the edge. Its inset is the
 /// time column's own width, so it holds at every text size.
 struct SessionRowRule: View {
@@ -150,7 +174,7 @@ struct SessionRow: View {
                     .lineLimit(2)
                 HStack(spacing: 6) {
                     if showsRink, let facility {
-                        Text("\(facility.name) · \(facility.cityName)")
+                        RinkPlace(facility: facility)
                             .lineLimit(1)
                     } else {
                         Text(session.activitiesLabel)
@@ -173,8 +197,10 @@ struct SessionRow: View {
     private func spoken(_ facility: Facility?) -> String {
         var parts = ["\(session.title), \(Format.range(session.start, session.end))"]
         if isOver { parts.append("over") }
-        if showsRink, let facility { parts.append("at \(facility.name)") }
-        if session.method.isFromPDF { parts.append("read from a PDF") }
+        if showsRink, let facility {
+            parts.append("at \(facility.name)")
+            if store.isFavourite(facility.id) { parts.append("a favourite") }
+        }
         if session.registration { parts.append("online sign-up required") }
         if session.stale { parts.append("from an earlier check, the city site didn't answer") }
         return parts.joined(separator: ", ")
