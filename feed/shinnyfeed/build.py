@@ -249,7 +249,6 @@ def assemble(
         "status": [s for r in runs for s in r.status],
         "sessions": sessions,
         "notices": today_notices(schedule_runs, today),
-        "family": {"favourites": list(catalogue.favourites)},
     }
 
 

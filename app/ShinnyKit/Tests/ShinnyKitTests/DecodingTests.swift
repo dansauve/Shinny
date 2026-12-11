@@ -13,7 +13,6 @@ import Testing
         let mini = try #require(feed.sessions.first { $0.id == "f2a6c3" })
         #expect(mini.activity == .shinny && mini.activities == [.shinny, .ringette])
         #expect(mini.activitiesLabel == "Shinny · Ringette")
-        #expect(feed.family.favourites == ["dorval-covered-rink", "beaconsfield-arena", "kirkland-arena"])
         let pdf = try #require(feed.sources.first { $0.id == "dorval-covered-season-pdf" })
         #expect(pdf.validFrom == Day(year: 2026, month: 9, day: 1))
         #expect(pdf.kind == .pdfSchedule)
@@ -108,8 +107,8 @@ import Testing
         #expect(feed.sessions.map(\.activitiesLabel) == ["Shinny · Ringette", "Stick & puck", "Public skate"])
     }
 
-    @Test func missingArraysAndFamilyAreEmpty() throws {
+    @Test func missingArraysAreEmpty() throws {
         let feed = try FeedDecoding.decode(Data(#"{"version":1,"generatedAt":"2026-12-12T14:40:00Z"}"#.utf8))
-        #expect(feed.sessions.isEmpty && feed.facilities.isEmpty && feed.family.favourites.isEmpty)
+        #expect(feed.sessions.isEmpty && feed.facilities.isEmpty)
     }
 }

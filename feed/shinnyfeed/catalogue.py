@@ -1,4 +1,4 @@
-"""Load config/facilities.yaml and config/family.yaml."""
+"""Load config/facilities.yaml."""
 
 from __future__ import annotations
 
@@ -24,7 +24,6 @@ class Entry:
 @dataclass(frozen=True)
 class Catalogue:
     entries: tuple[Entry, ...]
-    favourites: tuple[str, ...]
 
     @property
     def facilities(self) -> list[Facility]:
@@ -61,10 +60,4 @@ def load(config_dir: Path = CONFIG) -> Catalogue:
                 raise ValueError(f"duplicate {matcher} match key {key!r}")
             seen_keys.add((matcher, key))
         entries.append(Entry(facility, coords, dict(match)))
-
-    family = yaml.safe_load((config_dir / "family.yaml").read_text(encoding="utf-8"))
-    favourites = tuple(family.get("favourites") or [])
-    unknown = [f for f in favourites if f not in seen_ids]
-    if unknown:
-        raise ValueError(f"family favourites not in facilities.yaml: {unknown}")
-    return Catalogue(tuple(entries), favourites)
+    return Catalogue(tuple(entries))

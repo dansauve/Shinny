@@ -4,7 +4,7 @@
   "title": "Shinny feed v1",
   "description": "Contract between feed/ and app/. Extra properties are allowed everywhere so new fields never break the app. Cross-references (facilityId, sourceId) are checked by shinnyfeed.validate.",
   "type": "object",
-  "required": ["version", "generatedAt", "timezone", "sources", "facilities", "status", "sessions", "notices", "family"],
+  "required": ["version", "generatedAt", "timezone", "sources", "facilities", "status", "sessions", "notices"],
   "properties": {
     "version": {"const": 1},
     "generatedAt": {"$ref": "#/$defs/dateTime"},
@@ -13,12 +13,7 @@
     "facilities": {"type": "array", "items": {"$ref": "#/$defs/facility"}},
     "status": {"type": "array", "items": {"$ref": "#/$defs/status"}},
     "sessions": {"type": "array", "items": {"$ref": "#/$defs/session"}},
-    "notices": {"type": "array", "items": {"$ref": "#/$defs/notice"}},
-    "family": {
-      "type": "object",
-      "required": ["favourites"],
-      "properties": {"favourites": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true}}
-    }
+    "notices": {"type": "array", "items": {"$ref": "#/$defs/notice"}}
   },
   "$defs": {
     "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},

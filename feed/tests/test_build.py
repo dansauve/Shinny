@@ -77,11 +77,7 @@ def test_offline_build_from_fixtures_validates(catalogue):
     assert {f["kind"] for f in feed["facilities"] if f["id"] in silent} == {"outdoor"}
     assert not silent & {s["facilityId"] for s in feed["sessions"]}
     assert feed["generatedAt"] == "2026-12-01T17:00:00Z"
-    assert feed["family"]["favourites"] == [
-        "dorval-covered-rink",
-        "beaconsfield-arena",
-        "kirkland-arena",
-    ]
+    assert "family" not in feed
     assert not any(s["stale"] for s in feed["status"])
     assert set(state["sources"]) == {s["id"] for s in feed["sources"]}
     # parser keys and coordinate notes stay private

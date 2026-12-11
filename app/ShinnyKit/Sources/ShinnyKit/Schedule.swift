@@ -22,7 +22,7 @@ public enum ScheduleLogic {
     public static let worthGoingFor: TimeInterval = 30 * 60
 
     /// Sessions on now, most useful first: those with half an hour or more left before ones
-    /// nearly over, then the family's favourites, then the most time left (a session that just
+    /// nearly over, then favourite rinks, then the most time left (a session that just
     /// started beats one that's winding down).
     public static func onNow(_ sessions: [Session], now: Date, favourites: Set<String> = []) -> [Session] {
         inProgress(sessions, now: now).sorted { a, b in

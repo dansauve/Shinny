@@ -30,4 +30,3 @@ Shinny ships only through TestFlight, to an external group called **Family**. Ne
 - [ ] Launch screen looks right on the phone in light and dark: the icon's artwork on the page's ice, then Now with no flash. Judge its colours on a device; the Simulator oversaturates launch snapshots.
 - [ ] `docs/M4-device-test.md` passes on one real phone.
 - [ ] Background refresh: in Xcode, run on device, pause, `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.dansauve.Shinny.refresh"]`, resume: the feed's "Updated" time changes.
-- [ ] family.favourites in `feed/config/family.yaml` lists the rinks you want on every phone.

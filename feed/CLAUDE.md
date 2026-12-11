@@ -19,7 +19,6 @@ config/
   facilities.yaml   ids, names, kind, lat/lng, links (hand-maintained)
   rules.yaml        recurring slots (DDO arenas, Kirkland arena, Dorval outdoor hours)
   taxonomy.yaml     EN + FR label patterns
-  family.yaml       family favourites (facility ids)
 schema/feed.v1.schema.json
 fixtures/<date>/    raw HTML/JSON/PDF snapshots used by tests
 state/last_good.json  last successful output per source (committed by the Action)

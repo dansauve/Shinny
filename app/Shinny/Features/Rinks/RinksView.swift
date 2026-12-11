@@ -30,19 +30,14 @@ struct RinksView: View {
                 .pickerStyle(.segmented)
                 .padding(.top, 12)
 
-                familyCard.padding(.top, 16)
+                // Starred rinks of this kind first, one tap away; searching shows only matches.
+                let starred = query.isEmpty ? favourites : []
+                if !starred.isEmpty {
+                    RinkGroup(title: "Favourites", facilities: starred, now: now)
+                }
 
                 ForEach(store.facilitiesByCity(list), id: \.city) { group in
-                    ListSectionTitle(title: group.city)
-                        .padding(.top, 8)
-                    VStack(spacing: 0) {
-                        ForEach(Array(group.facilities.enumerated()), id: \.element.id) { index, facility in
-                            if index > 0 { Rule(weight: Rule.hairline).padding(.leading, 14) }
-                            RinkRow(facility: facility, now: now)
-                        }
-                    }
-                    .background(RoundedRectangle(cornerRadius: Radius.card).fill(ShinnyTokens.card))
-                    .padding(.top, 6)
+                    RinkGroup(title: group.city, facilities: group.facilities, now: now)
                 }
                 if list.isEmpty && store.feed != nil {
                     EmptyLine(text: "No rink by that name. Try a city?").padding(.top, 16)
@@ -60,26 +55,30 @@ struct RinksView: View {
         }
     }
 
-    @ViewBuilder
-    private var familyCard: some View {
-        let family = store.familyIds.compactMap { store.facility($0) }
-        if !family.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Label("Family favourites", systemImage: "person.2.fill")
-                    .font(.horizon(.subheadline, weight: .bold))
-                    .foregroundStyle(PageInk.primary)
-                Text(family.map(\.name).joined(separator: ", "))
-                    .font(.horizon(.footnote))
-                    .foregroundStyle(PageInk.secondary)
-                Text("Shared with every family phone. Tap a star to hide one here.")
-                    .font(.horizon(.caption))
-                    .foregroundStyle(PageInk.tertiary)
+    /// Starred rinks of the kind shown, in the order they were starred.
+    private var favourites: [Facility] {
+        store.favouriteIds.compactMap { store.facility($0) }
+            .filter { kind == .arenas ? $0.kind.isIndoorLike : !$0.kind.isIndoorLike }
+    }
+}
+
+/// A titled card of rink rows: Favourites, then each city.
+struct RinkGroup: View {
+    let title: String
+    let facilities: [Facility]
+    let now: Date
+
+    var body: some View {
+        ListSectionTitle(title: title)
+            .padding(.top, 8)
+        VStack(spacing: 0) {
+            ForEach(Array(facilities.enumerated()), id: \.element.id) { index, facility in
+                if index > 0 { Rule(weight: Rule.hairline).padding(.leading, 14) }
+                RinkRow(facility: facility, now: now)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: Radius.card).fill(ShinnyTokens.card))
-            .accessibilityElement(children: .combine)
         }
+        .background(RoundedRectangle(cornerRadius: Radius.card).fill(ShinnyTokens.card))
+        .padding(.top, 6)
     }
 }
 
@@ -91,7 +90,6 @@ struct RinkRow: View {
     var body: some View {
         let status = store.status(for: facility.id)
         let fav = store.isFavourite(facility.id)
-        let family = store.isFamilyFavourite(facility.id)
         HStack(spacing: 8) {
             NavigationLink(value: Route.rink(facility.id)) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -116,15 +114,13 @@ struct RinkRow: View {
             Button {
                 store.toggleFavourite(facility.id)
             } label: {
-                Image(systemName: fav ? (family ? "star.circle.fill" : "star.fill") : "star")
+                Image(systemName: fav ? "star.fill" : "star")
                     .font(.horizon(.title3))
                     .foregroundStyle(fav ? PageInk.primary : PageInk.quiet)
                     .frame(width: PillButtonStyle.touchTarget, height: PillButtonStyle.touchTarget)
             }
             .buttonStyle(PressDimStyle())
-            .accessibilityLabel(family
-                ? (fav ? "Hide family favourite \(facility.name)" : "Show family favourite \(facility.name)")
-                : (fav ? "Unstar \(facility.name)" : "Star \(facility.name)"))
+            .accessibilityLabel(fav ? "Unstar \(facility.name)" : "Star \(facility.name)")
         }
         .padding(.leading, 14)
         .padding(.trailing, 4)

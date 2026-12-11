@@ -11,12 +11,11 @@ public struct Feed: Codable, Sendable, Equatable {
     @Lossy public var status: [FacilityStatus]
     @Lossy public var sessions: [Session]
     @Lossy public var notices: [Notice]
-    public var family: Family
 
     public init(
         version: Int = 1, generatedAt: Date, timezone: String? = "America/Toronto",
         sources: [Source] = [], facilities: [Facility] = [], status: [FacilityStatus] = [],
-        sessions: [Session] = [], notices: [Notice] = [], family: Family = Family()
+        sessions: [Session] = [], notices: [Notice] = []
     ) {
         self.version = version
         self.generatedAt = generatedAt
@@ -26,7 +25,6 @@ public struct Feed: Codable, Sendable, Equatable {
         self.status = status
         self.sessions = sessions
         self.notices = notices
-        self.family = family
     }
 
     public init(from decoder: Decoder) throws {
@@ -39,11 +37,10 @@ public struct Feed: Codable, Sendable, Equatable {
         _status = try c.decodeIfPresent(Lossy<FacilityStatus>.self, forKey: .status) ?? Lossy()
         _sessions = try c.decodeIfPresent(Lossy<Session>.self, forKey: .sessions) ?? Lossy()
         _notices = try c.decodeIfPresent(Lossy<Notice>.self, forKey: .notices) ?? Lossy()
-        family = (try? c.decodeIfPresent(Family.self, forKey: .family)) ?? Family()
     }
 
     enum CodingKeys: String, CodingKey {
-        case version, generatedAt, timezone, sources, facilities, status, sessions, notices, family
+        case version, generatedAt, timezone, sources, facilities, status, sessions, notices
     }
 
     /// The only version this app reads.
@@ -287,19 +284,6 @@ public struct Notice: Codable, Sendable, Equatable, Hashable {
         if let to, to < first { return false }
         return true
     }
-}
-
-public struct Family: Codable, Sendable, Equatable {
-    public var favourites: [String]
-
-    public init(favourites: [String] = []) { self.favourites = favourites }
-
-    public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        favourites = (try? c.decodeIfPresent([String].self, forKey: .favourites)) ?? []
-    }
-
-    enum CodingKeys: String, CodingKey { case favourites }
 }
 
 extension KeyedDecodingContainer {

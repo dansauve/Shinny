@@ -62,10 +62,17 @@ enum AppEnvironment {
         return try? FeedDecoding.decode(data)
     }
 
+    /// The demo's starred rinks, as in the mockup.
+    static var demoStars: KeyValueStore {
+        let stars = MemoryKeyValueStore()
+        Favourites(personal: ["dorval-covered-rink", "beaconsfield-arena", "kirkland-arena"]).save(to: stars)
+        return stars
+    }
+
     static func makeStore() -> FeedStore {
         if isDemo {
             let now = demoNow
-            return FeedStore(client: nil, store: MemoryKeyValueStore(), feed: sampleFeed, now: { now })
+            return FeedStore(client: nil, store: demoStars, feed: sampleFeed, now: { now })
         }
         let loader: HTTPLoader = isOfflineTest ? OfflineLoader() : URLSession.shared
         let store = FeedStore(client: FeedClient(url: feedURL, loader: loader), store: UbiquitousKeyValueStore(),
@@ -93,6 +100,6 @@ extension FeedStore {
     /// A store over the bundled sample at the demo's frozen time, for previews.
     static var preview: FeedStore {
         let now = AppEnvironment.demoNow
-        return FeedStore(client: nil, store: MemoryKeyValueStore(), feed: AppEnvironment.sampleFeed, now: { now })
+        return FeedStore(client: nil, store: AppEnvironment.demoStars, feed: AppEnvironment.sampleFeed, now: { now })
     }
 }

@@ -167,11 +167,10 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
         #expect(store.hero?.id == "dor")
         #expect(store.alsoOnNow.isEmpty)
         // A favourite comes first, card included.
-        var starred = feed
-        starred.family = Family(favourites: ["ddo-civic-centre-arenas"])
-        let family = FeedStoreHarness.make(feed: starred, now: toronto("2026-12-06 14:15"))
-        #expect(family.hero?.id == "ddo")
-        #expect(family.alsoOnNow.map(\.id) == ["bea", "dor", "bob"])
+        let starred = FeedStoreHarness.make(feed: feed, now: toronto("2026-12-06 14:15"))
+        starred.toggleFavourite("ddo-civic-centre-arenas")
+        #expect(starred.hero?.id == "ddo")
+        #expect(starred.alsoOnNow.map(\.id) == ["bea", "dor", "bob"])
     }
 
     @Test func nowLeavesOutOtherActivities() {
@@ -191,20 +190,21 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
         #expect(store.notices(from: day, to: day.adding(days: 9)).count == 1)
     }
 
-    @Test func favouritesMergeFamilyAndPersonal() throws {
+    @Test func favouritesArePersonalStars() throws {
         let kv = MemoryKeyValueStore()
-        let store = FeedStoreHarness.make(feed: try Fixtures.sample(), now: Date(), store: kv)
-        #expect(store.favouriteIds == ["dorval-covered-rink", "beaconsfield-arena", "kirkland-arena"])
+        // The saved live feed still carries the old shared "family" list: it stars nothing.
+        let store = FeedStoreHarness.make(feed: try Fixtures.live(), now: Date(), store: kv)
+        #expect(store.favouriteIds.isEmpty)
         store.toggleFavourite("ddo-terry-fox-park")
         store.toggleFavourite("kirkland-arena")
-        #expect(store.favouriteIds == ["dorval-covered-rink", "beaconsfield-arena", "ddo-terry-fox-park"])
-        #expect(store.isFamilyFavourite("kirkland-arena"))
+        #expect(store.favouriteIds == ["ddo-terry-fox-park", "kirkland-arena"])
+        #expect(store.isFavourite("kirkland-arena") && !store.isFavourite("beaconsfield-arena"))
         // Saved, and read back by a new store (another launch).
-        let again = FeedStoreHarness.make(feed: try Fixtures.sample(), now: Date(), store: kv)
+        let again = FeedStoreHarness.make(feed: try Fixtures.live(), now: Date(), store: kv)
         #expect(again.favouriteIds == store.favouriteIds)
-        again.toggleFavourite("kirkland-arena")
         again.toggleFavourite("ddo-terry-fox-park")
-        #expect(again.favouriteIds == ["dorval-covered-rink", "beaconsfield-arena", "kirkland-arena"])
+        #expect(again.favouriteIds == ["kirkland-arena"])
+        #expect(Favourites.load(from: kv).personal == ["kirkland-arena"])
     }
 
     @Test func facilitiesGroupByCity() throws {

@@ -40,7 +40,7 @@ def test_schema_rejects_bad_values(sample, path, value):
     assert schema_errors(broken)
 
 
-@pytest.mark.parametrize("field", ["sources", "facilities", "status", "family", "generatedAt"])
+@pytest.mark.parametrize("field", ["sources", "facilities", "status", "generatedAt"])
 def test_schema_requires_top_level_fields(sample, field):
     broken = copy.deepcopy(sample)
     del broken[field]
@@ -57,9 +57,7 @@ def test_unknown_extra_fields_are_allowed(sample):
 def test_cross_references_checked(sample):
     broken = copy.deepcopy(sample)
     broken["status"][0]["facilityId"] = "nowhere-rink"
-    broken["family"]["favourites"].append("ghost-arena")
     errors = reference_errors(broken)
     assert any("nowhere-rink" in e for e in errors)
-    assert any("ghost-arena" in e for e in errors)
     with pytest.raises(ValidationError):
         check_feed(broken)

@@ -247,20 +247,14 @@ public final class FeedStore {
 
     // MARK: Favourites
 
-    public var familyIds: [String] { feed?.family.favourites ?? [] }
+    /// Starred rinks, in the order they were starred.
+    public var favouriteIds: [String] { favourites.personal }
 
-    public var favouriteIds: [String] { favourites.merged(family: familyIds) }
+    public func isFavourite(_ id: String) -> Bool { favourites.personal.contains(id) }
 
-    public func isFavourite(_ id: String) -> Bool { favouriteIds.contains(id) }
-
-    public func isFamilyFavourite(_ id: String) -> Bool { familyIds.contains(id) }
-
-    /// Stars or unstars. A family favourite is hidden or shown instead.
+    /// Stars or unstars.
     public func toggleFavourite(_ id: String) {
-        if familyIds.contains(id) {
-            if favourites.hiddenFamily.contains(id) { favourites.hiddenFamily.remove(id) }
-            else { favourites.hiddenFamily.insert(id) }
-        } else if let index = favourites.personal.firstIndex(of: id) {
+        if let index = favourites.personal.firstIndex(of: id) {
             favourites.personal.remove(at: index)
         } else {
             favourites.personal.append(id)

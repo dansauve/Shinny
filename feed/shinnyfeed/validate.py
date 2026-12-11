@@ -92,9 +92,6 @@ def reference_errors(feed: dict) -> list[str]:
                 errors.append(f"{kind}/{i}: unknown facilityId {rec['facilityId']!r}")
             if "sourceId" in rec and rec["sourceId"] not in source_ids:
                 errors.append(f"{kind}/{i}: unknown sourceId {rec['sourceId']!r}")
-    for fav in feed["family"]["favourites"]:
-        if fav not in facility_ids:
-            errors.append(f"family: unknown favourite {fav!r}")
     if len(facility_ids) != len(feed["facilities"]):
         errors.append("duplicate facility ids")
     return errors

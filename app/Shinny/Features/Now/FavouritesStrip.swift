@@ -2,7 +2,7 @@ import Horizon
 import ShinnyKit
 import SwiftUI
 
-/// Favourite rinks, family first: status for outdoor rinks, today's count and next time for arenas.
+/// Starred rinks: status for outdoor rinks, today's count and next time for arenas.
 struct FavouritesStrip: View {
     @Environment(FeedStore.self) private var store
     let now: Date

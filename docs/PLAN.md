@@ -13,7 +13,7 @@ Mockup: https://claude.ai/artifact/ND7t1TKgt818NFdpgZk5p8
 |---|---|
 | Architecture | A small scheduled **feed** job scrapes every source and publishes one `feed.json`. The app only reads that file. Parsers get fixed in `feed/`, never by reinstalling the app. |
 | Look | Horizon family look (shared package with Float, Rays, Daybreak). Gold means "now". |
-| v1 scope | Now, Schedule, Rink detail, Rinks list with favourites, Map, session reminders (one-off and weekly), Add to Calendar, Share, family distribution with shared family favourites. |
+| v1 scope | Now, Schedule, Rink detail, Rinks list with favourites, Map, session reminders (one-off and weekly), Add to Calendar, Share, family distribution. Favourites are personal stars. |
 | Out of v1 | Widgets, push alerts when a rink opens, Watch, French UI. Listed under "Later". |
 
 ---
@@ -49,7 +49,7 @@ Shinny/
 ```
 
 **Public or private repo**
-- **Public (recommended):** free unlimited Actions minutes and free GitHub Pages. Nothing in the repo is secret: public municipal data plus the family favourites list (rink IDs). The Claude API key lives in Actions secrets.
+- **Public (recommended):** free unlimited Actions minutes and free GitHub Pages. Nothing in the repo is secret: public municipal data. The Claude API key lives in Actions secrets.
 - **Private:** works if your GitHub plan includes Pages for private repos (Pro). Free private minutes (2,000/month) cover a 30-minute cron limited to 6:00 to 23:00.
 
 The contract is `feed/schema/feed.v1.schema.json`. `docs/feed.sample.json` must always validate against it, and the app decodes it in a unit test.
@@ -123,8 +123,7 @@ Full sample: `feed.sample.json`. Shape:
   "notices": [
     { "facilityId": "dorval-covered-rink", "text": "Holiday schedule Dec 21 to Jan 3",
       "from": "2026-12-21", "to": "2027-01-03", "url": "..." }
-  ],
-  "family": { "favourites": ["dorval-covered-rink", "beaconsfield-arena", "kirkland-arena"] }
+  ]
 }
 ```
 
@@ -132,7 +131,7 @@ Rules
 - Sessions cover today plus the next 14 days. Past sessions are dropped.
 - A failing source never breaks the feed: its entry gets `ok: false`, and its last good `status` / `sessions` are kept with `stale: true`.
 - Breaking changes bump `version` and publish to `/v2/` alongside `/v1/` until the app is updated.
-- `family.favourites` comes from `config/family.yaml`. Editing that file (by hand or by asking Claude Code) updates every family phone.
+- There is no shared favourites list: each person stars their own rinks in the app (dropped Dec 2026; an older feed's `family` field is ignored).
 
 ### Activity taxonomy (`config/taxonomy.yaml`)
 
@@ -178,8 +177,8 @@ Ages are parsed from the label: `(8-14)` → 8..14, `(15+)` / `35+` → min only
 | Module | Responsibility |
 |---|---|
 | `FeedClient` | Fetch with `ETag`, decode `Codable` models, write cache, expose `lastUpdated`. |
-| `FeedStore` (`@Observable`) | Current feed, favourites merged with family favourites, derived "now" and "later today" lists, filters. Inject a `Clock` so tests can freeze time. |
-| `Favourites` | Personal stars in `NSUbiquitousKeyValueStore` (syncs across one person's devices). Family favourites come from the feed and can't be unstarred, only hidden. |
+| `FeedStore` (`@Observable`) | Current feed, starred rinks, derived "now" and "later today" lists, filters. Inject a `Clock` so tests can freeze time. |
+| `Favourites` | Personal stars in `NSUbiquitousKeyValueStore` (syncs across one person's devices), in the order they were starred. |
 | `ReminderService` | `UNUserNotificationCenter`. Two kinds: one-off (a session ID) and weekly rule (`facilityId + activity + weekday + start time`). After every feed refresh, rebuild pending notifications from rules for the next 14 days. Stay under iOS's 64 pending-notification limit (nearest first). If a reminded session vanished from the feed and "Tell me if it's cancelled" is on, post a "Cancelled" notification. Not while the rink's live status is stale: sessions published only while a rink is open drop out when its page can't be read, so the app waits for a fresh status before calling them cancelled. |
 | `CalendarService` | EventKit write-only access (`requestWriteOnlyAccessToEvents`), add one event with location and source URL in notes. |
 | `ShareService` | `ShareLink` text: "Family Hockey at Kirkland Arena, Sat 10:30. Who's in?" |
@@ -187,12 +186,12 @@ Ages are parsed from the label: `(8-14)` → 8..14, `(15+)` / `35+` → min only
 | `BackgroundRefresh` | `BGAppRefreshTask` to refresh the feed and rebuild reminders. Best effort: iOS decides when it runs. |
 
 **Screens** (see mockup)
-1. **Now**: activity filter chips (All, or one activity at a time); hero card (gold "NOW" pill and progress bar for a session in progress, otherwise "IN 50 MIN"); "Later today" list with bell buttons; Favourites strip.
-2. **Schedule**: 7-day strip, activity chips as on Now (All, or one activity at a time), the whole day as one list in time order, `PDF` badge on sessions read from a PDF, holiday notice banner.
+1. **Now**: activity filter chips (All, or one activity at a time); hero card (gold "NOW" pill and progress bar for a session in progress, otherwise "IN 50 MIN"); "Later today" list with bell buttons; a small star before a favourite rink's name, here and on Schedule; Favourites strip.
+2. **Schedule**: 7-day strip, activity chips as on Now (All, or one activity at a time), the whole day as one list in time order, holiday notice banner. No `PDF` badge in lists: the rink page, a tap away, links the original.
 3. **Rink detail**: status pill with "checked N min ago on <city site>", Directions / Rules / City page, Today and This week, "where this schedule comes from" card linking the original PDF.
 4. **Reminder sheet**: lead time (At start, 15 min, 30 min, 1 hour), "Every <weekday>" toggle, "Tell me if it's cancelled" toggle, Add to Calendar, Ask the family (share).
 5. **Map**: as above, with a "Closest to home" sheet.
-6. **Rinks**: search, Arenas / Outdoor segments, grouped by city, status chip + data source line, star toggles, Family favourites card.
+6. **Rinks**: search, Arenas / Outdoor segments, grouped by city, status chip + data source line, star toggles, the kind's starred rinks first under Favourites.
 
 **Trust and freshness.** Every status shows its age. Over 24 hours old, the pill turns grey and reads "Not updated since <day>". Facilities with no published status say "No live status, check in person" rather than guessing.
 
@@ -236,7 +235,7 @@ Each milestone is one branch and one PR. Claude Code runs the tests before calli
 - **Done when:** all facilities plot correctly and the layer filter matches the Now screen's data.
 
 ### M6. Family release
-- App icon in the Horizon family style (circle + waterline; ice under the line), TestFlight "Family" group, family favourites wired from the feed.
+- App icon in the Horizon family style (circle + waterline; ice under the line), TestFlight "Family" group.
 - **Done when:** installed on every family phone.
 
 ### Later
