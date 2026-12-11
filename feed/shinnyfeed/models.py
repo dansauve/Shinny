@@ -80,14 +80,19 @@ class Session(Model):
     method: Method
     stale: bool = False
     registration: bool = False
+    # Where to sign up, when the city links its sign-up form for this session.
+    registration_url: str | None = None
     # Other activities the session also counts as (a mixed "mini shinny / ringette").
     also_activities: list[Activity] = Field(default_factory=list)
 
     def dump(self) -> dict:
-        """Leaves `alsoActivities` out when there are none, as most sessions have."""
+        """Leaves `alsoActivities` and `registrationUrl` out when there are none, as most
+        sessions have."""
         data = super().dump()
         if not data["alsoActivities"]:
             del data["alsoActivities"]
+        if data["registrationUrl"] is None:
+            del data["registrationUrl"]
         return data
 
 

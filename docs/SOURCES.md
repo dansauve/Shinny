@@ -163,6 +163,7 @@ Golden template:
   - Session rows: `<td>LABEL</td><td>HH:MM - HH:MM</td>` (24 h). Labels can contain `<br>`, `<strong>*</strong>` and trailing spaces.
   - Empty days: `<td colspan="2">NO PUBLIC ACTIVITY</td>`.
 - Leading `*` means online registration required (Amilia). Keep it as `registration: true`.
+- The card's own link over its table, "* Online registration is required for Shinny Hockey periods.", goes to the city's Amilia program for these periods (`https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436`, "Public Activities Fall 2026" on Dec 11; the Dec 1 fixture links the `/store/fr/` twin). The parser takes the card's first link whose words say registration (or inscription) and puts it on every `*` session as `registrationUrl`. Read it every run: the program number will change with the season. A card with `*` sessions and no such link warns in the build log. The next-week PDF only prints "Mandatory online registration to Shinny Hockey periods", so its sessions take the same link from the page they hang from (kept with the PDF's parse until the PDF changes). Amilia's per-activity API needs a token, so the program page is as close as the feed links.
 - Ignore the Pool and Gymnasium cards.
 
 Real Arena table, Nov 30 to Dec 6, 2026 (golden test; the fixture matches it row for row):
@@ -333,6 +334,8 @@ Confirmed from the saved page: plain text, no PDF, no table of sessions. Each ac
 | Adult Shinny Hockey 18+ (online registration) | Aug 26 to Dec 16 | Jan 6 to Mar 29 | Mon, Wed 11:45 to 12:45 | Sep 7, Oct 12; Feb 15, Mar 1, 3, 29 |
 
 School holidays: Sep 25, Nov 13 and Feb 5 (ringette 6 to 17 at 10:00, shinny 8 to 17 at 11:00, public skating 12:00 to 14:15); Feb 15 (public skating 12:00 to 13:45, ringette 14:00, shinny 15:00). Every date was checked against its printed weekday, which fixes Fall as 2026 and Winter as 2027.
+
+Hockey sign-up is weekly on AccèsCité Loisirs (`https://mon.accescite.net/66102/en-ca/`, the page's own link), from Friday 9 a.m. for the following week until 11:15 a.m. on the day. The shinny rules carry it as `registrationUrl`.
 
 Feed: `kirkland-arena-rule` in `config/rules.yaml` (weekly slots with `except` dates, one-off `dates`). Its watcher hashes the text from "Special Schedule for School Holidays" to the winter shinny exceptions (`sha` in rules.yaml, checked against the fixture by `tests/test_kirkland.py`). When the page answers, every schedule read checks the hash and the build log warns if the watched text changed. The watch is `optional`: when Cloudflare challenges the build, the rules still publish and the build log says they weren't checked. To re-check by hand: save the page again from a browser (or `snapshot.py --only kirkland-arena`) into a new fixture folder and run the test.
 

@@ -66,6 +66,23 @@ def test_schedule_sources_published(first):
     )
 
 
+def test_sign_up_links_published(first):
+    """Every session that needs sign-up links the city's form: Beaconsfield's from the arena card
+    (the next-week PDF takes its page's), Kirkland's from rules.yaml. None other has one."""
+    feed = first[0]
+    amilia = "https://app.amilia.com/store/fr/loisirs-ville-de-beaconsfield/shop/programs/137436"
+    expected = {
+        "beaconsfield-weekly-html": amilia,
+        "beaconsfield-next-week-pdf": amilia,
+        "kirkland-arena-rule": "https://mon.accescite.net/66102/en-ca/",
+    }
+    needing = [s for s in feed["sessions"] if s.get("registration")]
+    assert {s["sourceId"] for s in needing} == set(expected)
+    for s in needing:
+        assert s["registrationUrl"] == expected[s["sourceId"]], s
+    assert not any("registrationUrl" in s for s in feed["sessions"] if not s.get("registration"))
+
+
 def test_dorval_holiday_overrides_season(catalogue):
     feed, _, runs = run(catalogue, today=date(2026, 12, 22), now=NOW + timedelta(days=21))
     season_days = {s["start"][:10] for s in sessions(feed, "dorval-covered-season-pdf")}

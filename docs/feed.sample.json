@@ -237,7 +237,8 @@
       "end": "2026-12-12T18:35:00-05:00",
       "sourceId": "beaconsfield-weekly-html",
       "method": "html",
-      "registration": true
+      "registration": true,
+      "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
     }
   ],
   "notices": [

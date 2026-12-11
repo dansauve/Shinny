@@ -50,6 +50,9 @@ def test_regular_week():
     ]
     shinny = rules.expand(SET, date(2026, 12, 7), 0).sessions[0]
     assert shinny.registration and shinny.age_min == 18 and shinny.activity == "shinny"
+    assert shinny.registration_url == "https://mon.accescite.net/66102/en-ca/"
+    skate = rules.expand(SET, date(2026, 12, 8), 0).sessions[0]
+    assert not skate.registration and skate.registration_url is None
 
 
 def test_exceptions_and_session_ends():

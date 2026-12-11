@@ -83,7 +83,13 @@ def read_beaconsfield_pdf(inp: Input, ctx: Context) -> dict:
     result = ScheduleResult(valid_from=week.first.isoformat(), valid_to=week.last.isoformat())
     return _dated_doc(
         build_sessions(
-            week.slots, "beaconsfield-arena", "beaconsfield-next-week-pdf", "pdf", result
+            week.slots,
+            "beaconsfield-arena",
+            "beaconsfield-next-week-pdf",
+            "pdf",
+            result,
+            # The PDF only says sign-up is mandatory; the page it hangs from links the form.
+            registration_url=beaconsfield.page_signup_url(inp.html),
         )
     )
 

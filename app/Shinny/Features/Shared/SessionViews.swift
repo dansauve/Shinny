@@ -18,12 +18,14 @@ struct PDFBadge: View {
     }
 }
 
-/// The marks after a session's place: sign-up, kept from an earlier run.
+/// The marks after a session's place: sign-up, kept from an earlier run. The sign-up mark stands
+/// in for the Sign-up button where none shows (it has started, or there's no link).
 struct SessionMarks: View {
     let session: Session
+    var showsSignUp = true
 
     var body: some View {
-        if session.registration {
+        if session.registration && showsSignUp {
             Label("Sign-up", systemImage: "person.crop.circle.badge.checkmark")
                 .labelStyle(.titleAndIcon)
                 .font(.horizon(.caption2, weight: .semibold))
@@ -35,6 +37,66 @@ struct SessionMarks: View {
                 .font(.horizon(.caption2))
                 .foregroundStyle(PageInk.tertiary)
                 .accessibilityLabel("From an earlier check, the city site didn't answer")
+        }
+    }
+}
+
+/// Where a session that needs online sign-up sends you, while that still matters: the city's form,
+/// or the rink's city page when the feed links none (`Session.signUpLink`).
+extension FeedStore {
+    func signUpLink(_ session: Session, at now: Date) -> URL? {
+        session.signUpLink(fallback: facility(session.facilityId)?.links.cityPage, at: now)
+    }
+}
+
+/// "Sign-up required ↗", opening the city's sign-up page: a session that needs it can be full
+/// before you get there. A row's is `secondary` (a list holds several); the Now card's,
+/// its one action, `prominent`.
+struct SignUpButton: View {
+    let session: Session
+    let url: URL
+    var emphasis = PillButtonStyle.Emphasis.secondary
+
+    var body: some View {
+        Link(destination: url) {
+            HStack(spacing: 4) {
+                Text("Sign-up required")
+                Image(systemName: "arrow.up.right")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+            }
+            .lineLimit(1)
+        }
+        .buttonStyle(PillButtonStyle(emphasis, height: PillButtonStyle.Height.touch,
+                                     target: PillButtonStyle.touchTarget))
+        .fixedSize()
+        .accessibilityLabel("Sign up for \(session.title)")
+        .accessibilityHint("Sign-up is required. Opens the city's sign-up page.")
+    }
+}
+
+/// A row's Sign-up button, under its title, outside the row's link to the rink so it takes its
+/// own tap. Nothing for a session that needs no sign-up, or once it has started.
+struct SessionSignUpLine: View {
+    @Environment(FeedStore.self) private var store
+    let session: Session
+    let now: Date
+
+    var body: some View {
+        if let url = store.signUpLink(session, at: now) {
+            HStack(spacing: SessionRow.gap) {
+                SessionTimes.widest
+                    .fixedSize()
+                    .frame(height: 0)
+                    .hidden()
+                Color.clear.frame(width: ShinnyTokens.barWidth, height: 0)
+                SignUpButton(session: session, url: url)
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .contain)
+            // The pill's reach (its touch area past its drawing) tucks into the row's padding.
+            .padding(.top, -SessionRow.signUpTuck)
+            .padding(.bottom, 4)
         }
     }
 }
@@ -143,6 +205,9 @@ struct SessionRowRule: View {
 struct SessionRow: View {
     /// Between the time column and the bar, and the bar and the title.
     static let gap: CGFloat = 12
+    /// How far a Sign-up line rises into the row above it, for 6 points between the place and
+    /// the pill.
+    static let signUpTuck: CGFloat = 10
 
     @Environment(FeedStore.self) private var store
     let session: Session
@@ -152,6 +217,8 @@ struct SessionRow: View {
     var now: Date? = nil
 
     private var isOver: Bool { now.map { session.end <= $0 } ?? false }
+    /// Its list puts a `SessionSignUpLine` under it, given the time.
+    private var showsSignUpButton: Bool { now.flatMap { store.signUpLink(session, at: $0) } != nil }
 
     var body: some View {
         let facility = store.facility(session.facilityId)
@@ -179,7 +246,7 @@ struct SessionRow: View {
                     } else {
                         Text(session.activitiesLabel)
                     }
-                    SessionMarks(session: session)
+                    SessionMarks(session: session, showsSignUp: !showsSignUpButton)
                 }
                 .font(.horizon(.footnote))
                 .foregroundStyle(PageInk.secondary)

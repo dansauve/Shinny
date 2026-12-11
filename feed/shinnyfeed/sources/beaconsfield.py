@@ -1,4 +1,5 @@
-"""Beaconsfield public activities page: the Arena table for the current week."""
+"""Beaconsfield public activities page: the Arena table for the current week, and the sign-up link
+for its `*` sessions."""
 
 from __future__ import annotations
 
@@ -20,16 +21,37 @@ def cell_text(node) -> str:
     return re.sub(r"\s+", " ", node.text(separator=" ")).strip()
 
 
-def parse(pages: dict[str, str], ctx: Context) -> ScheduleResult:
-    tree = html(pages[PAGE])
-    card = None
+def arena_card(tree):
     for c in tree.css(".c-rubric-card"):
         title = c.css_first("h2.c-rubric-card__title")
         if title and fold(title.text()).startswith("arena schedule"):
-            card = c
-            break
-    if card is None:
-        raise ParseError("no 'Arena schedule' card")
+            return c
+    raise ParseError("no 'Arena schedule' card")
+
+
+def signup_url(card) -> str | None:
+    """The arena card's "* Online registration is required for Shinny Hockey periods." link, the
+    city's Amilia program for its `*` sessions. Read every run: the program changes each season."""
+    for a in card.css("a[href]"):
+        href = (a.attributes.get("href") or "").strip()
+        words = fold(a.text())
+        if href.startswith("http") and ("registration" in words or "inscription" in words):
+            return href
+    return None
+
+
+def page_signup_url(page_html: str) -> str | None:
+    """`signup_url` from the whole page, for the next-week PDF, which says only that sign-up is
+    mandatory. None when the page or its arena card can't be read."""
+    try:
+        return signup_url(arena_card(html(page_html)))
+    except ParseError:
+        return None
+
+
+def parse(pages: dict[str, str], ctx: Context) -> ScheduleResult:
+    tree = html(pages[PAGE])
+    card = arena_card(tree)
     title = card.css_first("h2.c-rubric-card__title").text(strip=True)
     week = parse_date_range(title, ctx.today)
     if week is None:
@@ -63,4 +85,9 @@ def parse(pages: dict[str, str], ctx: Context) -> ScheduleResult:
         slots.append(Slot(day, times[0], times[1], label))
 
     result = ScheduleResult(valid_from=first.isoformat(), valid_to=last.isoformat())
-    return build_sessions(slots, FACILITY, SOURCE_ID, "html", result)
+    result = build_sessions(
+        slots, FACILITY, SOURCE_ID, "html", result, registration_url=signup_url(card)
+    )
+    if any(s.registration and not s.registration_url for s in result.sessions):
+        result.warnings.append("arena card has `*` sessions but no registration link")
+    return result

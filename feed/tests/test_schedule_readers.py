@@ -119,6 +119,30 @@ def test_beaconsfield_html_golden_week(ctx):
     assert all(s.method == "html" and s.source_id == "beaconsfield-weekly-html" for s in r.sessions)
 
 
+AMILIA_DEC1 = "https://app.amilia.com/store/fr/loisirs-ville-de-beaconsfield/shop/programs/137436"
+
+
+def test_beaconsfield_html_sign_up_link(ctx):
+    """The arena card's "* Online registration is required" link goes on its `*` sessions only."""
+    r = beaconsfield.parse({"beaconsfield-schedule": page("beaconsfield-schedule")}, ctx)
+    starred = [s for s in r.sessions if s.raw_label.startswith("*")]
+    assert len(starred) == 6
+    assert all(s.registration and s.registration_url == AMILIA_DEC1 for s in starred)
+    assert all(s.registration_url is None for s in r.sessions if not s.registration)
+    assert "registrationUrl" not in next(s for s in r.sessions if not s.registration).dump()
+    assert next(s for s in starred).dump()["registrationUrl"] == AMILIA_DEC1
+
+
+def test_beaconsfield_html_without_sign_up_link_warns(ctx):
+    """No link on the card: the sessions still say sign-up is needed, and the build log says why
+    there is no link to it."""
+    html = page("beaconsfield-schedule").replace(AMILIA_DEC1, "/en/somewhere")
+    r = beaconsfield.parse({"beaconsfield-schedule": html}, ctx)
+    starred = [s for s in r.sessions if s.registration]
+    assert starred and all(s.registration_url is None for s in starred)
+    assert r.warnings == ["arena card has `*` sessions but no registration link"]
+
+
 def test_beaconsfield_html_year_rollover(ctx):
     from shinnyfeed.dates import parse_date_range
 

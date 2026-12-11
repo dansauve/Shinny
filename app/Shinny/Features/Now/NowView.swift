@@ -30,9 +30,20 @@ struct NowView: View {
                             HeroCard(session: hero, now: now)
                         }
                         .buttonStyle(PressDimStyle())
+                        // The card's Sign-up button stands where the card leaves room for it
+                        // (`HeroCard`), outside the link so it takes its own tap; the bell then
+                        // rides on its line.
+                        .overlay(alignment: .bottomLeading) {
+                            if let url = store.signUpLink(hero, at: now) {
+                                SignUpButton(session: hero, url: url, emphasis: .prominent)
+                                    .padding([.leading, .bottom], HeroCard.padding)
+                            }
+                        }
                         .overlay(alignment: .bottomTrailing) {
                             if !hero.isInProgress(at: now) {
-                                BellButton(session: hero).padding(.trailing, 28).padding(.bottom, 4)
+                                BellButton(session: hero)
+                                    .padding(.trailing, 28)
+                                    .padding(.bottom, store.signUpLink(hero, at: now) == nil ? 4 : HeroCard.padding)
                             }
                         }
                     } else if store.feed == nil {
@@ -72,6 +83,7 @@ struct NowView: View {
                         .buttonStyle(PressDimStyle())
                         SessionRowEnd(session: session, now: now)
                     }
+                    SessionSignUpLine(session: session, now: now)
                     SessionRowRule()
                 }
             }
@@ -100,6 +112,7 @@ struct NowView: View {
                         .buttonStyle(PressDimStyle())
                         BellButton(session: session)
                     }
+                    SessionSignUpLine(session: session, now: now)
                     SessionRowRule()
                 }
             }

@@ -162,6 +162,7 @@ struct RinkDetailView: View {
                         SessionRow(session: session, showsRink: false, showsEnd: true, now: now)
                         SessionRowEnd(session: session, now: now)
                     }
+                    SessionSignUpLine(session: session, now: now)
                     SessionRowRule()
                 }
             }
@@ -194,10 +195,12 @@ struct RinkDetailView: View {
         .padding(.top, 8)
     }
 
-    /// "6:00 PM public skate"; a session filed as other goes by its title ("figure skating").
+    /// "6:00 PM public skate"; a session filed as other goes by its title ("figure skating"), and
+    /// one that needs online sign-up says so ("11:30 AM shinny (sign-up)").
     static func weekEntry(_ s: Session) -> String {
         let what = s.activity == .other ? s.title : s.activity.label
-        return "\(Format.clock(s.start)) \(Format.ampm(s.start)) \(what.lowercased())"
+        let signUp = s.registration ? " (sign-up)" : ""
+        return "\(Format.clock(s.start)) \(Format.ampm(s.start)) \(what.lowercased())\(signUp)"
     }
 
     /// Where this rink's schedule and status come from, each linking to the original.

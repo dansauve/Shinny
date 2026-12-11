@@ -199,17 +199,20 @@ public struct Session: Codable, Sendable, Equatable, Identifiable, Hashable {
     public var method: SessionMethod
     public var stale: Bool
     public var registration: Bool
+    /// Where the city says to sign up, for a session that needs it: its own form (Beaconsfield's
+    /// Amilia program, Kirkland's AccèsCité). Nil when the feed links none.
+    public var registrationURL: URL?
     /// Other activities the session also counts as: a "mini shinny / ringette" is shinny and ringette.
     public var alsoActivities: [Activity]
 
     public init(id: String, facilityId: String, activity: Activity, title: String, rawLabel: String? = nil,
                 ageMin: Int? = nil, ageMax: Int? = nil, start: Date, end: Date, sourceId: String? = nil,
                 method: SessionMethod = .html, stale: Bool = false, registration: Bool = false,
-                alsoActivities: [Activity] = []) {
+                registrationURL: URL? = nil, alsoActivities: [Activity] = []) {
         self.id = id; self.facilityId = facilityId; self.activity = activity; self.title = title
         self.rawLabel = rawLabel; self.ageMin = ageMin; self.ageMax = ageMax; self.start = start; self.end = end
         self.sourceId = sourceId; self.method = method; self.stale = stale; self.registration = registration
-        self.alsoActivities = alsoActivities
+        self.registrationURL = registrationURL; self.alsoActivities = alsoActivities
     }
 
     /// Its activity first, then the ones it also counts as.
@@ -235,6 +238,7 @@ public struct Session: Codable, Sendable, Equatable, Identifiable, Hashable {
         method = (try? c.decodeIfPresent(SessionMethod.self, forKey: .method)) ?? .unknown
         stale = (try? c.decodeIfPresent(Bool.self, forKey: .stale)) ?? false
         registration = (try? c.decodeIfPresent(Bool.self, forKey: .registration)) ?? false
+        registrationURL = c.lenientURL(.registrationURL)
         // An activity this app doesn't know yet is left out rather than shown as "other".
         let also = (try? c.decodeIfPresent([String].self, forKey: .alsoActivities)) ?? []
         var seen: Set<Activity> = [activity]
@@ -243,10 +247,19 @@ public struct Session: Codable, Sendable, Equatable, Identifiable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case id, facilityId, activity, title, rawLabel, ageMin, ageMax, start, end, sourceId, method, stale, registration
+        case registrationURL = "registrationUrl"
         case alsoActivities
     }
 
     public func isInProgress(at now: Date) -> Bool { start <= now && now < end }
+
+    /// Where to sign up for a session that needs it, while that can still matter (before it
+    /// starts): the city's form when the feed links one, else `fallback`, the rink's city page,
+    /// which says how. Nil for a session that needs no sign-up, or once it has started.
+    public func signUpLink(fallback: URL?, at now: Date) -> URL? {
+        guard registration, now < start else { return nil }
+        return registrationURL ?? fallback
+    }
 
     /// 0...1 through the session at `now`.
     public func progress(at now: Date) -> Double {

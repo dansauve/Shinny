@@ -3,6 +3,8 @@
 # and warns in build-log.json when it no longer matches `sha`, so the rules never drift silently.
 # After checking the page and updating the slots, set `sha` to the new value from the warning.
 # Weekdays: mon tue wed thu fri sat sun. Times are 24 h, America/Toronto.
+# `registration: true` marks a session that needs online sign-up; `registrationUrl` is where the
+# city sends you to sign up (the app's Sign-up button opens it).
 
 ddo-arenas-rule:
   url: https://ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/
@@ -53,9 +55,11 @@ kirkland-arena-rule:
     - {label: "PUBLIC SKATING", title: "Public Skate", activity: public_skate,
        from: 2027-01-09, to: 2027-04-03, slots: {sat: "19:00-20:15", sun: "14:00-15:45"}}
     - {label: "ADULT SHINNY HOCKEY (18+)*", title: "Adult Shinny (18+)", activity: shinny, ageMin: 18, registration: true,
+       registrationUrl: "https://mon.accescite.net/66102/en-ca/",
        from: 2026-08-26, to: 2026-12-16, except: [2026-09-07, 2026-10-12],
        slots: {mon: "11:45-12:45", wed: "11:45-12:45"}}
     - {label: "ADULT SHINNY HOCKEY (18+)*", title: "Adult Shinny (18+)", activity: shinny, ageMin: 18, registration: true,
+       registrationUrl: "https://mon.accescite.net/66102/en-ca/",
        from: 2027-01-06, to: 2027-03-29, except: [2027-02-15, 2027-03-01, 2027-03-03, 2027-03-29],
        slots: {mon: "11:45-12:45", wed: "11:45-12:45"}}
   # Special Schedule for School Holidays (pedagogical days)

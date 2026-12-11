@@ -61,6 +61,7 @@ struct ScheduleView: View {
                                     .buttonStyle(PressDimStyle())
                                     SessionRowEnd(session: session, now: now)
                                 }
+                                SessionSignUpLine(session: session, now: now)
                                 SessionRowRule()
                             }
                         }

@@ -91,6 +91,7 @@
         "method": {"enum": ["html", "pdf", "llm", "rule", "manual"]},
         "stale": {"type": "boolean"},
         "registration": {"type": "boolean"},
+        "registrationUrl": {"description": "Where the city says to sign up for a session that needs it (registration: true). Omitted when the city links no form.", "$ref": "#/$defs/url"},
         "alsoActivities": {"description": "Other activities the session also counts as (a mixed mini shinny / ringette). Omitted when none.", "type": "array", "items": {"$ref": "#/$defs/activity"}, "uniqueItems": true}
       }
     },

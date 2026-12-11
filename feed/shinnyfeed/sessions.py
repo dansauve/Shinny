@@ -94,8 +94,10 @@ def build_sessions(
     method: str,
     result: ScheduleResult | None = None,
     title_suffix: str = "",
+    registration_url: str | None = None,
 ) -> ScheduleResult:
-    """Classify slots into sessions. Skipped labels vanish; unknown ones become `other`."""
+    """Classify slots into sessions. Skipped labels vanish; unknown ones become `other`.
+    `registration_url` is where the source says to sign up, given to the sessions that need it."""
     result = result or ScheduleResult()
     for slot in slots:
         c = classify(slot.label)
@@ -124,6 +126,7 @@ def build_sessions(
                 source_id=source_id,
                 method=method,
                 registration=c.registration,
+                registration_url=registration_url if c.registration else None,
                 also_activities=c.also,
             )
         )

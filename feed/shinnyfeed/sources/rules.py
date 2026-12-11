@@ -61,6 +61,7 @@ def _session(set_id: str, facility_id: str, rule: dict, day: date, a: str, b: st
         source_id=set_id,
         method="rule",
         registration=bool(rule.get("registration", False)),
+        registration_url=rule.get("registrationUrl"),
         also_activities=also_activities(rule["label"], rule["activity"]),
     )
 

@@ -4,6 +4,9 @@ import SwiftUI
 
 /// The session on now, or the next one: what the Now tab is for.
 struct HeroCard: View {
+    /// Round its content. The Now tab lays the card's Sign-up button and bell over its foot by it.
+    static let padding: CGFloat = 16
+
     @Environment(FeedStore.self) private var store
     let session: Session
     let now: Date
@@ -12,6 +15,7 @@ struct HeroCard: View {
         let facility = store.facility(session.facilityId)
         let status = store.status(for: session.facilityId)
         let isNow = session.isInProgress(at: now)
+        let signUp = store.signUpLink(session, at: now)
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 if isNow {
@@ -68,7 +72,7 @@ struct HeroCard: View {
 
             HStack(spacing: 6) {
                 if session.method.isFromPDF { PDFBadge() }
-                SessionMarks(session: session)
+                SessionMarks(session: session, showsSignUp: signUp == nil)
                 Text(statusLine(status))
                     .lineLimit(2)
                 Spacer(minLength: 0)
@@ -79,8 +83,17 @@ struct HeroCard: View {
             .padding(.top, 12)
             .overlay(alignment: .top) { Rule(weight: Rule.hairline) }
             .padding(.top, 12)
+
+            // Room for the Sign-up button, which the Now tab lays over it outside the card's
+            // link: a hidden copy, so it's as big at every text size.
+            if let signUp {
+                SignUpButton(session: session, url: signUp, emphasis: .prominent)
+                    .hidden()
+                    .accessibilityHidden(true)
+                    .padding(.top, 8)
+            }
         }
-        .padding(16)
+        .padding(Self.padding)
         .background(RoundedRectangle(cornerRadius: Radius.card + 4).fill(ShinnyTokens.card)
             .shadow(color: ShinnyTokens.cardShadow, radius: 12, y: 4))
         .accessibilityElement(children: .combine)
@@ -103,7 +116,8 @@ struct HeroCard: View {
     private func spoken(_ facility: Facility?, isNow: Bool) -> String {
         let when = isNow ? "On now, until \(Format.time(session.end))" : "\(whenLabel), \(Format.range(session.start, session.end))"
         let place = facility.map { store.isFavourite($0.id) ? "\($0.name), a favourite" : $0.name } ?? "a rink"
-        return "\(session.title) at \(place). \(when)."
+        let signUp = session.registration && !isNow ? " Online sign-up required." : ""
+        return "\(session.title) at \(place). \(when).\(signUp)"
     }
 }
 
