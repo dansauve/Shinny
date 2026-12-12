@@ -27,8 +27,7 @@ enum ShinnyTokens {
         foreground: Color(light: 0x2E6684, dark: 0x8FCBE6),
         display: Color(light: 0x2E6684, dark: 0x8FCBE6),
         cursor: .sea,
-        onDeep: .skyBlue,
-        onLens: Color(light: 0x24546D, dark: 0x8FCBE6))
+        onDeep: .skyBlue)
 
     /// The page under the cards: a cool off-white, the ice.
     static let page = Color(light: 0xF4F7FA, dark: 0x111A1F)
