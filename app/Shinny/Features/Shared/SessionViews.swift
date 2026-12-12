@@ -289,6 +289,68 @@ struct SessionRowEnd: View {
     }
 }
 
+/// Today's sessions with those already over folded under one row at the top, "3 sessions already
+/// over ⌄", so what's on and still to come is first and you don't scroll past the morning to find
+/// it. A tap opens them, dimmed, in their place above the rest; another folds them back. Any other
+/// day (`folds` false) lists them all. `row` draws one session with its rule.
+struct FoldedSessions<Row: View>: View {
+    let sessions: [Session]
+    let now: Date
+    var folds = true
+    @Binding var showsOver: Bool
+    @ViewBuilder let row: (Session) -> Row
+
+    var body: some View {
+        let split = folds ? ScheduleLogic.foldOver(sessions, now: now) : (over: [], rest: sessions)
+        VStack(alignment: .leading, spacing: 0) {
+            if !split.over.isEmpty {
+                OverToggle(count: split.over.count, open: $showsOver)
+                SessionRowRule()
+                if showsOver {
+                    ForEach(split.over) { row($0) }
+                }
+            }
+            ForEach(split.rest) { row($0) }
+            if split.rest.isEmpty && !split.over.isEmpty {
+                EmptyLine(text: "Nothing more today.")
+                    .padding(.top, ShinnyTokens.relatedGap)
+            }
+        }
+    }
+}
+
+/// The row that folds a day's finished sessions: how many, and a chevron that says which way it
+/// goes. Quiet, regular weight in the secondary ink, so it doesn't compete with the sessions to
+/// come. Its words stay put open or shut, so the list doesn't jump under your finger.
+private struct OverToggle: View {
+    let count: Int
+    @Binding var open: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let words = "\(count) \(count == 1 ? "session" : "sessions") already over"
+        Button {
+            withAnimation(reduceMotion ? Motion.fade : Motion.unfold) { open.toggle() }
+        } label: {
+            HStack(spacing: SessionRow.gap) {
+                Text(verbatim: words)
+                Spacer(minLength: 0)
+                Image(systemName: open ? "chevron.up" : "chevron.down")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+            }
+            .font(.horizon(.footnote))
+            .foregroundStyle(PageInk.secondary)
+            .frame(minHeight: PillButtonStyle.touchTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressDimStyle())
+        .accessibilityLabel(Text(verbatim: words))
+        .accessibilityValue(Text(open ? "Shown" : "Hidden"))
+        .accessibilityHint(Text(open ? "Hides them" : "Shows them"))
+    }
+}
+
 /// A notice across the top of a list: a holiday schedule, a rule.
 struct NoticeBanner: View {
     let notices: [Notice]

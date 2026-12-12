@@ -52,6 +52,12 @@ public enum ScheduleLogic {
         }.sorted(by: order)
     }
 
+    /// Today's list in two parts: the sessions already over, which fold away under one row so you
+    /// don't scroll past them, and the rest, on now or still to come. Each keeps the list's order.
+    public static func foldOver(_ sessions: [Session], now: Date) -> (over: [Session], rest: [Session]) {
+        (sessions.filter { $0.end <= now }, sessions.filter { $0.end > now })
+    }
+
     /// The days a schedule strip shows: today and the next `count - 1`.
     public static func days(from now: Date, count: Int = 7) -> [Day] {
         let today = Day(now)

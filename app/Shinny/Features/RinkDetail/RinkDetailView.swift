@@ -7,6 +7,8 @@ struct RinkDetailView: View {
     @Environment(FeedStore.self) private var store
     let facilityId: String
     @State private var week = false
+    /// Today's sessions that are over, opened from under their fold.
+    @State private var showsOver = false
 
     var body: some View {
         TimelineView(.everyMinute) { _ in
@@ -156,15 +158,13 @@ struct RinkDetailView: View {
                       ? "Nothing here today." : "No schedule posted for today.")
                 .padding(.top, 12)
         } else {
-            VStack(spacing: 0) {
-                ForEach(today) { session in
-                    HStack {
-                        SessionRow(session: session, showsRink: false, showsEnd: true, now: now)
-                        SessionRowEnd(session: session, now: now)
-                    }
-                    SessionSignUpLine(session: session, now: now)
-                    SessionRowRule()
+            FoldedSessions(sessions: today, now: now, showsOver: $showsOver) { session in
+                HStack {
+                    SessionRow(session: session, showsRink: false, showsEnd: true, now: now)
+                    SessionRowEnd(session: session, now: now)
                 }
+                SessionSignUpLine(session: session, now: now)
+                SessionRowRule()
             }
             .padding(.top, 8)
         }

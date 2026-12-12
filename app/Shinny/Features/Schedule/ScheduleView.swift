@@ -6,6 +6,8 @@ struct ScheduleView: View {
     @Environment(FeedStore.self) private var store
     /// The day picked; nil is today, so the page follows the clock past midnight.
     @State private var pickedDay: Day?
+    /// Today's sessions that are over, opened from under their fold.
+    @State private var showsOver = false
 
     var body: some View {
         TimelineView(.everyMinute) { _ in
@@ -40,32 +42,27 @@ struct ScheduleView: View {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 120)
                     } else if sessions.isEmpty {
                         EmptyLine(text: emptyText(day: day, today: today))
-                    } else {
-                        Text(Self.count(sessions))
-                            .font(.horizon(.caption))
-                            .foregroundStyle(PageInk.secondary)
                     }
                     if store.feed != nil, let line = notPostedLine(day: day, today: today) {
                         Text(line)
                             .font(.horizon(.caption))
                             .foregroundStyle(PageInk.secondary)
-                            .padding(.top, sessions.isEmpty ? 8 : 2)
+                            .padding(.top, sessions.isEmpty ? 8 : 0)
+                            .padding(.bottom, sessions.isEmpty ? 0 : 10)
                     }
                     if !sessions.isEmpty {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(sessions) { session in
-                                HStack(spacing: 4) {
-                                    NavigationLink(value: Route.rink(session.facilityId)) {
-                                        SessionRow(session: session, showsEnd: true, now: now)
-                                    }
-                                    .buttonStyle(PressDimStyle())
-                                    SessionRowEnd(session: session, now: now)
+                        FoldedSessions(sessions: sessions, now: now, folds: day == today,
+                                       showsOver: $showsOver) { session in
+                            HStack(spacing: 4) {
+                                NavigationLink(value: Route.rink(session.facilityId)) {
+                                    SessionRow(session: session, showsEnd: true, now: now)
                                 }
-                                SessionSignUpLine(session: session, now: now)
-                                SessionRowRule()
+                                .buttonStyle(PressDimStyle())
+                                SessionRowEnd(session: session, now: now)
                             }
+                            SessionSignUpLine(session: session, now: now)
+                            SessionRowRule()
                         }
-                        .padding(.top, 10)
                     }
                 }
                 .padding(.horizontal, ShinnyTokens.margin)
@@ -73,12 +70,6 @@ struct ScheduleView: View {
             }
             .padding(.bottom, 24)
         }
-    }
-
-    /// What the day and the activity picked come to, heading the list: "7 sessions at 4 rinks".
-    static func count(_ sessions: [Session]) -> String {
-        let rinks = Set(sessions.map(\.facilityId)).count
-        return "\(sessions.count) \(sessions.count == 1 ? "session" : "sessions") at \(rinks) \(rinks == 1 ? "rink" : "rinks")"
     }
 
     /// Horizon's weeks, one at a time, under the day's name and ‹ ○ ›. Stepping past the week's

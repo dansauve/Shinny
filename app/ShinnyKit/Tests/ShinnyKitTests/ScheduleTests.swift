@@ -65,6 +65,22 @@ import Testing
         #expect(ScheduleLogic.hero(withoutD, now: now)?.id == "e")
     }
 
+    /// At 11:30 "a" (to 11:00) is over and folds away; "b" started before it ended but is still
+    /// on to 11:50, so it stays with what's to come. At its last minute it's still on; at its end
+    /// it's over, as its row dims.
+    @Test func whatsOverFoldsAndWhatsOnStays() {
+        let today = ScheduleLogic.sessions(day, on: Day(toronto("2026-12-12 12:00")))
+        let split = ScheduleLogic.foldOver(today, now: toronto("2026-12-12 11:30"))
+        #expect(split.over.map(\.id) == ["a"])
+        #expect(split.rest.map(\.id) == ["b", "c", "d"])
+        #expect(ScheduleLogic.foldOver(today, now: toronto("2026-12-12 11:49")).over.map(\.id) == ["a"])
+        #expect(ScheduleLogic.foldOver(today, now: toronto("2026-12-12 11:50")).over.map(\.id) == ["a", "b"])
+        // Morning: nothing over. Late at night: all of it, nothing left.
+        #expect(ScheduleLogic.foldOver(today, now: toronto("2026-12-12 08:00")).over.isEmpty)
+        let night = ScheduleLogic.foldOver(today, now: toronto("2026-12-12 23:45"))
+        #expect(night.over.count == 4 && night.rest.isEmpty)
+    }
+
     @Test func at2259LaterTodayStillCounts() {
         let late = [session("l", "2026-12-12 23:15", "2026-12-12 23:45")]
         #expect(ScheduleLogic.laterToday(late, now: toronto("2026-12-12 22:59")).map(\.id) == ["l"])
