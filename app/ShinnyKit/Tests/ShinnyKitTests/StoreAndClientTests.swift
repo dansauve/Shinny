@@ -209,8 +209,20 @@ final class FakeLoader: HTTPLoader, @unchecked Sendable {
 
     @Test func facilitiesGroupByCity() throws {
         let store = FeedStoreHarness.make(feed: try Fixtures.live(), now: Date())
-        let cities = store.facilitiesByCity().map(\.city)
+        let groups = store.facilitiesByCity()
+        let cities = groups.map(\.city)
         #expect(cities == cities.sorted())
         #expect(cities.contains("DDO") && cities.contains("Pointe-Claire"))
+        // One list for arenas and outdoor rinks: a city's arenas lead it, then the rest by name.
+        for group in groups {
+            let arenas = group.facilities.prefix { $0.kind.isIndoorLike }
+            let rest = group.facilities.dropFirst(arenas.count)
+            #expect(!rest.contains { $0.kind.isIndoorLike }, "\(group.city)")
+            #expect(arenas.map(\.name) == arenas.map(\.name).sorted())
+            #expect(rest.map(\.name) == rest.map(\.name).sorted())
+        }
+        // By name alone Centennial Park and the Arboretum would come first.
+        #expect(groups.first { $0.city == "DDO" }?.facilities.first?.id == "ddo-civic-centre-arenas")
+        #expect(groups.first { $0.city == "Dorval" }?.facilities.first?.id == "dorval-covered-rink")
     }
 }

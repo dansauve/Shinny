@@ -191,7 +191,7 @@ Ages are parsed from the label: `(8-14)` → 8..14, `(15+)` / `35+` → min only
 3. **Rink detail**: status pill with "checked N min ago on <city site>", Directions / Rules / City page, Today and This week, "where this schedule comes from" card linking the original PDF.
 4. **Reminder sheet**: lead time (At start, 15 min, 30 min, 1 hour), "Every <weekday>" toggle, "Tell me if it's cancelled" toggle, Add to Calendar, Ask the family (share).
 5. **Map**: as above, with a "Closest to home" sheet.
-6. **Rinks**: search, Arenas / Outdoor segments, grouped by city, status chip + data source line, star toggles, the kind's starred rinks first under Favourites.
+6. **Rinks**: search, one list grouped by city (each city's arenas first, marked with a lodge glyph), status chip + data source line, star toggles; starred rinks first under a Favourites header on a raised card, then "All rinks".
 
 **Trust and freshness.** Every status shows its age. Over 24 hours old, the pill turns grey and reads "Not updated since <day>". Facilities with no published status say "No live status, check in person" rather than guessing.
 

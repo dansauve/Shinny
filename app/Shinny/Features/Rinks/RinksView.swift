@@ -5,9 +5,6 @@ import SwiftUI
 struct RinksView: View {
     @Environment(FeedStore.self) private var store
     @State private var query = ""
-    @State private var kind: Kind = .arenas
-
-    enum Kind: String, CaseIterable { case arenas = "Arenas", outdoor = "Outdoor" }
 
     var body: some View {
         TimelineView(.everyMinute) { _ in
@@ -20,20 +17,21 @@ struct RinksView: View {
 
     private func content(now: Date) -> some View {
         let list = filtered
+        // Starred rinks first, one tap away; searching shows only matches.
+        let starred = query.isEmpty ? favourites : []
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 SearchField(text: $query, prompt: Text("Search rinks or cities"), clear: Text("Clear search"))
 
-                Picker("Kind", selection: $kind) {
-                    ForEach(Kind.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .padding(.top, 12)
-
-                // Starred rinks of this kind first, one tap away; searching shows only matches.
-                let starred = query.isEmpty ? favourites : []
+                // Favourites stand apart from the cities: a section of their own, its card raised
+                // as Now's is, and the cities after it under "All rinks".
                 if !starred.isEmpty {
-                    RinkGroup(title: "Favourites", facilities: starred, now: now)
+                    SectionHeader(verbatim: "Favourites")
+                        .padding(.top, ShinnyTokens.groupGap)
+                    RinkCard(facilities: starred, now: now, raised: true)
+                        .padding(.top, ShinnyTokens.relatedGap)
+                    SectionHeader(verbatim: "All rinks")
+                        .padding(.top, ShinnyTokens.groupGap + ShinnyTokens.relatedGap)
                 }
 
                 ForEach(store.facilitiesByCity(list), id: \.city) { group in
@@ -49,20 +47,19 @@ struct RinksView: View {
     }
 
     private var filtered: [Facility] {
-        store.facilities.filter { f in
-            (kind == .arenas ? f.kind.isIndoorLike : !f.kind.isIndoorLike)
-                && (query.isEmpty || f.name.localizedStandardContains(query) || f.cityName.localizedStandardContains(query))
+        guard !query.isEmpty else { return store.facilities }
+        return store.facilities.filter { f in
+            f.name.localizedStandardContains(query) || f.cityName.localizedStandardContains(query)
         }
     }
 
-    /// Starred rinks of the kind shown, in the order they were starred.
+    /// Starred rinks, arenas and outdoor alike, in the order they were starred.
     private var favourites: [Facility] {
         store.favouriteIds.compactMap { store.facility($0) }
-            .filter { kind == .arenas ? $0.kind.isIndoorLike : !$0.kind.isIndoorLike }
     }
 }
 
-/// A titled card of rink rows: Favourites, then each city.
+/// A city's title over its card of rink rows.
 struct RinkGroup: View {
     let title: String
     let facilities: [Facility]
@@ -71,14 +68,26 @@ struct RinkGroup: View {
     var body: some View {
         ListSectionTitle(title: title)
             .padding(.top, 8)
+        RinkCard(facilities: facilities, now: now)
+            .padding(.top, 6)
+    }
+}
+
+/// Rink rows on a card, hairlines between them. Raised, with the Now card's shadow, for Favourites.
+struct RinkCard: View {
+    let facilities: [Facility]
+    let now: Date
+    var raised = false
+
+    var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(facilities.enumerated()), id: \.element.id) { index, facility in
                 if index > 0 { Rule(weight: Rule.hairline).padding(.leading, 14) }
                 RinkRow(facility: facility, now: now)
             }
         }
-        .background(RoundedRectangle(cornerRadius: Radius.card).fill(ShinnyTokens.card))
-        .padding(.top, 6)
+        .background(RoundedRectangle(cornerRadius: Radius.card).fill(ShinnyTokens.card)
+            .shadow(color: raised ? ShinnyTokens.cardShadow : .clear, radius: 12, y: 4))
     }
 }
 
@@ -93,7 +102,7 @@ struct RinkRow: View {
         HStack(spacing: 8) {
             NavigationLink(value: Route.rink(facility.id)) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(facility.name)
+                    title
                         .font(.horizon(.subheadline, weight: .semibold))
                         .foregroundStyle(PageInk.primary)
                         .multilineTextAlignment(.leading)
@@ -124,6 +133,17 @@ struct RinkRow: View {
         }
         .padding(.leading, 14)
         .padding(.trailing, 4)
+    }
+
+    /// The name, after a lodge for an arena or a covered rink: a handful among the parks, so
+    /// they're the ones marked. The page's secondary ink, a kind and not a status.
+    private var title: Text {
+        let name = Text(facility.name)
+        guard facility.kind.isIndoorLike else { return name }
+        let glyph = Text(Image(systemName: "house.lodge.fill"))
+            .foregroundStyle(PageInk.secondary)
+            .accessibilityLabel(facility.kind == .covered ? "Covered rink" : "Arena")
+        return Text("\(glyph) \(name)")
     }
 
     private func sourceLine(_ status: LiveStatus) -> String {

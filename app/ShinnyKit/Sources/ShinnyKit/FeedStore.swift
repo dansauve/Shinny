@@ -163,10 +163,16 @@ public final class FeedStore {
         (feed?.sessions ?? []).filter { $0.facilityId == facilityId }.sorted(by: ScheduleLogic.order)
     }
 
-    /// Facilities grouped by city, cities in alphabetical order, facilities by name.
+    /// Facilities grouped by city, cities in alphabetical order. A city's arenas (and covered
+    /// rinks) lead its group, then its outdoor rinks, each by name: a city has one or two arenas
+    /// and a dozen parks, so the arena is where you look first.
     public func facilitiesByCity(_ list: [Facility]? = nil) -> [(city: String, facilities: [Facility])] {
         let groups = Dictionary(grouping: list ?? facilities, by: \.cityName)
-        return groups.keys.sorted().map { ($0, groups[$0]!.sorted { $0.name < $1.name }) }
+        return groups.keys.sorted().map { city in
+            (city, groups[city]!.sorted { a, b in
+                a.kind.isIndoorLike != b.kind.isIndoorLike ? a.kind.isIndoorLike : a.name < b.name
+            })
+        }
     }
 
     // MARK: Now
