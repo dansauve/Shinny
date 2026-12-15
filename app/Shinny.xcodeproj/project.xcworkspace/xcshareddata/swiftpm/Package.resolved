@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/dansauve/Horizon.git",
       "state" : {
-        "revision" : "5eac5123fa1e2bf6a97a4af503ad6140509aa149",
-        "version" : "0.378.0"
+        "revision" : "b3593ada42962ccaeaae0db71e9b2a11b9f83c3e",
+        "version" : "0.379.0"
       }
     }
   ],
