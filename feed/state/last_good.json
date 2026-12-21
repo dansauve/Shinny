@@ -2,7 +2,7 @@
   "version": 1,
   "sources": {
     "dorval-conditions": {
-      "lastSuccessAt": "2026-12-21T04:48:17Z",
+      "lastSuccessAt": "2026-12-21T11:17:26Z",
       "fingerprint": "4443957be7e020f3",
       "validators": {
         "dorval-conditions": {
@@ -16,7 +16,7 @@
           "state": "open",
           "rawLabel": "Open",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -25,7 +25,7 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -34,7 +34,7 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -43,7 +43,7 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -52,7 +52,7 @@
           "state": "closed",
           "rawLabel": "Fermée",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "dorval-conditions",
           "stale": false
         },
@@ -61,14 +61,14 @@
           "state": "closed",
           "rawLabel": "Closed",
           "cityUpdatedAt": null,
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "dorval-conditions",
           "stale": false
         }
       ]
     },
     "ddo-outdoor-status": {
-      "lastSuccessAt": "2026-12-21T04:48:17Z",
+      "lastSuccessAt": "2026-12-21T11:17:26Z",
       "fingerprint": "1776865667113dd7",
       "validators": {
         "ddo-outdoor-en": {
@@ -82,7 +82,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -91,7 +91,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-26T07:41:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -100,7 +100,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -109,7 +109,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -118,7 +118,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -127,7 +127,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -136,7 +136,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -145,7 +145,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Skating rink: Closed",
           "cityUpdatedAt": "2026-03-26T07:41:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -154,7 +154,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -163,7 +163,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -172,7 +172,7 @@
           "state": "closed",
           "rawLabel": "Hockey rink: Closed · Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -181,7 +181,7 @@
           "state": "closed",
           "rawLabel": "Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -190,7 +190,7 @@
           "state": "closed",
           "rawLabel": "Public skating: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         },
@@ -199,7 +199,7 @@
           "state": "closed",
           "rawLabel": "Skating rink: Closed",
           "cityUpdatedAt": "2026-03-25T16:27:00-04:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "ddo-outdoor-status",
           "stale": false
         }
@@ -308,8 +308,8 @@
       ]
     },
     "kirkland-outdoor-status": {
-      "lastSuccessAt": "2026-12-21T04:48:17Z",
-      "fingerprint": "7ce33b299e005ad5",
+      "lastSuccessAt": "2026-12-21T11:17:26Z",
+      "fingerprint": "1030054d20af3459",
       "validators": {
         "kirkland-outdoor": {
           "etag": null,
@@ -321,8 +321,8 @@
           "facilityId": "kirkland-canvin-park",
           "state": "closed",
           "rawLabel": "Rink with boards: Closed · Small rink: Closed",
-          "cityUpdatedAt": "2026-12-20T23:45:27-05:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "cityUpdatedAt": "2026-12-21T06:15:28-05:00",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "kirkland-outdoor-status",
           "stale": false
         },
@@ -330,8 +330,8 @@
           "facilityId": "kirkland-ecclestone-park",
           "state": "closed",
           "rawLabel": "Rink with boards: Closed · Small rink: Closed",
-          "cityUpdatedAt": "2026-12-20T23:45:27-05:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "cityUpdatedAt": "2026-12-21T06:15:28-05:00",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "kirkland-outdoor-status",
           "stale": false
         },
@@ -339,8 +339,8 @@
           "facilityId": "kirkland-park",
           "state": "closed",
           "rawLabel": "Rink with boards: Closed · Small rink: Closed",
-          "cityUpdatedAt": "2026-12-20T23:45:27-05:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "cityUpdatedAt": "2026-12-21T06:15:28-05:00",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "kirkland-outdoor-status",
           "stale": false
         },
@@ -348,8 +348,8 @@
           "facilityId": "kirkland-holleuffer-park",
           "state": "good",
           "rawLabel": "Rink with boards: Open, good ice",
-          "cityUpdatedAt": "2026-12-20T23:45:27-05:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "cityUpdatedAt": "2026-12-21T06:15:28-05:00",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "kirkland-outdoor-status",
           "stale": false
         },
@@ -357,15 +357,15 @@
           "facilityId": "kirkland-heritage-park",
           "state": "closed",
           "rawLabel": "Rink with boards: Closed · Small rink: Closed",
-          "cityUpdatedAt": "2026-12-20T23:45:27-05:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "cityUpdatedAt": "2026-12-21T06:15:28-05:00",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "kirkland-outdoor-status",
           "stale": false
         }
       ]
     },
     "montreal-pfdrox-status": {
-      "lastSuccessAt": "2026-12-21T04:48:17Z",
+      "lastSuccessAt": "2026-12-21T11:17:26Z",
       "fingerprint": "46ecb9f66018717c",
       "validators": {
         "montreal-lieu-parc-grier": {
@@ -399,7 +399,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -408,7 +408,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -417,7 +417,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -426,7 +426,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -435,7 +435,7 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         },
@@ -444,30 +444,76 @@
           "state": "closed",
           "rawLabel": "Patinoire avec bandes: Fermé · Patinoire de patin libre: Fermé",
           "cityUpdatedAt": "2026-03-04T14:49:00-05:00",
-          "observedAt": "2026-12-21T04:48:17Z",
+          "observedAt": "2026-12-21T11:17:26Z",
           "sourceId": "montreal-pfdrox-status",
           "stale": false
         }
       ]
     },
     "beaconsfield-weekly-html": {
-      "lastAttemptAt": "2026-12-20T22:47:26Z",
-      "fetchedAt": "2026-12-20T22:47:26Z",
+      "lastAttemptAt": "2026-12-21T11:17:26Z",
+      "fetchedAt": "2026-12-21T11:17:26Z",
       "url": "https://www.beaconsfield.ca/en/culture-and-leisure/leisure-and-community-life/public-activities-schedule",
       "doc": {
-        "validFrom": "2026-12-14",
-        "validTo": "2026-12-20",
+        "validFrom": "2026-12-21",
+        "validTo": "2026-12-27",
         "sessions": [
           {
-            "id": "2cbe3062e3b7",
+            "id": "bf5a468d8e8d",
+            "facilityId": "beaconsfield-arena",
+            "activity": "other",
+            "title": "Figure Skating",
+            "rawLabel": "FIGURE SKATE",
+            "ageMin": null,
+            "ageMax": null,
+            "start": "2026-12-21T08:30:00-05:00",
+            "end": "2026-12-21T09:50:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": false
+          },
+          {
+            "id": "e4165059faba",
+            "facilityId": "beaconsfield-arena",
+            "activity": "shinny",
+            "title": "Junior Shinny (8–14)",
+            "rawLabel": "* JUNIOR SHINNY HOCKEY (8-14)",
+            "ageMin": 8,
+            "ageMax": 14,
+            "start": "2026-12-21T10:00:00-05:00",
+            "end": "2026-12-21T10:50:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": true,
+            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
+          },
+          {
+            "id": "f83fe51eb81f",
+            "facilityId": "beaconsfield-arena",
+            "activity": "public_skate",
+            "title": "Public Skate",
+            "rawLabel": "PUBLIC SKATE",
+            "ageMin": null,
+            "ageMax": null,
+            "start": "2026-12-21T11:00:00-05:00",
+            "end": "2026-12-21T12:20:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": false
+          },
+          {
+            "id": "b0571783cbe5",
             "facilityId": "beaconsfield-arena",
             "activity": "shinny",
             "title": "Adult Shinny (15+)",
             "rawLabel": "* ADULT SHINNY HOCKEY (15+)",
             "ageMin": 15,
             "ageMax": null,
-            "start": "2026-12-14T11:30:00-05:00",
-            "end": "2026-12-14T12:50:00-05:00",
+            "start": "2026-12-21T12:30:00-05:00",
+            "end": "2026-12-21T13:20:00-05:00",
             "sourceId": "beaconsfield-weekly-html",
             "method": "html",
             "stale": false,
@@ -475,137 +521,15 @@
             "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
           },
           {
-            "id": "f24f480e779e",
-            "facilityId": "beaconsfield-arena",
-            "activity": "other",
-            "title": "Figure Skating",
-            "rawLabel": "FIGURE SKATE",
-            "ageMin": null,
-            "ageMax": null,
-            "start": "2026-12-14T13:00:00-05:00",
-            "end": "2026-12-14T14:20:00-05:00",
-            "sourceId": "beaconsfield-weekly-html",
-            "method": "html",
-            "stale": false,
-            "registration": false
-          },
-          {
-            "id": "07b47edd055e",
-            "facilityId": "beaconsfield-arena",
-            "activity": "public_skate",
-            "title": "Public Skate",
-            "rawLabel": "PUBLIC SKATE",
-            "ageMin": null,
-            "ageMax": null,
-            "start": "2026-12-14T14:45:00-05:00",
-            "end": "2026-12-14T15:35:00-05:00",
-            "sourceId": "beaconsfield-weekly-html",
-            "method": "html",
-            "stale": false,
-            "registration": false
-          },
-          {
-            "id": "ec6e3b4c42a0",
-            "facilityId": "beaconsfield-arena",
-            "activity": "other",
-            "title": "Figure Skating",
-            "rawLabel": "FIGURE SKATE",
-            "ageMin": null,
-            "ageMax": null,
-            "start": "2026-12-16T06:30:00-05:00",
-            "end": "2026-12-16T07:50:00-05:00",
-            "sourceId": "beaconsfield-weekly-html",
-            "method": "html",
-            "stale": false,
-            "registration": false
-          },
-          {
-            "id": "06ac19561197",
+            "id": "de91200e5b1f",
             "facilityId": "beaconsfield-arena",
             "activity": "shinny",
-            "title": "Adult Shinny (15+)",
-            "rawLabel": "* ADULT SHINNY HOCKEY (15+)",
-            "ageMin": 15,
-            "ageMax": null,
-            "start": "2026-12-16T11:30:00-05:00",
-            "end": "2026-12-16T12:50:00-05:00",
-            "sourceId": "beaconsfield-weekly-html",
-            "method": "html",
-            "stale": false,
-            "registration": true,
-            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
-          },
-          {
-            "id": "bc3c127be9a3",
-            "facilityId": "beaconsfield-arena",
-            "activity": "public_skate",
-            "title": "Public Skate",
-            "rawLabel": "PUBLIC SKATE",
-            "ageMin": null,
-            "ageMax": null,
-            "start": "2026-12-16T13:00:00-05:00",
-            "end": "2026-12-16T14:20:00-05:00",
-            "sourceId": "beaconsfield-weekly-html",
-            "method": "html",
-            "stale": false,
-            "registration": false
-          },
-          {
-            "id": "f2e7af42ebc2",
-            "facilityId": "beaconsfield-arena",
-            "activity": "public_skate",
-            "title": "Public Skate",
-            "rawLabel": "PUBLIC SKATE",
-            "ageMin": null,
-            "ageMax": null,
-            "start": "2026-12-17T11:30:00-05:00",
-            "end": "2026-12-17T12:20:00-05:00",
-            "sourceId": "beaconsfield-weekly-html",
-            "method": "html",
-            "stale": false,
-            "registration": false
-          },
-          {
-            "id": "e763e7be7749",
-            "facilityId": "beaconsfield-arena",
-            "activity": "other",
-            "title": "Figure Skating",
-            "rawLabel": "FIGURE SKATE",
-            "ageMin": null,
-            "ageMax": null,
-            "start": "2026-12-18T07:30:00-05:00",
-            "end": "2026-12-18T08:50:00-05:00",
-            "sourceId": "beaconsfield-weekly-html",
-            "method": "html",
-            "stale": false,
-            "registration": false
-          },
-          {
-            "id": "7becbc513c33",
-            "facilityId": "beaconsfield-arena",
-            "activity": "shinny",
-            "title": "Shinny 35+",
-            "rawLabel": "* SHINNY HOCKEY 35+",
-            "ageMin": 35,
-            "ageMax": null,
-            "start": "2026-12-18T11:30:00-05:00",
-            "end": "2026-12-18T12:50:00-05:00",
-            "sourceId": "beaconsfield-weekly-html",
-            "method": "html",
-            "stale": false,
-            "registration": true,
-            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
-          },
-          {
-            "id": "5118e2e0f8c1",
-            "facilityId": "beaconsfield-arena",
-            "activity": "shinny",
-            "title": "Mini Shinny / Ringette (4–7)",
-            "rawLabel": "* MINI HOCKEY / RINGUETTE (4-7)",
+            "title": "Mini Shinny (4–7)",
+            "rawLabel": "* MINI SHINNY / RINGETTE (4-7)",
             "ageMin": 4,
             "ageMax": 7,
-            "start": "2026-12-18T17:00:00-05:00",
-            "end": "2026-12-18T17:50:00-05:00",
+            "start": "2026-12-21T13:30:00-05:00",
+            "end": "2026-12-21T14:20:00-05:00",
             "sourceId": "beaconsfield-weekly-html",
             "method": "html",
             "stale": false,
@@ -616,15 +540,31 @@
             ]
           },
           {
-            "id": "1c4cee8dadd1",
+            "id": "1aa7d77d91e6",
+            "facilityId": "beaconsfield-arena",
+            "activity": "shinny",
+            "title": "Shinny",
+            "rawLabel": "* HOCKEY SHINNY (35+)",
+            "ageMin": 35,
+            "ageMax": null,
+            "start": "2026-12-21T14:30:00-05:00",
+            "end": "2026-12-21T15:50:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": true,
+            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
+          },
+          {
+            "id": "4fff16651f64",
             "facilityId": "beaconsfield-arena",
             "activity": "shinny",
             "title": "Junior Shinny (8–14)",
             "rawLabel": "* JUNIOR SHINNY HOCKEY (8-14)",
             "ageMin": 8,
             "ageMax": 14,
-            "start": "2026-12-18T18:00:00-05:00",
-            "end": "2026-12-18T18:50:00-05:00",
+            "start": "2026-12-22T09:00:00-05:00",
+            "end": "2026-12-22T09:50:00-05:00",
             "sourceId": "beaconsfield-weekly-html",
             "method": "html",
             "stale": false,
@@ -632,30 +572,46 @@
             "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
           },
           {
-            "id": "c4de834bea21",
+            "id": "058e54a56267",
+            "facilityId": "beaconsfield-arena",
+            "activity": "shinny",
+            "title": "Shinny",
+            "rawLabel": "* HOCKEY SHINNY (35+)",
+            "ageMin": 35,
+            "ageMax": null,
+            "start": "2026-12-22T10:00:00-05:00",
+            "end": "2026-12-22T10:50:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": true,
+            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
+          },
+          {
+            "id": "9d6438e8edb9",
             "facilityId": "beaconsfield-arena",
             "activity": "public_skate",
             "title": "Public Skate",
             "rawLabel": "PUBLIC SKATE",
             "ageMin": null,
             "ageMax": null,
-            "start": "2026-12-18T19:00:00-05:00",
-            "end": "2026-12-18T20:20:00-05:00",
+            "start": "2026-12-22T11:00:00-05:00",
+            "end": "2026-12-22T12:20:00-05:00",
             "sourceId": "beaconsfield-weekly-html",
             "method": "html",
             "stale": false,
             "registration": false
           },
           {
-            "id": "87ea08f7b3f1",
+            "id": "c8f823b5f5e3",
             "facilityId": "beaconsfield-arena",
             "activity": "shinny",
             "title": "Adult Shinny (15+)",
             "rawLabel": "* ADULT SHINNY HOCKEY (15+)",
             "ageMin": 15,
             "ageMax": null,
-            "start": "2026-12-18T20:30:00-05:00",
-            "end": "2026-12-18T21:20:00-05:00",
+            "start": "2026-12-22T12:30:00-05:00",
+            "end": "2026-12-22T13:20:00-05:00",
             "sourceId": "beaconsfield-weekly-html",
             "method": "html",
             "stale": false,
@@ -663,34 +619,198 @@
             "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
           },
           {
-            "id": "ec5594b4f675",
+            "id": "edb9c42312c3",
             "facilityId": "beaconsfield-arena",
             "activity": "other",
             "title": "Figure Skating",
             "rawLabel": "FIGURE SKATE",
             "ageMin": null,
             "ageMax": null,
-            "start": "2026-12-20T11:00:00-05:00",
-            "end": "2026-12-20T11:50:00-05:00",
+            "start": "2026-12-23T09:00:00-05:00",
+            "end": "2026-12-23T09:50:00-05:00",
             "sourceId": "beaconsfield-weekly-html",
             "method": "html",
             "stale": false,
             "registration": false
           },
           {
-            "id": "9013b6cab3ab",
+            "id": "9f19f2e6a87c",
+            "facilityId": "beaconsfield-arena",
+            "activity": "shinny",
+            "title": "Junior Shinny (8–14)",
+            "rawLabel": "* JUNIOR SHINNY HOCKEY (8-14)",
+            "ageMin": 8,
+            "ageMax": 14,
+            "start": "2026-12-23T10:00:00-05:00",
+            "end": "2026-12-23T10:50:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": true,
+            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
+          },
+          {
+            "id": "6fab7a717085",
             "facilityId": "beaconsfield-arena",
             "activity": "public_skate",
             "title": "Public Skate",
             "rawLabel": "PUBLIC SKATE",
             "ageMin": null,
             "ageMax": null,
-            "start": "2026-12-20T14:00:00-05:00",
-            "end": "2026-12-20T15:50:00-05:00",
+            "start": "2026-12-23T11:00:00-05:00",
+            "end": "2026-12-23T12:20:00-05:00",
             "sourceId": "beaconsfield-weekly-html",
             "method": "html",
             "stale": false,
             "registration": false
+          },
+          {
+            "id": "5a006e45fba6",
+            "facilityId": "beaconsfield-arena",
+            "activity": "shinny",
+            "title": "Adult Shinny (15+)",
+            "rawLabel": "* ADULT SHINNY HOCKEY (15+",
+            "ageMin": 15,
+            "ageMax": null,
+            "start": "2026-12-23T12:30:00-05:00",
+            "end": "2026-12-23T13:20:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": true,
+            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
+          },
+          {
+            "id": "44416fb93a9b",
+            "facilityId": "beaconsfield-arena",
+            "activity": "shinny",
+            "title": "Mini Shinny (4–7)",
+            "rawLabel": "* MINI SHINNY / RINGETTE (4-7)",
+            "ageMin": 4,
+            "ageMax": 7,
+            "start": "2026-12-23T13:30:00-05:00",
+            "end": "2026-12-23T14:20:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": true,
+            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436",
+            "alsoActivities": [
+              "ringette"
+            ]
+          },
+          {
+            "id": "615e0f1d8e40",
+            "facilityId": "beaconsfield-arena",
+            "activity": "shinny",
+            "title": "Shinny",
+            "rawLabel": "* HOCKEY SHINNY (35+)",
+            "ageMin": 35,
+            "ageMax": null,
+            "start": "2026-12-23T14:30:00-05:00",
+            "end": "2026-12-23T15:50:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": true,
+            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
+          },
+          {
+            "id": "5beab9432e1a",
+            "facilityId": "beaconsfield-arena",
+            "activity": "shinny",
+            "title": "Junior Shinny (8–14)",
+            "rawLabel": "* JUNIOR SHINNY HOCKEY (8-14)",
+            "ageMin": 8,
+            "ageMax": 14,
+            "start": "2026-12-27T11:00:00-05:00",
+            "end": "2026-12-27T12:20:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": true,
+            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
+          },
+          {
+            "id": "852dc5bac058",
+            "facilityId": "beaconsfield-arena",
+            "activity": "shinny",
+            "title": "Shinny",
+            "rawLabel": "* HOCKEY SHINNY (35+)",
+            "ageMin": 35,
+            "ageMax": null,
+            "start": "2026-12-27T12:30:00-05:00",
+            "end": "2026-12-27T13:50:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": true,
+            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
+          },
+          {
+            "id": "dc946ea03343",
+            "facilityId": "beaconsfield-arena",
+            "activity": "shinny",
+            "title": "Mini Shinny (4–7)",
+            "rawLabel": "* MINI SHINNY / RINGETTE (4-7)",
+            "ageMin": 4,
+            "ageMax": 7,
+            "start": "2026-12-27T14:00:00-05:00",
+            "end": "2026-12-27T15:20:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": true,
+            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436",
+            "alsoActivities": [
+              "ringette"
+            ]
+          },
+          {
+            "id": "df193e90362f",
+            "facilityId": "beaconsfield-arena",
+            "activity": "public_skate",
+            "title": "Public Skate",
+            "rawLabel": "PUBLIC SKATE",
+            "ageMin": null,
+            "ageMax": null,
+            "start": "2026-12-27T15:30:00-05:00",
+            "end": "2026-12-27T16:50:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": false
+          },
+          {
+            "id": "4c008f3b9eb7",
+            "facilityId": "beaconsfield-arena",
+            "activity": "other",
+            "title": "Figure Skating",
+            "rawLabel": "FIGURE SKATE",
+            "ageMin": null,
+            "ageMax": null,
+            "start": "2026-12-27T17:00:00-05:00",
+            "end": "2026-12-27T18:20:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": false
+          },
+          {
+            "id": "35ccb8a17fa8",
+            "facilityId": "beaconsfield-arena",
+            "activity": "shinny",
+            "title": "Adult Shinny (15+)",
+            "rawLabel": "* ADULT SHINNY HOCKEY (15+)",
+            "ageMin": 15,
+            "ageMax": null,
+            "start": "2026-12-27T18:30:00-05:00",
+            "end": "2026-12-27T19:20:00-05:00",
+            "sourceId": "beaconsfield-weekly-html",
+            "method": "html",
+            "stale": false,
+            "registration": true,
+            "registrationUrl": "https://app.amilia.com/store/en/loisirs-ville-de-beaconsfield/shop/programs/137436"
           }
         ],
         "notices": [],
@@ -698,12 +818,12 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-20T22:47:26Z",
-      "fingerprint": "24c5f881d3eb4d9b"
+      "lastSuccessAt": "2026-12-21T11:17:26Z",
+      "fingerprint": "2ebb4fbec33f83f9"
     },
     "beaconsfield-next-week-pdf": {
-      "lastAttemptAt": "2026-12-20T22:47:26Z",
-      "fetchedAt": "2026-12-20T22:47:26Z",
+      "lastAttemptAt": "2026-12-21T11:17:26Z",
+      "fetchedAt": "2026-12-21T11:17:26Z",
       "url": "https://www.beaconsfield.ca/storage/app/media/culture-et-loisirs/loisirs-et-vie-communautaire/horaire-des-activites-libres/activites-libres/46-%2021DE-27DE.pdf",
       "validators": {
         "https://www.beaconsfield.ca/storage/app/media/culture-et-loisirs/loisirs-et-vie-communautaire/horaire-des-activites-libres/activites-libres/46-%2021DE-27DE.pdf": {
@@ -1081,8 +1201,8 @@
       "taxonomy": "8d9f5097cbb7086c"
     },
     "dorval-covered-season-pdf": {
-      "lastAttemptAt": "2026-12-20T22:47:26Z",
-      "fetchedAt": "2026-12-20T22:47:26Z",
+      "lastAttemptAt": "2026-12-21T11:17:26Z",
+      "fetchedAt": "2026-12-21T11:17:26Z",
       "url": "https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/horaire_covered_rink_winter_2026-2027-web.pdf",
       "validators": {
         "https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/horaire_covered_rink_winter_2026-2027-web.pdf": {
@@ -1383,13 +1503,13 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-20T22:47:26Z",
+      "lastSuccessAt": "2026-12-21T11:17:26Z",
       "fingerprint": "ab7e0673000bbaed",
       "taxonomy": "8d9f5097cbb7086c"
     },
     "dorval-covered-holiday-pdf": {
-      "lastAttemptAt": "2026-12-20T22:47:26Z",
-      "fetchedAt": "2026-12-20T22:47:26Z",
+      "lastAttemptAt": "2026-12-21T11:17:26Z",
+      "fetchedAt": "2026-12-21T11:17:26Z",
       "url": "https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/horaire_covered_rink_holiday2026-2027-web.pdf",
       "validators": {
         "https://www.ville.dorval.qc.ca/storage/app/media/loisirs-et-culture/patinoire-refrigeree-couverte/horaire_covered_rink_holiday2026-2027-web.pdf": {
@@ -1576,13 +1696,13 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-20T22:47:26Z",
+      "lastSuccessAt": "2026-12-21T11:17:26Z",
       "fingerprint": "7a3141beca5cbb2f",
       "taxonomy": "8d9f5097cbb7086c"
     },
     "bob-birnie-monthly-pdf": {
-      "lastAttemptAt": "2026-12-20T22:47:26Z",
-      "fetchedAt": "2026-12-20T22:47:26Z",
+      "lastAttemptAt": "2026-12-21T11:17:26Z",
+      "fetchedAt": "2026-12-21T11:17:26Z",
       "url": "https://www.pointe-claire.ca/assets/images/Documents/1226_Horaire_EN.pdf",
       "validators": {
         "https://www.pointe-claire.ca/assets/images/Documents/1226_Horaire_EN.pdf": {
@@ -2206,8 +2326,8 @@
       "taxonomy": "8d9f5097cbb7086c"
     },
     "bob-birnie-holiday-pdf": {
-      "lastAttemptAt": "2026-12-20T22:47:26Z",
-      "fetchedAt": "2026-12-20T22:47:26Z",
+      "lastAttemptAt": "2026-12-21T11:17:26Z",
+      "fetchedAt": "2026-12-21T11:17:26Z",
       "url": "https://www.pointe-claire.ca/assets/images/Documents/Holiday_Public-Activities_2627_EN.pdf",
       "validators": {
         "https://www.pointe-claire.ca/assets/images/Documents/Holiday_Public-Activities_2627_EN.pdf": {
@@ -2601,8 +2721,8 @@
       "taxonomy": "8d9f5097cbb7086c"
     },
     "ddo-arenas-rule": {
-      "lastAttemptAt": "2026-12-20T22:47:26Z",
-      "fetchedAt": "2026-12-20T22:47:26Z",
+      "lastAttemptAt": "2026-12-21T11:17:26Z",
+      "fetchedAt": "2026-12-21T11:17:26Z",
       "url": "https://ville.ddo.qc.ca/en/play/sports-and-leisure/arenas-and-skating-rinks/",
       "doc": {
         "watch": "59ae6a422d983f19",
@@ -2610,12 +2730,12 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-20T22:47:26Z",
+      "lastSuccessAt": "2026-12-21T11:17:26Z",
       "fingerprint": "aeb0d1b8a666c997"
     },
     "kirkland-arena-rule": {
-      "lastAttemptAt": "2026-12-20T22:47:26Z",
-      "fetchedAt": "2026-12-20T22:47:26Z",
+      "lastAttemptAt": "2026-12-21T11:17:26Z",
+      "fetchedAt": "2026-12-21T11:17:26Z",
       "url": "https://www.ville.kirkland.qc.ca/culture-and-recreation/open-activities/skating-and-hockey-arena",
       "doc": {
         "watch": "7b1a3b9ddbdf86a5",
@@ -2623,12 +2743,12 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-20T22:47:26Z",
+      "lastSuccessAt": "2026-12-21T11:17:26Z",
       "fingerprint": "0f9cce27298c2132"
     },
     "kirkland-holleuffer-pdf": {
-      "lastAttemptAt": "2026-12-20T22:47:26Z",
-      "fetchedAt": "2026-12-20T22:47:26Z",
+      "lastAttemptAt": "2026-12-21T11:17:26Z",
+      "fetchedAt": "2026-12-21T11:17:26Z",
       "url": "https://www.ville.kirkland.qc.ca/client_file/upload/2026VF_(3).pdf",
       "validators": {
         "https://www.ville.kirkland.qc.ca/client_file/upload/2026VF_(3).pdf": {
@@ -2846,12 +2966,12 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-20T22:47:26Z",
+      "lastSuccessAt": "2026-12-21T11:17:26Z",
       "fingerprint": "dbc8245d23424a33"
     },
     "dorval-outdoor-rule": {
-      "lastAttemptAt": "2026-12-20T22:47:26Z",
-      "fetchedAt": "2026-12-20T22:47:26Z",
+      "lastAttemptAt": "2026-12-21T11:17:26Z",
+      "fetchedAt": "2026-12-21T11:17:26Z",
       "url": "https://www.ville.dorval.qc.ca/en/leisure-and-culture/sport-and-leisure-activities/winter-facilities-conditions",
       "doc": {
         "watch": "96f92014d4421dc8",
@@ -2859,7 +2979,7 @@
       },
       "ok": true,
       "error": null,
-      "lastSuccessAt": "2026-12-20T22:47:26Z",
+      "lastSuccessAt": "2026-12-21T11:17:26Z",
       "fingerprint": "feb66a1f344d3fa8"
     }
   }
